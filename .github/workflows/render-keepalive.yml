@@ -1,0 +1,43 @@
+name: Keep Render Backends Awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-awake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping all active Render backends
+        shell: bash
+        run: |
+          set +e
+          failed=0
+          ping_backend() {
+            name="$1"
+            url="$2"
+            code=$(curl --silent --show-error --location --max-time 60 --output /dev/null --write-out "%{http_code}" "$url")
+            rc=$?
+            if [ "$rc" -ne 0 ] || [ "$code" = "000" ] || [ "$code" -ge 500 ]; then
+              echo "UNHEALTHY: $name — HTTP ${code:-000}, curl exit $rc"
+              failed=1
+            else
+              echo "REACHABLE: $name — HTTP $code"
+            fi
+          }
+
+          ping_backend "PharmIQ" "https://pharmiq-backend-8zns.onrender.com/"
+          ping_backend "DataMind" "https://datamind-backend-4pem.onrender.com/health"
+          ping_backend "SchoolFees" "https://schoolfees-backend-yoeo.onrender.com/api/health"
+          ping_backend "SchoolManagement" "https://schoolmanagement-gh.onrender.com/"
+          ping_backend "Prosperity Hub" "https://prosperity-hub.onrender.com/"
+          ping_backend "Elevar" "https://elevar-backend.onrender.com/"
+          ping_backend "NTA Exam" "https://nta-exam-backend.onrender.com/"
+          ping_backend "Asusu" "https://asusu-backend-7dgd.onrender.com/"
+
+          exit "$failed"
