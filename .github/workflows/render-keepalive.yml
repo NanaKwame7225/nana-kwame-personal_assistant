@@ -31,13 +31,13 @@ jobs:
             fi
           }
 
-          ping_backend "PharmIQ" "https://pharmiq-backend-8zns.onrender.com/"
+          ping_backend "PharmIQ" "https://pharmiq-backend-8zns.onrender.com/health"
           ping_backend "DataMind" "https://datamind-backend-4pem.onrender.com/health"
           ping_backend "SchoolFees" "https://schoolfees-backend-yoeo.onrender.com/api/health"
-          ping_backend "SchoolManagement" "https://schoolmanagement-gh.onrender.com/"
+          ping_backend "SchoolManagement" "https://schoolmanagement-gh.onrender.com/api/health"
           ping_backend "Prosperity Hub" "https://prosperity-hub.onrender.com/"
           ping_backend "Elevar" "https://elevar-backend.onrender.com/"
           ping_backend "NTA Exam" "https://nta-exam-backend.onrender.com/"
-          ping_backend "Asusu" "https://asusu-backend-7dgd.onrender.com/"
+          ping_backend "Asusu" "https://asusu-backend-7dgd.onrender.com/health"
 
           exit "$failed"
