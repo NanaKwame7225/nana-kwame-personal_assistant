@@ -559,7 +559,7 @@ async function streamClaude(sys,msgs,maxTok,onChunk,signal){
   const final=strip(ft);onChunk(final,true);return final;
 }
 function strip(t){return(t||'').replace(/^#{1,6}\s+/gm,'').replace(/\*\*\*(.+?)\*\*\*/g,'$1').replace(/\*\*(.+?)\*\*/g,'$1').replace(/\*(.+?)\*/g,'$1').replace(/__(.+?)__/g,'$1').replace(/_(.+?)_/g,'$1').replace(/^[ \t]*[-*]\s+/gm,'- ').replace(/`{1,3}([^`]*)`{1,3}/g,'$1').replace(/^>\s+/gm,'').trim();}
-function trimH(h,n=14){return h.length<=n?h:h.slice(h.length-n);}
+function trimH(h,n=40){return h.length<=n?h:h.slice(h.length-n);}
 function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function toParas(text){
   const parts=(text||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
@@ -812,8 +812,8 @@ function memoryText(content){
 }
 function persistNanaMemory(){
   try{
-    localStorage.setItem('nanaProfileUpdates',JSON.stringify(profileUpdates.slice(-100)));
-    const safe=chatHist.slice(-20).map(m=>({role:m.role,content:memoryText(m.content).slice(0,7000)}));
+    localStorage.setItem('nanaProfileUpdates',JSON.stringify(profileUpdates.slice(-300)));
+    const safe=chatHist.slice(-60).map(m=>({role:m.role,content:memoryText(m.content).slice(0,7000)}));
     localStorage.setItem('nanaChatHistory',JSON.stringify(safe));
   }catch(e){}
 }
