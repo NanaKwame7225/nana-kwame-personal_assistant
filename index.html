@@ -785,7 +785,7 @@ function rmTyping(){const t=document.getElementById('typer');if(t)t.remove();}
 
 function memoryText(content){
   if(typeof content==='string')return content;
-  if(Array.isArray(content))return content.filter(x=>x&&x.type==='text').map(x=>x.text||'').join('\\n');
+  if(Array.isArray(content))return content.filter(x=>x&&x.type==='text').map(x=>x.text||'').join('\n');
   return '';
 }
 function persistNanaMemory(){
