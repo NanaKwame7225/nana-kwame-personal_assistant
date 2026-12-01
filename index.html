@@ -189,6 +189,187 @@ body.nana-authenticated #nana-login{display:none}
 #nanacore-status[data-state="offline"] .core-dot{background:#d97706}
 #nanacore-status .core-detail{margin-left:auto;color:var(--muted);white-space:nowrap}
 @media(max-width:520px){#nanacore-status{padding:6px 10px;font-size:10px}#nanacore-status .core-detail{max-width:46%;overflow:hidden;text-overflow:ellipsis}}
+
+/* ═══════════════════════════════════════════════════════════════
+   NANA AI COMMAND CENTRE — premium responsive interface refresh
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --blue:#071426;--blue-mid:#0c2440;--blue-bg:#07111f;
+  --surface:#0b1728;--border:rgba(148,174,207,.15);
+  --text:#eaf2ff;--muted:#8ea2bd;--accent-bg:rgba(42,169,255,.10);
+  --accent-border:rgba(42,169,255,.28);
+  --nana-bg:#070f1b;--nana-panel:#0d1b2d;--nana-panel2:#11243a;
+  --nana-cyan:#42c7f5;--nana-blue:#438bff;--nana-green:#38d6a2;
+  --nana-line:rgba(137,169,205,.16);--nana-shadow:0 18px 60px rgba(0,0,0,.28);
+}
+html,body{background:var(--nana-bg);color:var(--text)}
+body{display:block}
+#app{
+ width:100%;max-width:none;height:100vh;height:100dvh;margin:0;
+ display:grid;grid-template-columns:246px minmax(0,1fr);
+ grid-template-rows:76px 44px minmax(0,1fr);
+ background:
+  radial-gradient(ellipse at 82% -15%,rgba(32,117,201,.17),transparent 42%),
+  linear-gradient(145deg,#081321 0%,#0a1727 55%,#081321 100%);
+ color:var(--text);box-shadow:none;overflow:hidden
+}
+#header{
+ grid-column:1/-1;grid-row:1;min-width:0;
+ background:rgba(8,20,35,.94);border-bottom:1px solid var(--nana-line);
+ padding:0 28px;gap:14px;backdrop-filter:blur(18px)
+}
+.avatar{width:42px;height:42px;border-radius:13px;border:1px solid rgba(66,199,245,.42);
+ background:linear-gradient(145deg,#12365b,#0c1d32);box-shadow:0 0 24px rgba(42,169,255,.12)}
+.hinfo h2{font-size:16px;letter-spacing:.3px;color:#f4f8ff}
+.hinfo p{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#7f9bb9;margin-top:4px}
+#app-links{margin-left:auto;gap:8px}
+.app-link{
+ border:1px solid var(--nana-line);border-radius:10px;background:rgba(255,255,255,.035);
+ color:#d9e8fa;padding:9px 13px;font-size:11px;transition:all .18s
+}
+.app-link:hover{background:rgba(66,199,245,.10);border-color:rgba(66,199,245,.4);color:#fff;transform:translateY(-1px)}
+.hstatus{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#7f9bb9}
+.hstatus .dot{background:var(--nana-green);box-shadow:0 0 12px rgba(56,214,162,.7)}
+#nanacore-status{
+ grid-column:2;grid-row:2;min-width:0;padding:0 24px;
+ background:rgba(10,25,42,.84);border-bottom:1px solid var(--nana-line);
+ color:#9bb0c8;font-size:10px;letter-spacing:.02em
+}
+#nanacore-status strong{color:#d9eaff;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+#nanacore-status .core-dot{width:7px;height:7px;background:#e4a64d;box-shadow:0 0 10px currentColor}
+#nanacore-status[data-state="online"] .core-dot{background:var(--nana-green)}
+#nanacore-status[data-state="offline"] .core-dot{background:#e4a64d}
+#nanacore-status .core-detail{color:#7892af;font-size:10px}
+#tabs{
+ grid-column:1;grid-row:2/4;min-height:0;overflow-y:auto;
+ flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;
+ padding:24px 14px;background:rgba(7,17,30,.86);
+ border-right:1px solid var(--nana-line);border-bottom:0
+}
+#tabs:before{
+ content:"WORKSPACE";display:block;color:#58718e;font-size:9px;font-weight:800;
+ letter-spacing:.18em;padding:0 12px 12px
+}
+.tab{
+ flex:none;width:100%;min-height:44px;padding:0 13px;justify-content:flex-start;
+ gap:12px;border:1px solid transparent;border-radius:10px;
+ color:#8da3bd;font-size:12px;font-weight:600;white-space:nowrap;
+ transition:background .16s,border-color .16s,color .16s
+}
+.tab i{font-size:17px;color:#7393b5}
+.tab.active{
+ color:#f1f8ff;background:linear-gradient(100deg,rgba(45,148,231,.20),rgba(45,148,231,.055));
+ border-color:rgba(66,169,245,.22);border-bottom:1px solid rgba(66,169,245,.22);
+ box-shadow:inset 3px 0 0 var(--nana-cyan)
+}
+.tab.active i{color:var(--nana-cyan)}
+.tab:hover:not(.active){background:rgba(255,255,255,.045);color:#dbeaff}
+.panel{grid-column:2;grid-row:3;min-width:0;min-height:0;background:transparent}
+#chat-panel{background:transparent}
+#messages{padding:28px clamp(18px,4vw,58px) 18px;gap:18px;scrollbar-width:thin;scrollbar-color:#263e59 transparent}
+.msg{gap:12px}
+.msg-av{width:34px;height:34px;border-radius:11px}
+.msg-av.bot-av{background:linear-gradient(145deg,#174a76,#0b2948);border:1px solid rgba(66,199,245,.3);color:#bdeeff}
+.msg-av.user-av{background:#1a2b40;color:#c5d7eb}
+.bubble{max-width:min(78%,820px);padding:15px 18px;border:1px solid var(--nana-line);border-radius:15px;font-size:14px;line-height:1.78}
+.msg.bot .bubble{background:linear-gradient(145deg,rgba(19,39,62,.95),rgba(13,28,46,.96));color:#dce9f8;border-top-left-radius:4px}
+.msg.user .bubble{background:linear-gradient(135deg,#14528b,#176db4);border:1px solid rgba(96,184,255,.24);color:#fff;border-top-right-radius:4px}
+.bubble a{color:#71d5ff}
+#quick-btns{
+ padding:11px clamp(14px,3vw,48px);gap:8px;background:rgba(9,22,37,.65);
+ border-top:1px solid var(--nana-line);border-bottom:0
+}
+.qbtn{
+ padding:7px 13px;border:1px solid rgba(125,163,204,.2);border-radius:9px;
+ background:rgba(255,255,255,.035);color:#a9bfd8;font-size:10px
+}
+.qbtn:hover{background:rgba(66,199,245,.12);border-color:rgba(66,199,245,.42);color:#eafaff}
+.project-memory{
+ margin:0 clamp(12px,3vw,42px) 8px;padding:9px 12px;
+ border:1px solid var(--nana-line);border-radius:12px;
+ background:rgba(14,31,51,.86);color:#dce9f8
+}
+.project-memory-head strong{color:#a8c3df}
+.project-memory select,.project-memory input,.project-memory textarea{
+ background:#0a192a;border-color:var(--nana-line);color:#eaf2ff
+}
+.project-memory input::placeholder,.project-memory textarea::placeholder{color:#7188a3}
+.project-memory button{background:#132b44;border-color:rgba(66,199,245,.22);color:#83d9ff}
+.project-memory-foot small{color:#7892af}
+#attach-preview{padding-left:clamp(12px,3vw,42px);padding-right:clamp(12px,3vw,42px)}
+.attach-chip{background:#142940;border-color:var(--nana-line);color:#c5d9ee}
+#input-row{
+ margin:0 clamp(12px,3vw,42px) 18px;padding:10px 12px;
+ border:1px solid rgba(113,158,204,.22);border-radius:16px;
+ background:rgba(15,33,54,.96);box-shadow:0 12px 38px rgba(0,0,0,.18);gap:9px
+}
+#chat-input{
+ background:#0a192a;color:#f0f6ff;border:1px solid transparent;
+ border-radius:11px;min-height:44px;font-size:13px
+}
+#chat-input::placeholder{color:#7189a5}
+#chat-input:focus{border-color:rgba(66,199,245,.42);box-shadow:0 0 0 3px rgba(66,199,245,.07)}
+.icon-btn{background:#132b44;color:#9bb8d5;border:1px solid var(--nana-line)}
+.icon-btn:hover{background:#1b3c5d;color:#fff;border-color:rgba(66,199,245,.4)}
+#send-btn{border-radius:11px;background:linear-gradient(135deg,#1688d5,#1763b1);box-shadow:0 5px 18px rgba(22,136,213,.24)}
+#send-btn:hover{background:linear-gradient(135deg,#2aa8ef,#2479ce)}
+#stop-btn{border-radius:11px}
+.scroll-panel{padding:28px clamp(18px,4vw,58px);color:#dce9f8;scrollbar-width:thin}
+.section-label{color:#8ea9c5;font-size:10px;letter-spacing:.12em}
+input[type=text],textarea,select{background:#0c1c2e;color:#eaf2ff;border-color:var(--nana-line)}
+input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
+.output-box{background:#0d1e31;color:#eaf2ff;border-color:var(--nana-line)}
+.output-box .cv-hdr{color:#79cfff;border-color:var(--nana-line)}
+.sec-btn{background:#122941;color:#c7dbef;border-color:var(--nana-line)}
+.primary-btn{background:linear-gradient(120deg,#146fb6,#168dca);border-radius:11px}
+.info-box.blue{background:rgba(27,111,177,.14);border-color:rgba(66,169,245,.22);color:#c5e6ff}
+#nana-login .nl-card{background:#0d1b2d;color:#eaf2ff;border:1px solid var(--nana-line);box-shadow:var(--nana-shadow)}
+#nana-login .nl-card p{color:#8ea2bd}
+#nana-login input{background:#081625;color:#eaf2ff;border-color:var(--nana-line)}
+#nana-login button{background:linear-gradient(120deg,#146fb6,#168dca)}
+#pharmiq-link-modal .pl-card{background:#0d1b2d;color:#eaf2ff;border:1px solid var(--nana-line)}
+#pharmiq-link-modal p{color:#9db2ca}
+#pharmiq-link-modal input{background:#081625;color:#eaf2ff;border-color:var(--nana-line)}
+#pharmiq-link-modal .pl-secondary{background:#1a3048;color:#cfe4fa}
+@media(max-width:760px){
+ #app{grid-template-columns:1fr;grid-template-rows:64px 40px auto minmax(0,1fr)}
+ #header{grid-column:1;grid-row:1;padding:0 12px;gap:9px}
+ .avatar{width:36px;height:36px;border-radius:11px}
+ .hinfo h2{font-size:13px}.hinfo p{font-size:8px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #app-links{gap:4px}.app-link{padding:7px 8px;font-size:10px}.app-link span{display:none}
+ .hstatus{display:none}
+ #nanacore-status{grid-column:1;grid-row:2;padding:0 12px}
+ #nanacore-status .core-detail{max-width:45%;overflow:hidden;text-overflow:ellipsis}
+ #tabs{grid-column:1;grid-row:3;flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:4px;padding:7px 8px;border-right:0;border-bottom:1px solid var(--nana-line)}
+ #tabs:before{display:none}
+ .tab{width:auto;min-width:64px;min-height:40px;padding:0 11px;justify-content:center;gap:6px;font-size:10px}
+ .tab.active{box-shadow:inset 0 -2px 0 var(--nana-cyan)}
+ .tab i{font-size:15px}
+ .panel{grid-column:1;grid-row:4}
+ #messages{padding:17px 12px 12px;gap:13px}
+ .bubble{max-width:88%;font-size:13px;padding:12px 14px}
+ #quick-btns{padding:8px 10px;gap:5px}
+ .qbtn{font-size:9px;padding:6px 9px}
+ .project-memory{margin:0 8px 6px;padding:8px}
+ .project-memory textarea{min-height:42px}
+ #input-row{margin:0 8px 8px;padding:7px;gap:6px;border-radius:13px}
+ #chat-input{min-height:40px;padding:8px 10px;font-size:12px}
+ .icon-btn{width:34px;height:34px}
+ #send-btn{width:38px;height:38px}
+ #stop-btn{height:38px;padding:0 9px;font-size:11px}
+ .scroll-panel{padding:17px 12px}
+}
+@media(max-width:390px){
+ .hinfo h2{font-size:12px}
+ .app-link{padding:6px}
+ #nanacore-status .core-detail{max-width:38%}
+ .tab{min-width:58px;padding:0 8px}
+ #input-row{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
@@ -217,14 +398,14 @@ body.nana-authenticated #nana-login{display:none}
   <div id="header">
     <div class="avatar" id="nk-hdr-av">NK</div>
     <div class="hinfo">
-      <h2>Nana Kwame Asomani-Appah</h2>
-      <p>Head of Academics &middot; QA Engineer &middot; Chemical Engineer</p>
+      <h2>NanaAI</h2>
+      <p>PERSONAL INTELLIGENCE &middot; COMMAND CENTRE</p>
     </div>
     <div id="app-links" aria-label="Connected workspaces">
       <a class="app-link" href="https://datamind-agent-ui.onrender.com/" target="_blank" rel="noopener noreferrer" title="Open DataMind in a separate workspace"><i class="ti ti-chart-dots-3"></i><span>DataMind</span></a>
       <a class="app-link" href="https://pharmiq-backend-8zns.onrender.com/" target="_blank" rel="noopener noreferrer" title="Open PharmIQ in a separate workspace"><i class="ti ti-pill"></i><span>PharmIQ</span></a><button class="app-link" type="button" onclick="connectPharmIQ()" title="Link your subscriber account"><i class="ti ti-link"></i><span>Connect</span></button>
     </div>
-    <div class="hstatus"><div class="dot"></div>Online</div>
+    <div class="hstatus"><div class="dot"></div>AI COMMAND CENTRE</div>
   </div>
   <div id="nanacore-status" data-state="checking" role="status" aria-live="polite"><span class="core-dot"></span><strong>NanaCore</strong><span id="nanacore-label">Preparing local workspace…</span><span class="core-detail" id="nanacore-detail">Offline-ready shell</span></div>
 <div id="tabs">
@@ -241,7 +422,7 @@ body.nana-authenticated #nana-login{display:none}
     <div id="messages">
       <div class="msg bot">
         <div class="msg-av bot-av" id="chat-bot-av">NK</div>
-        <div class="bubble"><p>Hi! I'm Nana Kwame's assistant. Ask me about his background, upload documents, send voice notes, or use the tabs to build a CV, Cover Letter, or process any document. All tabs share context.</p></div>
+        <div class="bubble"><p><strong style="font-size:17px;color:#f4f9ff">Good to have you back.</strong></p><p>I'm NanaAI — your personal AI command centre. I can reason, create documents and spreadsheets, manage projects, work with your specialist agents, and use voice.</p><p style="color:#83c8ec;font-size:11px;letter-spacing:.08em;text-transform:uppercase">One workspace. Multiple specialist minds. Your control.</p></div>
       </div>
     </div>
     <div id="quick-btns">
