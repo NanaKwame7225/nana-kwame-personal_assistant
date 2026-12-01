@@ -2,8 +2,9 @@ const { chromium } = require('playwright');
 const fs = require('node:fs');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ acceptDownloads: true });
+  const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const context = await browser.newContext({ acceptDownloads: true, permissions: ['microphone'] });
+  const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -30,6 +31,12 @@ const fs = require('node:fs');
     status: 200,
     contentType: 'application/json',
     body: JSON.stringify({ ok: true, integration: 'datamind', result: { response: 'DataMind browser smoke test passed.' } })
+  }));
+
+  await page.route('**/transcribe', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ text: 'Voice input smoke test' })
   }));
 
   try {
@@ -61,10 +68,17 @@ const fs = require('node:fs');
     await page.locator('#send-btn').click();
     await page.getByText('DataMind browser smoke test passed.').waitFor({ timeout: 30000 });
 
+    await page.locator('#voice-btn').click();
+    await page.getByText('Listening… tap Stop when done').waitFor({ timeout: 10000 });
+    await page.waitForTimeout(800);
+    await page.locator('#voice-banner .vb-stop').click();
+    await page.waitForFunction(() => document.querySelector('#chat-input')?.value.includes('Voice input smoke test'), null, { timeout: 20000 });
+
     if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
     console.log('PASS: @datamind routed to the DataMind integration.');
+    console.log('PASS: microphone recording and transcription UI completed.');
   } finally {
     await browser.close();
   }
