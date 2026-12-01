@@ -1,12 +1,19 @@
 {
- "name":"NanaAI — NanaCore Personal Assistant",
- "short_name":"NanaAI",
- "description":"Local-first personal AI assistant with offline workspace and connected specialist agents.",
- "start_url":"./",
- "scope":"./",
- "display":"standalone",
- "background_color":"#f0f4f8",
- "theme_color":"#042C53",
- "orientation":"portrait",
- "icons":[]
+  "name": "NanaAI — Personal Intelligence Command Centre",
+  "short_name": "NanaAI",
+  "description": "Local-first personal AI command centre with offline workspace and connected specialist agents.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./assets/nanaai-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
