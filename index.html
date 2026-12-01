@@ -436,7 +436,7 @@ async function nanaFetch(url,options){
   const pharmiqToken=sessionStorage.getItem('pharmiqSubscriberToken')||'';
   if(pharmiqToken)headers.set('X-PharmIQ-Token',pharmiqToken);
   const response=await fetch(url,{...options,headers});
-  if(response.status===401){nanaEndSession('Your session expired. Please sign in again.');}
+  if(response.status===401&&!String(url).includes('/v1/integrations/pharmiq/')){nanaEndSession('Your session expired. Please sign in again.');}
   return response;
 }
 async function checkNanaSession(){
