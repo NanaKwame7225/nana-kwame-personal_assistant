@@ -1047,7 +1047,8 @@ async function sendChat(){
     }
     const taskIntent=/\b(create|build|prepare|generate|research|analyse|analyze|plan|design|develop|compare|evaluate|audit|organise|organize|execute|implement|investigate|write a report|make a)\b/i.test(text)&&text.length>12;
     const pharmacyTaskIntent=/\b(pharmacy|pharmaceutical|medication|medicine|medicines|drug|drugs|dosage|dose|prescription|interaction|contraindication|pharmacology|side effects|adverse effect|dispensing|formulary|clinical pharmacy)\b/i.test(text)&&text.length>8;
-    if((taskIntent||pharmacyTaskIntent)&&!atts.length){
+    const dataMindTaskIntent=/\b(data analysis|data analytics|analyse data|analyze data|dataset|spreadsheet analysis|excel analysis|business intelligence|dashboard|kpi|metrics|trend analysis|forecast|forecasting|statistical|statistics|data quality|anomaly detection|sales performance|financial analysis|revenue analysis|attendance analysis|survey analysis)\b/i.test(text)&&text.length>8;
+    if((taskIntent||pharmacyTaskIntent||dataMindTaskIntent)&&!atts.length){
       const taskEndpoint=PROXY.replace('/v1/messages','/v1/agent/task');
       let useChatFallback=false;
       try{
