@@ -895,6 +895,14 @@ async function sendChat(){
   const uc=buildContent(text,atts);chatHist.push({role:'user',content:uc});chatHist=trimH(chatHist);
   showTyping();
   try{
+    if(/^@datamind\\b/i.test(text)&&!atts.length){
+      const dmEndpoint=PROXY.replace('/v1/messages','/v1/integrations/datamind/chat');
+      const dmMessage=text.replace(/^@datamind\\s*/i,'').trim();
+      const dr=await fetch(dmEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:dmMessage,industry:'general',history:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)}))}),signal:activeChatController.signal});
+      const dd=await dr.json().catch(()=>({}));
+      if(!dr.ok)throw new Error(dd?.error?.message||'DataMind returned '+dr.status);
+      rmTyping();const dmResult=dd.result?.response||dd.result?.narrative||JSON.stringify(dd.result,null,2);addMsg('bot',dmResult);chatHist.push({role:'assistant',content:dmResult});persistNanaMemory();speakText(dmResult);return;
+    }
     const taskIntent=/\b(create|build|prepare|generate|research|analyse|analyze|plan|design|develop|compare|evaluate|audit|organise|organize|execute|implement|investigate|write a report|make a)\b/i.test(text)&&text.length>12;
     if(taskIntent&&!atts.length){
       const taskEndpoint=PROXY.replace('/v1/messages','/v1/agent/task');
