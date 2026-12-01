@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -742,9 +743,51 @@ function showTyping(){
 }
 function rmTyping(){const t=document.getElementById('typer');if(t)t.remove();}
 
+function isAttendanceRequest(text){
+  return /\\b(create|make|generate|build|prepare)\\b/i.test(text||'') && /\\b(attendance|class register|attendance register|roll.?call)\\b/i.test(text||'');
+}
+function createAttendanceWorkbook(){
+  if(!window.XLSX)throw new Error('Excel workbook library is not available yet. Please retry when connected.');
+  const today=new Date();
+  const dateTag=today.toISOString().slice(0,10);
+  const rows=[
+    ['STUDENT ATTENDANCE REGISTER','','','','','',''],
+    ['School / Institution','','Class / Group','','Subject / Course','',''],
+    ['Teacher / Facilitator','','Term / Batch','','Academic Year','',''],
+    ['No.','Student ID','Student Name','Class / Group','Date','Attendance Status','Remarks']
+  ];
+  for(let i=1;i<=30;i++)rows.push([i,'','','','','','']);
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:6}}];
+  ws['!cols']=[{wch:7},{wch:16},{wch:28},{wch:18},{wch:15},{wch:22},{wch:30}];
+  ws['!rows']=[{hpt:30},{hpt:24},{hpt:24},{hpt:28}];
+  ws['!autofilter']={ref:'A4:G34'};
+  ws['!freeze']={xSplit:0,ySplit:4,topLeftCell:'A5',activePane:'bottomLeft',state:'frozen'};
+  const summary=[
+    ['ATTENDANCE SUMMARY','Value'],
+    ['Total student rows',30],
+    ['Present','=COUNTIF(\\'Attendance Register\\'!F5:F34,"Present")'],
+    ['Absent','=COUNTIF(\\'Attendance Register\\'!F5:F34,"Absent")'],
+    ['Late','=COUNTIF(\\'Attendance Register\\'!F5:F34,"Late")'],
+    ['Not yet marked','=COUNTBLANK(\\'Attendance Register\\'!F5:F34)']
+  ];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Attendance Register');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Summary');
+  XLSX.writeFile(wb,'NanaAI_Attendance_Register_'+dateTag+'.xlsx');
+  return 'Your Excel attendance register has been generated and downloaded. It includes 30 blank student rows, student details, date, Present/Absent/Late status, remarks, and an automatic summary sheet. You can add more students by inserting rows in Excel.';
+}
 async function sendChat(){
   const inp=document.getElementById('chat-input');const text=inp.value.trim();const atts=pendingAtts.chat.slice();
   if(!text&&!atts.length)return;
+  if(isAttendanceRequest(text)&&!atts.length){
+    inp.value='';inp.style.height='auto';pendingAtts.chat=[];renderChips('chat');
+    addMsg('user',text);
+    chatHist.push({role:'user',content:text});chatHist=trimH(chatHist);
+    try{const result=createAttendanceWorkbook();addMsg('bot',result);chatHist.push({role:'assistant',content:result});}
+    catch(e){addMsg('bot','I could not generate the Excel file: '+e.message);}
+    return;
+  }
   inp.value='';inp.style.height='auto';pendingAtts.chat=[];renderChips('chat');
   document.getElementById('send-btn').disabled=true;
   document.getElementById('send-btn').style.display='none';
