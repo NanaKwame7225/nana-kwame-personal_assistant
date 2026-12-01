@@ -1178,7 +1178,7 @@ function saveNanaProject(showMessage=true){
   if(typeof nanaMirrorLocalState==='function')nanaMirrorLocalState();
   renderNanaProjects();const status=document.getElementById('nana-project-status');if(status&&showMessage)status.textContent='Memory saved on this device';
 }
-function switchNanaProject(id){saveNanaProject(false);if(!nanaProjects.some(p=>p.id===id))return;activeNanaProjectId=id;try{localStorage.setItem('nanaActiveProjectV1',id);}catch(e){}renderNanaProjects();}
+function switchNanaProject(id){saveNanaProject(false);if(!nanaProjects.some(p=>p.id===id))return;activeNanaProjectId=id;try{localStorage.setItem('nanaActiveProjectV1',id);}catch(e){}renderNanaProjects();if(typeof nanaMirrorLocalState==='function')nanaMirrorLocalState();}
 function createNanaProject(){
   saveNanaProject(false);if(nanaProjects.length>=50){alert('You can keep up to 50 project workspaces.');return;}
   const id='p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
@@ -1458,8 +1458,7 @@ async function acceptDroppedFiles(fileList){
 
 document.querySelectorAll('textarea').forEach(el=>{el.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px';});});
 syncVoiceButton();
-nanaCoreBoot();
-checkNanaSession();
+nanaCoreBoot().then(()=>checkNanaSession());
 </script>
 </body>
 </html>
