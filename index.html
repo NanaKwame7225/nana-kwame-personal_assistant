@@ -488,7 +488,6 @@ function toggleVoiceReplies(){
   try{localStorage.setItem('nanaVoiceReplies',voiceRepliesEnabled?'on':'off');}catch(e){}
   if(!voiceRepliesEnabled&&window.speechSynthesis)window.speechSynthesis.cancel();
   syncVoiceButton();
-restoreNanaMemory();
 }
 function speakText(text,force=false){
   if((!voiceRepliesEnabled&&!force)||!('speechSynthesis' in window)||!text)return false;
@@ -497,7 +496,11 @@ function speakText(text,force=false){
     const clean=String(text).replace(/<[^>]*>/g,' ').replace(/https?:\/\/\S+/g,'link').replace(/\s+/g,' ').trim();
     if(!clean)return false;
     const u=new SpeechSynthesisUtterance(clean);
-    u.lang='en-GH';u.rate=1;u.pitch=1;u.volume=1;
+    const voices=window.speechSynthesis.getVoices?window.speechSynthesis.getVoices():[];
+    const voice=voices.find(v=>/^en-GH$/i.test(v.lang))||voices.find(v=>/^en-GB/i.test(v.lang))||voices.find(v=>/^en-US/i.test(v.lang));
+    if(voice){u.voice=voice;u.lang=voice.lang;}else{u.lang='en-GB';}
+    u.rate=0.96;u.pitch=1;u.volume=1;
+    window.speechSynthesis.resume();
     window.speechSynthesis.speak(u);return true;
   }catch(e){return false;}
 }
