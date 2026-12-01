@@ -856,6 +856,8 @@ function buildContent(text,atts){
 function dropDocs(ev){ev.preventDefault();document.getElementById('doc-drop').classList.remove('drag');handleFiles({target:{files:ev.dataTransfer.files,value:''},'target':{files:ev.dataTransfer.files,value:''}},'docs');}
 
 async function toggleVoice(){
+  // Microphone press is a barge-in: stop spoken playback before listening.
+  if(window.speechSynthesis){window.speechSynthesis.cancel();window.speechSynthesis.resume();}
   if(isRecording){stopVoice();return;}
   const btn=document.getElementById('voice-btn');
   let stream=null;
