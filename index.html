@@ -744,7 +744,7 @@ function showTyping(){
 function rmTyping(){const t=document.getElementById('typer');if(t)t.remove();}
 
 function isAttendanceRequest(text){
-  return /\\b(create|make|generate|build|prepare)\\b/i.test(text||'') && /\\b(attendance|class register|attendance register|roll.?call)\\b/i.test(text||'');
+  return /\b(create|make|generate|build|prepare)\b/i.test(text||'') && /\b(attendance|class register|attendance register|roll.?call)\b/i.test(text||'');
 }
 function createAttendanceWorkbook(){
   if(!window.XLSX)throw new Error('Excel workbook library is not available yet. Please retry when connected.');
@@ -766,10 +766,10 @@ function createAttendanceWorkbook(){
   const summary=[
     ['ATTENDANCE SUMMARY','Value'],
     ['Total student rows',30],
-    ['Present','=COUNTIF(\\'Attendance Register\\'!F5:F34,"Present")'],
-    ['Absent','=COUNTIF(\\'Attendance Register\\'!F5:F34,"Absent")'],
-    ['Late','=COUNTIF(\\'Attendance Register\\'!F5:F34,"Late")'],
-    ['Not yet marked','=COUNTBLANK(\\'Attendance Register\\'!F5:F34)']
+    ['Present','=COUNTIF(\'Attendance Register\'!F5:F34,"Present")'],
+    ['Absent','=COUNTIF(\'Attendance Register\'!F5:F34,"Absent")'],
+    ['Late','=COUNTIF(\'Attendance Register\'!F5:F34,"Late")'],
+    ['Not yet marked','=COUNTBLANK(\'Attendance Register\'!F5:F34)']
   ];
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Attendance Register');
