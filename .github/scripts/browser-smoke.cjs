@@ -8,6 +8,18 @@ const fs = require('node:fs');
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
+
+  await page.route('**/auth/login', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ ok: true, token: 'browser-smoke-session-token', expiresIn: 43200 })
+  }));
+  await page.route('**/auth/me', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ ok: true, owner: true })
+  }));
+
   await page.route('**/v1/agent/task', async route => {
     const request = route.request().postDataJSON();
     if (!String(request.task || '').includes('PDF smoke test')) return route.continue();
@@ -44,8 +56,10 @@ const fs = require('node:fs');
       waitUntil: 'domcontentloaded',
       timeout: 60000
     });
+    await page.locator('#nana-owner-password').fill('browser-smoke-password');
+    await page.locator('#nana-login-button').click();
+    await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
     const input = page.locator('#chat-input');
-    await input.waitFor({ state: 'visible', timeout: 30000 });
 
     await input.fill('Create a PDF smoke test document');
     await page.locator('#send-btn').click();
