@@ -478,6 +478,7 @@ function toggleVoiceReplies(){
   try{localStorage.setItem('nanaVoiceReplies',voiceRepliesEnabled?'on':'off');}catch(e){}
   if(!voiceRepliesEnabled&&window.speechSynthesis)window.speechSynthesis.cancel();
   syncVoiceButton();
+restoreNanaMemory();
 }
 function speakText(text,force=false){
   if((!voiceRepliesEnabled&&!force)||!('speechSynthesis' in window)||!text)return false;
@@ -782,6 +783,30 @@ function showTyping(){
 }
 function rmTyping(){const t=document.getElementById('typer');if(t)t.remove();}
 
+function memoryText(content){
+  if(typeof content==='string')return content;
+  if(Array.isArray(content))return content.filter(x=>x&&x.type==='text').map(x=>x.text||'').join('\\n');
+  return '';
+}
+function persistNanaMemory(){
+  try{
+    localStorage.setItem('nanaProfileUpdates',JSON.stringify(profileUpdates.slice(-100)));
+    const safe=chatHist.slice(-20).map(m=>({role:m.role,content:memoryText(m.content).slice(0,7000)}));
+    localStorage.setItem('nanaChatHistory',JSON.stringify(safe));
+  }catch(e){}
+}
+function restoreNanaMemory(){
+  try{
+    const savedUpdates=JSON.parse(localStorage.getItem('nanaProfileUpdates')||'[]');
+    if(Array.isArray(savedUpdates))profileUpdates=savedUpdates.filter(x=>x&&x.text);
+    const savedChat=JSON.parse(localStorage.getItem('nanaChatHistory')||'[]');
+    if(Array.isArray(savedChat)){
+      chatHist=savedChat.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-20);
+      chatHist.forEach(m=>addMsg(m.role==='assistant'?'bot':'user',m.content));
+    }
+    renderUpdList();
+  }catch(e){}
+}
 function isAttendanceRequest(text){
   return /\b(create|make|generate|build|prepare)\b/i.test(text||'') && /\b(attendance|class register|attendance register|roll.?call)\b/i.test(text||'');
 }
@@ -822,8 +847,8 @@ async function sendChat(){
   if(isAttendanceRequest(text)&&!atts.length){
     inp.value='';inp.style.height='auto';pendingAtts.chat=[];renderChips('chat');
     addMsg('user',text);
-    chatHist.push({role:'user',content:text});chatHist=trimH(chatHist);
-    try{const result=createAttendanceWorkbook();addMsg('bot',result);chatHist.push({role:'assistant',content:result});}
+    chatHist.push({role:'user',content:text});chatHist=trimH(chatHist);persistNanaMemory();
+    try{const result=createAttendanceWorkbook();addMsg('bot',result);chatHist.push({role:'assistant',content:result});persistNanaMemory();}
     catch(e){addMsg('bot','I could not generate the Excel file: '+e.message);}
     return;
   }
@@ -841,7 +866,7 @@ async function sendChat(){
       if(!bub){rmTyping();bub=addMsg('bot',partial);const _w=bub.parentElement;if(_w)setTimeout(()=>_w.scrollIntoView({behavior:'smooth',block:'start'}),50);}
       else{bub.innerHTML=toParas(partial);}
     },activeChatController.signal);
-    if(reply){chatHist.push({role:'assistant',content:reply});speakText(reply);}
+    if(reply){chatHist.push({role:'assistant',content:reply});persistNanaMemory();speakText(reply);}
   }catch(e){rmTyping();addMsg('bot','Sorry — connection issue: '+(e&&e.message?e.message:'Unknown error'));}
   finally{
     activeChatController=null;
