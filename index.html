@@ -717,12 +717,22 @@ function nanaSetCoreStatus(state,label,detail){
  el.dataset.state=state;const l=document.getElementById('nanacore-label'),d=document.getElementById('nanacore-detail');
  if(l)l.textContent=label;if(d)d.textContent=detail;
 }
+let nanaLocalEngineAvailable=false;
+async function nanaCheckLocalEngine(){
+ try{
+  const r=await fetch('http://127.0.0.1:3210/health',{cache:'no-store'});
+  const d=await r.json();
+  nanaLocalEngineAvailable=!!(r.ok&&d.ok);
+  if(nanaLocalEngineAvailable)nanaSetCoreStatus('online','NanaCore local AI ready',String(d.selectedModel||'Local model')+' • IndexedDB memory active');
+  else nanaCheckNetwork();
+ }catch(_){nanaLocalEngineAvailable=false;nanaCheckNetwork();}
+}
 async function nanaCheckNetwork(){
  const online=navigator.onLine;
- if(!online)nanaSetCoreStatus('offline','Offline mode • local workspace active','Cloud AI unavailable');
- else nanaSetCoreStatus('online','Connected • local memory active','Cloud specialists available');
+ if(!online)nanaSetCoreStatus('offline','Offline workspace active',nanaLocalEngineAvailable?'Local AI ready':'Local AI engine not running');
+ else nanaSetCoreStatus('online','Connected • local memory active',nanaLocalEngineAvailable?'Local AI ready • cloud specialists available':'Cloud AI and specialists available');
 }
-window.addEventListener('online',nanaCheckNetwork);
+window.addEventListener('online',()=>{nanaCheckNetwork();nanaCheckLocalEngine();});
 window.addEventListener('offline',nanaCheckNetwork);
 async function nanaRegisterOfflineShell(){
  if(!('serviceWorker' in navigator))return;
@@ -732,6 +742,7 @@ async function nanaRegisterOfflineShell(){
 async function nanaCoreBoot(){
  await nanaRestoreLocalState();
  nanaRegisterOfflineShell();
+ await nanaCheckLocalEngine();
  nanaCheckNetwork();
 }
 
@@ -779,13 +790,32 @@ function crossCtx(){
   return x;
 }
 
+async function nanaLocalCompletion(sys,msgs,maxTok,signal){
+  if(!Array.isArray(msgs)||!msgs.every(m=>typeof m.content==='string'))return null;
+  try{
+    const r=await fetch('http://127.0.0.1:3210/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({max_tokens:maxTok,messages:[{role:'system',content:sys+updText()+crossCtx()},...msgs]})});
+    if(!r.ok)return null;
+    const d=await r.json();
+    const answer=d.choices?.[0]?.message?.content;
+    return typeof answer==='string'&&answer.trim()?strip(answer):null;
+  }catch(e){
+    if(e&&e.name==='AbortError')throw e;
+    return null;
+  }
+}
 async function callClaude(sys,msgs,maxTok=800){
+  const local=await nanaLocalCompletion(sys,msgs,maxTok);
+  if(local)return local;
+  if(!navigator.onLine)throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
   const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys+updText()+crossCtx(),messages:msgs})});
   const d=await r.json();
   if(!r.ok)throw new Error(d?.error?.message||'Assistant API returned '+r.status);
   return strip((d.content||[]).map(b=>b.text||'').join(''));
 }
 async function streamClaude(sys,msgs,maxTok,onChunk,signal){
+  const local=await nanaLocalCompletion(sys,msgs,maxTok,signal);
+  if(local){onChunk(local,true);return local;}
+  if(!navigator.onLine)throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
   const r=await fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys+updText()+crossCtx(),messages:msgs,stream:true})});
   if(!r.ok){const body=await r.text();throw new Error('Assistant API '+r.status+': '+body.slice(0,300));}
   if(!r.body||!r.body.getReader){const t=await callClaude(sys,msgs,maxTok);onChunk(t,true);return t;}
@@ -1207,7 +1237,7 @@ async function sendChat(){
   document.getElementById('stop-btn').disabled=false;
   activeChatController=new AbortController();
   addMsg('user',text,atts);
-  const uc=buildContent(text,atts);chatHist.push({role:'user',content:uc});chatHist=trimH(chatHist);
+  const uc=buildContent(text,atts);chatHist.push({role:'user',content:uc});chatHist=trimH(chatHist);persistNanaMemory();
   showTyping();
   try{
     if(/^@pharmiq\b/i.test(text)&&!atts.length){
