@@ -164,6 +164,16 @@ textarea{resize:vertical}
 body:not(.nana-authenticated) #app{display:none}
 body.nana-authenticated #nana-login{display:none}
 
+
+#pharmiq-link-modal{position:fixed;inset:0;z-index:99999;background:rgba(3,14,28,.72);display:none;align-items:center;justify-content:center;padding:20px}
+#pharmiq-link-modal.show{display:flex}
+#pharmiq-link-modal .pl-card{background:#fff;color:#142b42;width:min(100%,420px);padding:24px;border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.3)}
+#pharmiq-link-modal h3{margin:0 0 8px;font-size:20px}#pharmiq-link-modal p{font-size:13px;line-height:1.5;color:#526579;margin:0 0 14px}
+#pharmiq-link-modal input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:9px;margin-bottom:10px;font:inherit}
+#pharmiq-link-modal button{padding:11px 14px;border:0;border-radius:9px;background:#17365d;color:white;font-weight:700;cursor:pointer}
+#pharmiq-link-modal .pl-secondary{background:#e8eef5;color:#17365d;margin-left:8px}
+#pharmiq-link-status{min-height:22px;font-size:12px;color:#526579;margin-bottom:8px}
+
 </style>
 </head>
 <body>
@@ -177,6 +187,17 @@ body.nana-authenticated #nana-login{display:none}
   </form>
 </div>
 
+<div id="pharmiq-link-modal" role="dialog" aria-modal="true" aria-labelledby="pharmiq-link-title">
+  <form class="pl-card" onsubmit="return submitPharmIQLink(event)">
+    <h3 id="pharmiq-link-title">Connect your PharmIQ account</h3>
+    <p>Enter your PharmIQ access code. NanaAI verifies your existing subscriber session securely. It will not request a transfer PIN or move your account to another device.</p>
+    <input id="pharmiq-access-code" autocomplete="off" placeholder="PharmIQ access code" required />
+    <div id="pharmiq-link-status" role="status"></div>
+    <button id="pharmiq-link-submit" type="submit">Connect account</button>
+    <button class="pl-secondary" type="button" onclick="closePharmIQLink()">Cancel</button>
+  </form>
+</div>
+
 <div id="app">
   <div id="header">
     <div class="avatar" id="nk-hdr-av">NK</div>
@@ -186,7 +207,7 @@ body.nana-authenticated #nana-login{display:none}
     </div>
     <div id="app-links" aria-label="Connected workspaces">
       <a class="app-link" href="https://datamind-agent-ui.onrender.com/" target="_blank" rel="noopener noreferrer" title="Open DataMind in a separate workspace"><i class="ti ti-chart-dots-3"></i><span>DataMind</span></a>
-      <a class="app-link" href="https://pharmiq-backend-8zns.onrender.com/" target="_blank" rel="noopener noreferrer" title="Open PharmIQ in a separate workspace"><i class="ti ti-pill"></i><span>PharmIQ</span></a>
+      <a class="app-link" href="https://pharmiq-backend-8zns.onrender.com/" target="_blank" rel="noopener noreferrer" title="Open PharmIQ in a separate workspace"><i class="ti ti-pill"></i><span>PharmIQ</span></a><button class="app-link" type="button" onclick="connectPharmIQ()" title="Link your subscriber account"><i class="ti ti-link"></i><span>Connect</span></button>
     </div>
     <div class="hstatus"><div class="dot"></div>Online</div>
   </div>
@@ -412,6 +433,8 @@ async function nanaFetch(url,options){
   const token=sessionStorage.getItem(NANAAI_TOKEN_KEY)||'';
   const headers=new Headers(options.headers||{});
   if(token)headers.set('Authorization','Bearer '+token);
+  const pharmiqToken=sessionStorage.getItem('pharmiqSubscriberToken')||'';
+  if(pharmiqToken)headers.set('X-PharmIQ-Token',pharmiqToken);
   const response=await fetch(url,{...options,headers});
   if(response.status===401){nanaEndSession('Your session expired. Please sign in again.');}
   return response;
@@ -424,6 +447,45 @@ async function checkNanaSession(){
     if(r.ok){nanaSetAuthenticated(true);if(typeof restoreNanaMemory==='function')restoreNanaMemory();}
     else nanaEndSession('Please sign in to continue.');
   }catch(e){nanaEndSession('Cannot reach NanaAI. Check your connection and try again.');}
+}
+
+
+function connectPharmIQ(){
+  const modal=document.getElementById('pharmiq-link-modal');
+  const status=document.getElementById('pharmiq-link-status');
+  if(status)status.textContent=sessionStorage.getItem('pharmiqSubscriberToken')?'A PharmIQ subscriber session is already linked in this browser. You can reconnect by entering the code again.':'Your access code is sent directly to PharmIQ for verification.';
+  modal.classList.add('show');
+  setTimeout(()=>document.getElementById('pharmiq-access-code')?.focus(),50);
+}
+function closePharmIQLink(){document.getElementById('pharmiq-link-modal')?.classList.remove('show');}
+async function submitPharmIQLink(event){
+  event.preventDefault();
+  const code=document.getElementById('pharmiq-access-code').value.trim().toUpperCase();
+  const status=document.getElementById('pharmiq-link-status');
+  const button=document.getElementById('pharmiq-link-submit');
+  if(!code)return false;
+  button.disabled=true;button.textContent='Verifying with PharmIQ…';status.textContent='Checking subscriber account…';
+  try{
+    const verify=await fetch('https://pharmiq-backend-8zns.onrender.com/api/auth/verify',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})
+    });
+    const details=await verify.json().catch(()=>({}));
+    if(verify.status===409&&details.error==='new_device')throw new Error('PharmIQ reports that this account is already linked to another device. To protect your existing PharmIQ login, NanaAI has not transferred it. Try linking from the same phone, browser and network used for PharmIQ.');
+    if(!verify.ok||!details.token)throw new Error(details.message||details.error||'PharmIQ could not verify this access code.');
+    status.textContent='Verifying subscriber session with NanaAI…';
+    const link=await nanaFetch(NANAAI_API_ROOT+'/v1/integrations/pharmiq/link',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:details.token})
+    });
+    const linked=await link.json().catch(()=>({}));
+    if(!link.ok||!linked.ok)throw new Error(linked?.error?.message||'NanaAI could not complete the secure link.');
+    sessionStorage.setItem('pharmiqSubscriberToken',details.token);
+    sessionStorage.setItem('pharmiqSubscriberInfo',JSON.stringify(linked.subscriber||{}));
+    status.textContent='Connected successfully. You can now use @pharmiq in NanaAI.';
+    document.getElementById('pharmiq-access-code').value='';
+    setTimeout(closePharmIQLink,1200);
+  }catch(e){status.textContent=e.message||'Unable to link PharmIQ. Please retry.';}
+  finally{button.disabled=false;button.textContent='Connect account';}
+  return false;
 }
 
 const PROXY = 'https://nana-ai-proxy.onrender.com/v1/messages';
@@ -964,6 +1026,17 @@ async function sendChat(){
   const uc=buildContent(text,atts);chatHist.push({role:'user',content:uc});chatHist=trimH(chatHist);
   showTyping();
   try{
+    if(/^@pharmiq\b/i.test(text)&&!atts.length){
+      const pqToken=sessionStorage.getItem('pharmiqSubscriberToken')||'';
+      if(!pqToken)throw new Error('Connect your PharmIQ subscriber account first using the Connect button in the header.');
+      const pqEndpoint=PROXY.replace('/v1/messages','/v1/integrations/pharmiq/chat');
+      const pqMessage=text.replace(/^@pharmiq\s*/i,'').trim();
+      if(!pqMessage)throw new Error('Add a PharmIQ question after @pharmiq.');
+      const pr=await nanaFetch(pqEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:pqMessage,mode:'general',role:'Healthcare Professional',location:'Ghana',history:chatHist.slice(-6).map(m=>({role:m.role,content:memoryText(m.content)}))}),signal:activeChatController.signal});
+      const pd=await pr.json().catch(()=>({}));
+      if(!pr.ok)throw new Error(pd?.error?.message||'PharmIQ returned '+pr.status);
+      rmTyping();const pqResult=pd.result?.reply||pd.result?.response||JSON.stringify(pd.result,null,2);addMsg('bot',pqResult);chatHist.push({role:'assistant',content:pqResult});persistNanaMemory();speakText(pqResult);return;
+    }
     if(/^@datamind\b/i.test(text)&&!atts.length){
       const dmEndpoint=PROXY.replace('/v1/messages','/v1/integrations/datamind/chat');
       const dmMessage=text.replace(/^@datamind\s*/i,'').trim();
