@@ -39,5 +39,6 @@ jobs:
           ping_backend "Elevar" "https://elevar-backend.onrender.com/"
           ping_backend "NTA Exam" "https://nta-exam-backend.onrender.com/"
           ping_backend "Asusu" "https://asusu-backend-7dgd.onrender.com/health"
+          ping_backend "NanaAI" "https://nana-ai-proxy.onrender.com/health"
 
           exit "$failed"
