@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs');
+const path = require('node:path');
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
@@ -52,7 +53,7 @@ const fs = require('node:fs');
   }));
 
   try {
-    await page.goto('https://nanakwame7225.github.io/nana-kwame-personal_assistant/', {
+    await page.goto('file://' + path.resolve('index.html'), {
       waitUntil: 'domcontentloaded',
       timeout: 60000
     });
