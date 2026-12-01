@@ -756,6 +756,24 @@ async function ingest(f,panel){
       const d=await toB64(f);pendingAtts[panel].push({name,kind:'document',mt:'application/pdf',data:d});return;
     }
   }
+  // XLSX / XLS / CSV / TSV → structured records for DataMind and chat
+  if(['xlsx','xls','csv','tsv'].includes(ext)){
+    if(!window.XLSX)throw new Error('Spreadsheet parser is still loading — please retry in a moment.');
+    const workbook=XLSX.read(await toAB(f),{type:'array',raw:false});
+    const records=[];let totalRows=0;
+    for(const sheetName of workbook.SheetNames){
+      const sheetRows=XLSX.utils.sheet_to_json(workbook.Sheets[sheetName],{defval:'',raw:false});
+      totalRows+=sheetRows.length;
+      for(const row of sheetRows){
+        if(records.length>=5000)break;
+        records.push(Object.assign({},row,{_sheet:sheetName}));
+      }
+      if(records.length>=5000)break;
+    }
+    if(!records.length)throw new Error('No tabular records were found in this file.');
+    pendingAtts[panel].push({name,kind:'table',data:records,totalRows,truncated:totalRows>records.length});
+    return;
+  }
   // DOCX → mammoth text extraction
   if(ext==='docx'||type.includes('wordprocessingml')){
     if(!window.mammoth)throw new Error('Document parser still loading — try again in a moment.');
@@ -823,6 +841,7 @@ function buildContent(text,atts){
   for(const a of atts){
     if(a.kind==='image'){blocks.push({type:'image',source:{type:'base64',media_type:a.mt,data:a.data}});blocks.push({type:'text',text:'[The image above is: '+a.name+']'});hasReadable=true;}
     else if(a.kind==='document'){blocks.push({type:'document',source:{type:'base64',media_type:a.mt,data:a.data}});hasReadable=true;}
+    else if(a.kind==='table'){blocks.push({type:'text',text:'[SPREADSHEET DATA: '+a.name+'; '+a.data.length+' records'+(a.truncated?' of '+a.totalRows+' total (truncated)':'')+']\\n'+JSON.stringify(a.data)});hasReadable=true;}
     else if(a.kind==='audio'){
       if(a.transcript&&a.transcript.trim()){blocks.push({type:'text',text:'[Voice message transcript from '+a.name+']: "'+a.transcript.trim()+'"'});hasReadable=true;}
       else blocks.push({type:'text',text:'[A voice message ("'+a.name+'") was attached but no transcript is available. Ask the user to type what they said.]'});
@@ -1048,11 +1067,12 @@ async function sendChat(){
     const taskIntent=/\b(create|build|prepare|generate|research|analyse|analyze|plan|design|develop|compare|evaluate|audit|organise|organize|execute|implement|investigate|write a report|make a)\b/i.test(text)&&text.length>12;
     const pharmacyTaskIntent=/\b(pharmacy|pharmaceutical|medication|medicine|medicines|drug|drugs|dosage|dose|prescription|interaction|contraindication|pharmacology|side effects|adverse effect|dispensing|formulary|clinical pharmacy)\b/i.test(text)&&text.length>8;
     const dataMindTaskIntent=/\b(data analysis|data analytics|analyse data|analyze data|dataset|spreadsheet analysis|excel analysis|business intelligence|dashboard|kpi|metrics|trend analysis|forecast|forecasting|statistical|statistics|data quality|anomaly detection|sales performance|financial analysis|revenue analysis|attendance analysis|survey analysis)\b/i.test(text)&&text.length>8;
-    if((taskIntent||pharmacyTaskIntent||dataMindTaskIntent)&&!atts.length){
+    const taskCompatibleAttachments=atts.every(a=>a.kind==='text'||a.kind==='table');
+    if((taskIntent||pharmacyTaskIntent||dataMindTaskIntent)&&taskCompatibleAttachments){
       const taskEndpoint=PROXY.replace('/v1/messages','/v1/agent/task');
       let useChatFallback=false;
       try{
-        const tr=await nanaFetch(taskEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:text,context:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)}))}),signal:activeChatController.signal});
+        const tr=await nanaFetch(taskEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:text,context:{history:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)})),attachments:atts.filter(a=>a.kind==='text').map(a=>({name:a.name,content:String(a.data||'').slice(0,5000)}))},data:atts.filter(a=>a.kind==='table').flatMap(a=>a.data.map(row=>Object.assign({_sourceFile:a.name},row))).slice(0,5000)}),signal:activeChatController.signal});
         let td={};try{td=await tr.json();}catch(_){}
         if(!tr.ok){
           if(tr.status===404||tr.status>=500){useChatFallback=true;}
