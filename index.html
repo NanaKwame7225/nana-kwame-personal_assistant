@@ -898,9 +898,9 @@ async function sendChat(){
   const uc=buildContent(text,atts);chatHist.push({role:'user',content:uc});chatHist=trimH(chatHist);
   showTyping();
   try{
-    if(/^@datamind\\b/i.test(text)&&!atts.length){
+    if(/^@datamind\b/i.test(text)&&!atts.length){
       const dmEndpoint=PROXY.replace('/v1/messages','/v1/integrations/datamind/chat');
-      const dmMessage=text.replace(/^@datamind\\s*/i,'').trim();
+      const dmMessage=text.replace(/^@datamind\s*/i,'').trim();
       const dr=await fetch(dmEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:dmMessage,industry:'general',history:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)}))}),signal:activeChatController.signal});
       const dd=await dr.json().catch(()=>({}));
       if(!dr.ok)throw new Error(dd?.error?.message||'DataMind returned '+dr.status);
