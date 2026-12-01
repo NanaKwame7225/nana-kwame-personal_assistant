@@ -41,9 +41,12 @@ const fs = require('node:fs');
     await input.waitFor({ state: 'visible', timeout: 30000 });
 
     await input.fill('Create a PDF smoke test document');
+    await page.locator('#send-btn').click();
+    const downloadButton = page.getByRole('button', { name: 'Download PDF file' });
+    await downloadButton.waitFor({ state: 'visible', timeout: 30000 });
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 30000 }),
-      page.locator('#send-btn').click()
+      downloadButton.click()
     ]);
     if (download.suggestedFilename() !== 'nanaai-browser-smoke.pdf') {
       throw new Error('Unexpected download filename: ' + download.suggestedFilename());
