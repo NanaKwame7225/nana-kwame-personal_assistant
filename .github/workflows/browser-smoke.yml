@@ -5,7 +5,8 @@ on:
     paths:
       - 'index.html'
       - '.github/workflows/browser-smoke.yml'
-      - '.github/scripts/browser-smoke.cjs'\n      - 'local-engine/**'
+      - '.github/scripts/browser-smoke.cjs'
+      - 'local-engine/**'
   workflow_dispatch:
 
 permissions:
@@ -20,7 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test NanaCore local bridge with mocked Ollama\n        run: node local-engine/smoke-test.cjs\n      - name: Install Playwright
+      - name: Test NanaCore local bridge with mocked Ollama
+        run: node local-engine/smoke-test.cjs
+      - name: Install Playwright
         run: npm install --no-save playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
