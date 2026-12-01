@@ -1,0 +1,12 @@
+{
+ "name":"NanaAI — NanaCore Personal Assistant",
+ "short_name":"NanaAI",
+ "description":"Local-first personal AI assistant with offline workspace and connected specialist agents.",
+ "start_url":"./",
+ "scope":"./",
+ "display":"standalone",
+ "background_color":"#f0f4f8",
+ "theme_color":"#042C53",
+ "orientation":"portrait",
+ "icons":[]
+}
