@@ -504,7 +504,8 @@ function speakText(text,force=false){
 function checkNoonPsalm23(){
   const now=new Date();
   if(now.getHours()!==12||now.getMinutes()!==0)return;
-  const key='nanaPsalm23Played_'+now.toISOString().slice(0,10);
+  const localDate=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  const key='nanaPsalm23Played_'+localDate;
   try{if(localStorage.getItem(key)==='yes')return;localStorage.setItem(key,'yes');}catch(e){}
   const devotional='12 noon devotional — Psalm 23\n\n'+PSALM23_TEXT;
   addMsg('bot',devotional);
@@ -897,9 +898,21 @@ async function sendChat(){
     const taskIntent=/\b(create|build|prepare|generate|research|analyse|analyze|plan|design|develop|compare|evaluate|audit|organise|organize|execute|implement|investigate|write a report|make a)\b/i.test(text)&&text.length>12;
     if(taskIntent&&!atts.length){
       const taskEndpoint=PROXY.replace('/v1/messages','/v1/agent/task');
-      const tr=await fetch(taskEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:text,context:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)}))}),signal:activeChatController.signal});
-      const td=await tr.json();if(!tr.ok)throw new Error(td?.error?.message||'Task workflow failed ('+tr.status+')');
-      rmTyping();const deliverable=td.final||'Task workflow completed.';const taskBubble=addMsg('bot',deliverable);if(td.artifact)addBinaryDownload(taskBubble,td.artifact);else addTextDownload(taskBubble,deliverable,'NanaAI-task-output.txt');chatHist.push({role:'assistant',content:deliverable});persistNanaMemory();speakText(deliverable);return;
+      let useChatFallback=false;
+      try{
+        const tr=await fetch(taskEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:text,context:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)}))}),signal:activeChatController.signal});
+        let td={};try{td=await tr.json();}catch(_){}
+        if(!tr.ok){
+          if(tr.status===404||tr.status>=500){useChatFallback=true;}
+          else throw new Error(td?.error?.message||'Task workflow failed ('+tr.status+')');
+        }else{
+          rmTyping();const deliverable=td.final||'Task workflow completed.';const taskBubble=addMsg('bot',deliverable);if(td.artifact)addBinaryDownload(taskBubble,td.artifact);else addTextDownload(taskBubble,deliverable,'NanaAI-task-output.txt');chatHist.push({role:'assistant',content:deliverable});persistNanaMemory();speakText(deliverable);return;
+        }
+      }catch(taskError){
+        if(taskError&&taskError.name==='AbortError')throw taskError;
+        if(taskError instanceof TypeError){useChatFallback=true;}else throw taskError;
+      }
+      if(useChatFallback)console.warn('NanaAI task endpoint unavailable; falling back to standard chat.');
     }
     let bub=null;
     const reply=await streamClaude(PROFILE_SYS,chatHist,1800,(partial,done)=>{
