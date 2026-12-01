@@ -980,6 +980,7 @@ function finishProfile(raw){
 }
 function renderUpdList(){
   const box=document.getElementById('upd-list');document.getElementById('upd-count').textContent=profileUpdates.length;
+  persistNanaMemory();
   if(!profileUpdates.length){box.innerHTML='<p style="color:#adb5bd">No updates yet.</p>';return;}
   const lb={role:'New role',certification:'Certification',skill:'Skill',achievement:'Achievement',other:'Update'};
   box.innerHTML=profileUpdates.map((u,i)=>`<p><strong>${lb[u.type]||'Update'}:</strong> ${esc(u.text||'')} <a href="#" onclick="profileUpdates.splice(${i},1);renderUpdList();return false;" style="color:#c0392b;font-size:11px;margin-left:6px">[remove]</a></p>`).join('');
