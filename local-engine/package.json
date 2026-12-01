@@ -1,0 +1,8 @@
+{
+  "name": "nanacore-local-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Loopback-only local AI bridge for NanaAI and Ollama",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
