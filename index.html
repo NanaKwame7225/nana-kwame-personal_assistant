@@ -827,7 +827,7 @@ function restoreNanaMemory(){
     if(Array.isArray(savedUpdates))profileUpdates=savedUpdates.filter(x=>x&&x.text);
     const savedChat=JSON.parse(localStorage.getItem('nanaChatHistory')||'[]');
     if(Array.isArray(savedChat)){
-      chatHist=savedChat.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-20);
+      chatHist=savedChat.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-60);
       chatHist.forEach(m=>addMsg(m.role==='assistant'?'bot':'user',m.content));
     }
     renderUpdList();
@@ -888,7 +888,7 @@ async function sendChat(){
   const uc=buildContent(text,atts);chatHist.push({role:'user',content:uc});chatHist=trimH(chatHist);
   showTyping();
   try{
-    const taskIntent=/\\b(create|build|prepare|generate|research|analyse|analyze|plan|design|develop|compare|evaluate|audit|organise|organize|execute|implement|investigate|write a report|make a)\\b/i.test(text)&&text.length>12;
+    const taskIntent=/\b(create|build|prepare|generate|research|analyse|analyze|plan|design|develop|compare|evaluate|audit|organise|organize|execute|implement|investigate|write a report|make a)\b/i.test(text)&&text.length>12;
     if(taskIntent&&!atts.length){
       const taskEndpoint=PROXY.replace('/v1/messages','/v1/agent/task');
       const tr=await fetch(taskEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:text,context:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)}))}),signal:activeChatController.signal});
