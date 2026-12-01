@@ -637,7 +637,9 @@ function toggleVoiceReplies(){
   voiceRepliesEnabled=!voiceRepliesEnabled;
   try{localStorage.setItem('nanaVoiceReplies',voiceRepliesEnabled?'on':'off');}catch(e){}
   if(!voiceRepliesEnabled&&window.speechSynthesis)window.speechSynthesis.cancel();
-  
+  syncVoiceButton();
+}
+
 /* ───────── NanaCore local engine: IndexedDB + offline shell ───────── */
 const NANA_DB_NAME='NanaCoreDB',NANA_DB_VERSION=1;
 let nanaDBPromise=null;
@@ -734,7 +736,6 @@ async function nanaCoreBoot(){
 }
 
 syncVoiceButton();
-}
 function speakText(text,force=false){
   if((!voiceRepliesEnabled&&!force)||!('speechSynthesis' in window)||!text)return false;
   try{
