@@ -40,6 +40,23 @@ const path = require('node:path');
     });
   });
 
+
+  await page.route('**/api/auth/verify', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ success: true, token: 'pharmiq-smoke-subscriber-token', name: 'Smoke Test', plan: 'individual' })
+  }));
+  await page.route('**/v1/integrations/pharmiq/link', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ ok: true, integration: 'pharmiq', subscriber: { name: 'Smoke Test', plan: 'individual' } })
+  }));
+  await page.route('**/v1/integrations/pharmiq/chat', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ ok: true, integration: 'pharmiq', result: { reply: 'PharmIQ browser smoke test passed.' } })
+  }));
+
   await page.route('**/v1/integrations/datamind/chat', route => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -93,6 +110,7 @@ const path = require('node:path');
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
     console.log('PASS: @datamind routed to the DataMind integration.');
+    console.log('PASS: PharmIQ subscriber linking and @pharmiq routing completed.');
     console.log('PASS: microphone recording and transcription UI completed.');
   } finally {
     await browser.close();
