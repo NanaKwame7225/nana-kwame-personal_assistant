@@ -189,6 +189,7 @@ textarea{resize:vertical}
     <div id="input-row">
       <button class="icon-btn" onclick="triggerFile('chat-file','chat')" title="Attach file"><i class="ti ti-paperclip"></i></button>
       <input type="file" id="chat-file" multiple accept="image/*,video/*,audio/*,.pdf,.docx,.doc,.txt,.md,.csv" style="display:none" onchange="handleFiles(event,'chat')"/>
+      <button class="icon-btn active" id="tts-btn" onclick="toggleVoiceReplies()" title="Voice replies are on"><i class="ti ti-volume-2"></i></button>
       <button class="icon-btn" id="voice-btn" onclick="toggleVoice()" title="Record voice message (auto-transcribed)"><i class="ti ti-microphone"></i></button>
       <textarea id="chat-input" placeholder="Ask anything about Nana Kwame..." rows="1" onkeydown="handleKey(event)"></textarea>
       <button id="send-btn" onclick="sendChat()" title="Send message"><i class="ti ti-send"></i></button>
@@ -463,7 +464,45 @@ let panelHist={cv:[],cl:[],docs:[],iv:[],pr:[]};
 let pendingAtts={chat:[],cv:[],cl:[],docs:[],iv:[],pr:[]};
 let mediaRecorder=null, audioChunks=[], isRecording=false, speechRec=null, voiceTranscript='';
 let activeChatController=null;
-function stopGeneration(){if(activeChatController)activeChatController.abort();}
+let voiceRepliesEnabled=true;
+try{voiceRepliesEnabled=localStorage.getItem('nanaVoiceReplies')!=='off';}catch(e){}
+const PSALM23_TEXT="The Lord is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters. He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake. Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me. Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over. Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the Lord for ever.";
+function syncVoiceButton(){
+  const b=document.getElementById('tts-btn');if(!b)return;
+  b.classList.toggle('active',voiceRepliesEnabled);
+  b.title=voiceRepliesEnabled?'Voice replies are on':'Voice replies are off';
+  b.innerHTML=voiceRepliesEnabled?'<i class="ti ti-volume-2"></i>':'<i class="ti ti-volume-off"></i>';
+}
+function toggleVoiceReplies(){
+  voiceRepliesEnabled=!voiceRepliesEnabled;
+  try{localStorage.setItem('nanaVoiceReplies',voiceRepliesEnabled?'on':'off');}catch(e){}
+  if(!voiceRepliesEnabled&&window.speechSynthesis)window.speechSynthesis.cancel();
+  syncVoiceButton();
+}
+function speakText(text,force=false){
+  if((!voiceRepliesEnabled&&!force)||!('speechSynthesis' in window)||!text)return false;
+  try{
+    window.speechSynthesis.cancel();
+    const clean=String(text).replace(/<[^>]*>/g,' ').replace(/https?:\\/\\/\\S+/g,'link').replace(/\\s+/g,' ').trim();
+    if(!clean)return false;
+    const u=new SpeechSynthesisUtterance(clean);
+    u.lang='en-GH';u.rate=1;u.pitch=1;u.volume=1;
+    window.speechSynthesis.speak(u);return true;
+  }catch(e){return false;}
+}
+function checkNoonPsalm23(){
+  const now=new Date();
+  if(now.getHours()!==12||now.getMinutes()!==0)return;
+  const key='nanaPsalm23Played_'+now.toISOString().slice(0,10);
+  try{if(localStorage.getItem(key)==='yes')return;localStorage.setItem(key,'yes');}catch(e){}
+  const devotional='12 noon devotional — Psalm 23\\n\\n'+PSALM23_TEXT;
+  addMsg('bot',devotional);
+  speakText(devotional,true);
+}
+setInterval(checkNoonPsalm23,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNoonPsalm23();});
+
+function stopGeneration(){if(activeChatController)activeChatController.abort();if(window.speechSynthesis)window.speechSynthesis.cancel();}
 
 function updText(){
   if(!profileUpdates.length) return '';
@@ -802,7 +841,7 @@ async function sendChat(){
       if(!bub){rmTyping();bub=addMsg('bot',partial);const _w=bub.parentElement;if(_w)setTimeout(()=>_w.scrollIntoView({behavior:'smooth',block:'start'}),50);}
       else{bub.innerHTML=toParas(partial);}
     },activeChatController.signal);
-    if(reply)chatHist.push({role:'assistant',content:reply});
+    if(reply){chatHist.push({role:'assistant',content:reply});speakText(reply);}
   }catch(e){rmTyping();addMsg('bot','Sorry — connection issue: '+(e&&e.message?e.message:'Unknown error'));}
   finally{
     activeChatController=null;
@@ -1002,6 +1041,7 @@ async function acceptDroppedFiles(fileList){
 })();
 
 document.querySelectorAll('textarea').forEach(el=>{el.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px';});});
+syncVoiceButton();
 </script>
 </body>
 </html>
