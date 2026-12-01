@@ -897,7 +897,7 @@ async function sendChat(){
       else{bub.innerHTML=toParas(partial);}
     },activeChatController.signal);
     if(reply){chatHist.push({role:'assistant',content:reply});persistNanaMemory();speakText(reply);}
-  }catch(e){rmTyping();addMsg('bot','Sorry — connection issue: '+(e&&e.message?e.message:'Unknown error'));}
+  }catch(e){rmTyping();if(e&&e.name==='AbortError'){addMsg('bot','Task stopped. I cancelled the active request.');}else{addMsg('bot','Sorry — connection issue: '+(e&&e.message?e.message:'Unknown error'));}}
   finally{
     activeChatController=null;
     document.getElementById('stop-btn').style.display='flex';
