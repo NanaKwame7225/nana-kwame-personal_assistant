@@ -634,6 +634,7 @@ async function nanaLogin(event){
     sessionStorage.setItem(NANAAI_TOKEN_KEY,d.token);
     input.value='';nanaSetAuthenticated(true);
     if(typeof restoreNanaMemory==='function')restoreNanaMemory();
+    checkNoonPsalm23();
   }catch(e){err.textContent=e.message||'Unable to sign in. Please try again.';}
   finally{btn.disabled=false;btn.textContent='Sign in securely';}
   return false;
@@ -656,7 +657,7 @@ async function checkNanaSession(){
   if(!token){nanaSetAuthenticated(false);return;}
   try{
     const r=await nanaFetch(NANAAI_API_ROOT+'/auth/me',{method:'GET'});
-    if(r.ok){nanaSetAuthenticated(true);if(typeof restoreNanaMemory==='function')restoreNanaMemory();}
+    if(r.ok){nanaSetAuthenticated(true);if(typeof restoreNanaMemory==='function')restoreNanaMemory();checkNoonPsalm23();}
     else nanaEndSession('Please sign in to continue.');
   }catch(e){nanaEndSession('Cannot reach NanaAI. Check your connection and try again.');}
 }
@@ -953,17 +954,34 @@ function speakText(text,force=false){
   }catch(e){return false;}
 }
 function checkNoonPsalm23(){
+  if(!document.body.classList.contains('nana-authenticated'))return;
   const now=new Date();
-  if(now.getHours()!==12||now.getMinutes()!==0)return;
+  // Keep the noon devotional reliable when a mobile browser pauses background timers.
+  // It may catch up later in the noon hour, but it is delivered only once per local day.
+  if(now.getHours()!==12)return;
   const localDate=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  const key='nanaPsalm23Played_'+localDate;
-  try{if(localStorage.getItem(key)==='yes')return;localStorage.setItem(key,'yes');}catch(e){}
+  const shownKey='nanaPsalm23Shown_'+localDate;
+  const spokenKey='nanaPsalm23Spoken_'+localDate;
   const devotional='12 noon devotional — Psalm 23\n\n'+PSALM23_TEXT;
-  addMsg('bot',devotional);
-  speakText(devotional,true);
+  try{
+    if(localStorage.getItem(shownKey)!=='yes'){
+      addMsg('bot',devotional);
+      chatHist.push({role:'assistant',content:devotional});
+      chatHist=trimH(chatHist);
+      persistNanaMemory();
+      localStorage.setItem(shownKey,'yes');
+    }
+    if(localStorage.getItem(spokenKey)!=='yes'&&speakText(devotional,true)){
+      localStorage.setItem(spokenKey,'yes');
+    }
+  }catch(e){
+    // Keep the devotional visible even if browser storage or speech playback is unavailable.
+    if(!document.getElementById('nana-psalm23-fallback'))addMsg('bot',devotional);
+  }
 }
 setInterval(checkNoonPsalm23,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNoonPsalm23();});
+window.addEventListener('pageshow',checkNoonPsalm23);
 
 function stopGeneration(){if(activeChatController)activeChatController.abort();if(window.speechSynthesis)window.speechSynthesis.cancel();}
 
