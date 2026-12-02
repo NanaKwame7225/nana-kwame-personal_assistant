@@ -100,7 +100,7 @@ const path = require('node:path');
     if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded) {
       throw new Error('Extension Studio registration or skill runtime failed: ' + JSON.stringify(extensionState));
     }
-    await page.getByRole('button', { name: /^Chat$/ }).click();
+    await page.locator('.tab[onclick="switchTab(\'chat\')"]').click();
     const input = page.locator('#chat-input');
 
     await input.fill('Create a PDF smoke test document');
