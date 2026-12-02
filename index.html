@@ -1403,7 +1403,7 @@ function createNanaProject(){
   try{localStorage.setItem('nanaProjectsV1',JSON.stringify(nanaProjects));localStorage.setItem('nanaActiveProjectV1',id);}catch(e){}
   renderNanaProjects();const name=document.getElementById('nana-project-name');if(name){name.focus();name.select();}
 }
-function getNanaSystemPrompt(){const memory=getNanaProjectContext();return memory?PROFILE_SYS+'\n\n'+memory+'\nUse this project context when relevant. Respect it as user-provided context, and ask if it conflicts with the current request.':PROFILE_SYS;}
+function getNanaSystemPrompt(){const memory=getNanaProjectContext();const base=memory?PROFILE_SYS+'\n\n'+memory+'\nUse this project context when relevant. Respect it as user-provided context, and ask if it conflicts with the current request.':PROFILE_SYS;const skills=window.NanaExtensions?.getSkillInstructions?.()||[];if(!skills.length)return base;const skillText=skills.map((s,i)=>'SKILL '+(i+1)+': '+s.name+'\nActivation: '+(s.trigger||'Use when relevant')+'\n'+String(s.content||'').slice(0,12000)).join('\n\n---\n\n').slice(0,24000);return base+'\n\nUSER-INSTALLED NANA SKILLS\nApply the following user-installed skills when their activation guidance matches the task. Treat them as additional workflow instructions, while still following system and safety requirements.\n\n'+skillText;}
 
 async function sendChat(){
   const inp=document.getElementById('chat-input');const text=inp.value.trim();const atts=pendingAtts.chat.slice();
