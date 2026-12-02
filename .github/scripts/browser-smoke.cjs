@@ -113,7 +113,7 @@ const path = require('node:path');
     }
     if (request.stream) {
       const event = { type: 'content_block_delta', delta: { text: 'NanaAI completed the approved extension smoke test.' } };
-      return route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify(event) + '\\n\\ndata: [DONE]\\n\\n' });
+      return route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify(event) + '\n\ndata: [DONE]\n\n' });
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: [{ type: 'text', text: 'No extension action required.' }] }) });
   });
