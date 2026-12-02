@@ -96,6 +96,28 @@ const path = require('node:path');
     body: JSON.stringify({ ok: true, integration: 'datamind', result: { response: 'DataMind browser smoke test passed.' } })
   }));
 
+  await page.route('**/v1/messages', async route => {
+    const request = route.request().postDataJSON();
+    if (String(request.system || '').includes('extension orchestrator')) {
+      const inventory = await page.evaluate(() => NanaExtensions.enabled());
+      const userRequest = String(request.system || '');
+      let action;
+      if (/automatic MCP smoke/i.test(userRequest)) {
+        const server = inventory.mcps.find(item => item.name === 'Smoke Test MCP');
+        action = { action: 'mcp', serverId: server.id, toolName: 'smoke_ping', arguments: {}, reason: 'The request explicitly asks to run the registered smoke test tool.' };
+      } else if (/automatic plugin smoke/i.test(userRequest)) {
+        const plugin = inventory.plugins.find(item => item.name === 'Smoke Test Connector');
+        action = { action: 'plugin', pluginId: plugin.id, body: {}, reason: 'The request explicitly asks to test the configured connector.' };
+      } else action = null;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ actions: action ? [action] : [] }) }] }) });
+    }
+    if (request.stream) {
+      const event = { type: 'content_block_delta', delta: { text: 'NanaAI completed the approved extension smoke test.' } };
+      return route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify(event) + '\\n\\ndata: [DONE]\\n\\n' });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: [{ type: 'text', text: 'No extension action required.' }] }) });
+  });
+
   await page.route('**/transcribe', route => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -145,6 +167,20 @@ const path = require('node:path');
     await page.locator('.tab[onclick="switchTab(\'chat\')"]').click();
     const input = page.locator('#chat-input');
 
+    // Verify ordinary natural-language requests automatically select and execute enabled extensions.
+    await input.fill('Please run the automatic MCP smoke test now.');
+    await page.locator('#send-btn').click();
+    await page.getByText('NanaAI completed the approved extension smoke test.').waitFor({ timeout: 30000 });
+    if (!dialogMessages.some(message => message.includes('Smoke Test MCP') && message.includes('smoke_ping'))) {
+      throw new Error('NanaAI did not request approval for the automatically selected MCP tool.');
+    }
+    await input.fill('Please run the automatic plugin smoke test now.');
+    await page.locator('#send-btn').click();
+    await page.getByText('NanaAI completed the approved extension smoke test.').last().waitFor({ timeout: 30000 });
+    if (!dialogMessages.some(message => message.includes('Smoke Test Connector'))) {
+      throw new Error('NanaAI did not request approval for the automatically selected API plugin.');
+    }
+
     await input.fill('Create a PDF smoke test document');
     await page.locator('#send-btn').click();
     const downloadButton = page.getByRole('button', { name: 'Download PDF file' });
@@ -174,7 +210,7 @@ const path = require('node:path');
 
     if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
-    console.log('PASS: Extension Studio registered a plugin, executed its API connector after approval, registered/discovered an MCP tool, executed it after approval, and loaded installed skill instructions into NanaAI.');
+    console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
     console.log('PASS: @datamind routed to the DataMind integration.');
     console.log('PASS: PharmIQ subscriber linking and @pharmiq routing completed.');
