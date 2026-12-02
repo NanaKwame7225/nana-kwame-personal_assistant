@@ -223,6 +223,20 @@ const path = require('node:path');
       throw new Error('Downloaded CSV content is incomplete: ' + csvText);
     }
 
+    await input.fill('Create an attendance sheet for me');
+    const [attendanceDownload] = await Promise.all([
+      page.waitForEvent('download', { timeout: 30000 }),
+      page.locator('#send-btn').click()
+    ]);
+    if (!/^NanaAI_Attendance_Register_\\d{4}-\\d{2}-\\d{2}\\.xlsx$/.test(attendanceDownload.suggestedFilename())) {
+      throw new Error('Unexpected attendance workbook filename: ' + attendanceDownload.suggestedFilename());
+    }
+    const attendancePath = await attendanceDownload.path();
+    const attendanceBytes = fs.readFileSync(attendancePath);
+    if (attendanceBytes.subarray(0, 2).toString('ascii') !== 'PK') {
+      throw new Error('Attendance workbook is not a valid XLSX ZIP container.');
+    }
+
     await input.fill('@datamind run a browser smoke test');
     await page.locator('#send-btn').click();
     await page.getByText('DataMind browser smoke test passed.').waitFor({ timeout: 30000 });
@@ -272,6 +286,7 @@ const path = require('node:path');
     console.log('PASS: microphone recording and transcription UI completed.');
     console.log('PASS: noon Psalm 23 devotional displayed and spoken once, with catch-up and daily persistence.');
     console.log('PASS: CSV artifact was downloaded with the expected filename and content.');
+    console.log('PASS: natural-language attendance request generated a valid XLSX workbook.');
   } finally {
     await browser.close();
   }
