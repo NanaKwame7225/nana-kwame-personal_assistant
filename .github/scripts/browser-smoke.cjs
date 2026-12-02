@@ -37,9 +37,11 @@ const path = require('node:path');
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, result: { content: [{ type: 'text', text: 'MCP tool call passed.' }] } }) });
   });
   await page.on('dialog', async dialog => {
-    dialogMessages.push(dialog.message());
+    const message = dialog.message();
+    dialogMessages.push(message);
     if (dialog.type() === 'prompt') await dialog.accept('{}');
     else await dialog.accept();
+    await page.evaluate(value => { window.__lastDialogMessage = value; }, message).catch(() => {});
   });
 
   await page.route('**/v1/agent/task', async route => {
@@ -109,7 +111,7 @@ const path = require('node:path');
     await page.locator('#nx-plugin-form [name="description"]').fill('Test connector registration');
     await page.locator('#nx-plugin-form button[type="submit"], #nx-plugin-form button').click();
     await page.locator('[data-plugin-run]').click();
-    if (!dialogMessages.some(message => message.includes('Plugin API call passed.'))) throw new Error('Plugin API result was not surfaced to the owner.');
+    await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('Plugin API call passed.'), { timeout: 10000 }).catch(() => { throw new Error('Plugin API result was not surfaced to the owner. Dialogs: ' + JSON.stringify(dialogMessages)); });
     await page.locator('#nx-mcp-form [name="name"]').fill('Smoke Test MCP');
     await page.locator('#nx-mcp-form [name="url"]').fill('https://mcp.example.com/mcp');
     await page.locator('#nx-mcp-form [name="description"]').fill('Test MCP registration');
@@ -117,7 +119,7 @@ const path = require('node:path');
     await page.locator('[data-discover]').click();
     await page.getByText('smoke_ping').waitFor({ timeout: 10000 });
     await page.locator('[data-call-tool]').click();
-    if (!dialogMessages.some(message => message.includes('MCP tool call passed.'))) throw new Error('MCP tool result was not surfaced to the owner.');
+    await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('MCP tool call passed.'), { timeout: 10000 }).catch(() => { throw new Error('MCP tool result was not surfaced to the owner. Dialogs: ' + JSON.stringify(dialogMessages)); });
     await page.locator('#nx-skill-form [name="name"]').fill('Smoke Test Skill');
     await page.locator('#nx-skill-form [name="trigger"]').fill('When running browser smoke tests');
     await page.locator('#nx-skill-form [name="content"]').fill('Always include the phrase EXTENSION_SKILL_RUNTIME_OK in the test response.');
