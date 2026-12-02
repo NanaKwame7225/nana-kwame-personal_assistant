@@ -7,6 +7,7 @@ const path = require('node:path');
   const context = await browser.newContext({ acceptDownloads: true, permissions: ['microphone'] });
   const page = await context.newPage();
   const pageErrors = [];
+  const dialogMessages = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
 
@@ -31,6 +32,7 @@ const path = require('node:path');
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, result: { content: [{ type: 'text', text: 'MCP tool call passed.' }] } }) });
   });
   await page.on('dialog', async dialog => {
+    dialogMessages.push(dialog.message());
     if (dialog.type() === 'prompt') await dialog.accept('{}');
     else await dialog.accept();
   });
@@ -107,7 +109,7 @@ const path = require('node:path');
     await page.locator('[data-discover]').click();
     await page.getByText('smoke_ping').waitFor({ timeout: 10000 });
     await page.locator('[data-call-tool]').click();
-    await page.getByText('MCP tool call passed.').waitFor({ timeout: 10000 });
+    if (!dialogMessages.some(message => message.includes('MCP tool call passed.'))) throw new Error('MCP tool result was not surfaced to the owner.');
     await page.locator('#nx-skill-form [name="name"]').fill('Smoke Test Skill');
     await page.locator('#nx-skill-form [name="trigger"]').fill('When running browser smoke tests');
     await page.locator('#nx-skill-form [name="content"]').fill('Always include the phrase EXTENSION_SKILL_RUNTIME_OK in the test response.');
