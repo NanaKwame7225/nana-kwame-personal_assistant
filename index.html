@@ -956,27 +956,27 @@ function speakText(text,force=false){
 function checkNoonPsalm23(){
   if(!document.body.classList.contains('nana-authenticated'))return;
   const now=new Date();
-  // Keep the noon devotional reliable when a mobile browser pauses background timers.
-  // It may catch up later in the noon hour, but it is delivered only once per local day.
+  // Catch up during the noon hour if a mobile browser pauses background timers.
   if(now.getHours()!==12)return;
   const localDate=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
   const shownKey='nanaPsalm23Shown_'+localDate;
   const spokenKey='nanaPsalm23Spoken_'+localDate;
-  const devotional='12 noon devotional — Psalm 23\n\n'+PSALM23_TEXT;
-  try{
-    if(localStorage.getItem(shownKey)!=='yes'){
-      addMsg('bot',devotional);
-      chatHist.push({role:'assistant',content:devotional});
-      chatHist=trimH(chatHist);
-      persistNanaMemory();
-      localStorage.setItem(shownKey,'yes');
-    }
-    if(localStorage.getItem(spokenKey)!=='yes'&&speakText(devotional,true)){
-      localStorage.setItem(spokenKey,'yes');
-    }
-  }catch(e){
-    // Keep the devotional visible even if browser storage or speech playback is unavailable.
-    if(!document.getElementById('nana-psalm23-fallback'))addMsg('bot',devotional);
+  const devotional='12 noon devotional — Psalm 23\\n\\n'+PSALM23_TEXT;
+  let shown=window.__nanaPsalm23ShownDate===localDate;
+  let spoken=window.__nanaPsalm23SpokenDate===localDate;
+  try{shown=shown||localStorage.getItem(shownKey)==='yes';}catch(e){}
+  try{spoken=spoken||localStorage.getItem(spokenKey)==='yes';}catch(e){}
+  if(!shown){
+    addMsg('bot',devotional);
+    chatHist.push({role:'assistant',content:devotional});
+    chatHist=trimH(chatHist);
+    persistNanaMemory();
+    window.__nanaPsalm23ShownDate=localDate;
+    try{localStorage.setItem(shownKey,'yes');}catch(e){}
+  }
+  if(!spoken&&speakText(devotional,true)){
+    window.__nanaPsalm23SpokenDate=localDate;
+    try{localStorage.setItem(spokenKey,'yes');}catch(e){}
   }
 }
 setInterval(checkNoonPsalm23,30000);
