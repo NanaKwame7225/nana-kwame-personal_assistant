@@ -1416,7 +1416,7 @@ function getNanaSystemPrompt(){
  const skills=window.NanaExtensions?.getSkillInstructions?.()||[];
  const skillText=skills.map((s,i)=>'SKILL '+(i+1)+': '+s.name+'\nActivation: '+(s.trigger||'Use when relevant')+'\n'+String(s.content||'').slice(0,12000)).join('\n\n---\n\n').slice(0,24000);
  let extra='';
- if(plugins||mcps)extra+='\n\nREGISTERED NANA EXTENSIONS\n'+[plugins,mcps].filter(Boolean).join('\n')+'\nThese are user-configured connectors, not proof that a remote action has been executed. For external actions, use Extension Studio to make the request and obtain the owner’s confirmation. Never claim a connector action succeeded unless its actual result is available.';
+ if(plugins||mcps)extra+='\n\nREGISTERED NANA EXTENSIONS\n'+[plugins,mcps].filter(Boolean).join('\n')+'\nThese enabled connectors are automatically considered by NanaAI’s extension orchestrator when a request can benefit from them. NanaAI may propose up to three relevant plugin or MCP actions, but every external action requires the owner’s explicit approval. Use actual returned results to complete the task; never claim a connector action succeeded unless its result is available in the conversation. Skills are applied automatically when their activation guidance matches the request.';
  if(skillText)extra+='\n\nUSER-INSTALLED NANA SKILLS\nApply the following user-installed skills when their activation guidance matches the task. Treat them as additional workflow instructions, while still following system and safety requirements.\n\n'+skillText;
  return base+extra;
 }
