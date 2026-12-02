@@ -370,6 +370,8 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 
+/* Extension Studio */
+.nx-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:4px 0 8px}.nx-eyebrow{font-size:9px;letter-spacing:.18em;color:#54c9f4;font-weight:800}.nx-intro h2{font-size:25px;color:#eff7ff;margin:7px 0}.nx-intro p,.nx-form>p,.nx-head p{font-size:12px;line-height:1.6;color:#8fa8c3}.nx-pill,.nx-count{border:1px solid rgba(66,199,245,.25);border-radius:20px;padding:6px 10px;color:#8edfff;font-size:10px;white-space:nowrap}.nx-warning{display:flex;gap:12px;padding:12px 14px;border:1px solid rgba(231,173,86,.24);border-radius:11px;background:rgba(160,105,34,.09);color:#c7d4e4;font-size:11px;line-height:1.6}.nx-warning b{color:#f2c27a;white-space:nowrap}.nx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.nx-form,.nx-section{min-width:0;padding:16px;border:1px solid var(--nana-line);border-radius:14px;background:linear-gradient(145deg,rgba(17,37,60,.9),rgba(11,26,44,.92))}.nx-form h3,.nx-head h3{font-size:14px;color:#eaf5ff;margin-bottom:5px}.nx-form>p{margin-bottom:13px}.nx-form form{display:grid;gap:9px}.nx-form label{display:grid;gap:5px;color:#9fb6ce;font-size:10px;font-weight:700}.nx-form input,.nx-form textarea,.nx-form select{width:100%;min-width:0;border:1px solid var(--nana-line);border-radius:8px;background:#091827;color:#eaf2ff;padding:9px 10px;font:inherit;font-size:12px}.nx-form textarea{resize:vertical;line-height:1.5}.nx-form input::placeholder,.nx-form textarea::placeholder{color:#657f9b}.nx-primary{border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(120deg,#1378bc,#168dca);color:white;font-size:11px;font-weight:700;cursor:pointer}.nx-skill-form{grid-column:1/-1}.nx-file-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nx-file-row small{color:#7892af;font-size:10px}.nx-registries{display:grid;gap:12px}.nx-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.nx-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nx-card{padding:12px;border:1px solid var(--nana-line);border-radius:10px;background:rgba(5,17,30,.55);min-width:0}.nx-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.nx-card strong{display:block;color:#e7f3ff;font-size:12px}.nx-card small{display:block;color:#819bb7;font-size:9px;margin-top:4px}.nx-card p{color:#a9bed5;font-size:11px;line-height:1.5;margin:9px 0;overflow-wrap:anywhere}.nx-card code{display:block;color:#74c9f2;font-size:9px;overflow-wrap:anywhere}.nx-toggle{display:flex;gap:5px;align-items:center;color:#8da8c2;font-size:9px;white-space:nowrap}.nx-toggle input{accent-color:#31b7e9}.nx-actions{display:flex;gap:7px;margin-top:10px}.nx-actions button,.nx-footer button{border:1px solid var(--nana-line);border-radius:7px;background:#142b43;color:#a9dfff;padding:6px 9px;font-size:9px;cursor:pointer}.nx-actions .danger{color:#ff9c9c}.nx-note{color:#e5b96f!important;line-height:1.5}.nx-empty{grid-column:1/-1;padding:16px;border:1px dashed var(--nana-line);border-radius:9px;color:#718ba7;font-size:11px}.nx-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#819bb7;font-size:10px}.nx-footer span{margin-right:auto}@media(max-width:760px){.nx-grid,.nx-list{grid-template-columns:1fr}.nx-skill-form{grid-column:auto}.nx-intro{flex-direction:column}.nx-warning{display:block}.nx-warning b{display:block;margin-bottom:4px}}
 </style>
 </head>
 <body>
@@ -415,6 +417,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
     <button class="tab" onclick="switchTab('docs')"><i class="ti ti-file-text"></i> Docs</button>
     <button class="tab" onclick="switchTab('interview')"><i class="ti ti-presentation"></i> Interview</button>
     <button class="tab" onclick="switchTab('profile')"><i class="ti ti-user-edit"></i> Update</button>
+  <button class="tab" onclick="switchTab('extensions')"><i class="ti ti-puzzle"></i> Extensions</button>
   </div>
 
   <!-- CHAT PANEL -->
@@ -450,6 +453,8 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
       <button id="stop-btn" onclick="stopGeneration()" title="Stop generating" disabled><i class="ti ti-player-stop-filled"></i> Stop</button>
     </div>
   </div>
+
+<div id="extensions-panel" class="panel"><div class="scroll-panel" id="nana-extension-content"><div class="nx-empty">Loading Extension Studio…</div></div></div>
 
   <!-- CV PANEL -->
   <div id="cv-panel" class="panel">
@@ -1592,7 +1597,7 @@ function exportUpdates(){const b=new Blob([JSON.stringify(profileUpdates,null,2)
 function importUpdates(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(Array.isArray(d)){profileUpdates=d;renderUpdList();alert('Loaded.');}else alert('Invalid file.');}catch{alert('Could not read.');}};r.readAsText(f);ev.target.value='';}
 
 function switchTab(tab){
-  const order=['chat','cv','cover','docs','interview','profile'];
+  const order=['chat','cv','cover','docs','interview','profile','extensions'];
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.getElementById(tab+'-panel').classList.add('active');
@@ -1672,5 +1677,6 @@ document.querySelectorAll('textarea').forEach(el=>{el.addEventListener('input',f
 syncVoiceButton();
 nanaCoreBoot().then(()=>checkNanaSession());
 </script>
+<script src="./extensions/manager.js"></script>
 </body>
 </html>
