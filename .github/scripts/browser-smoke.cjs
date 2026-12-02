@@ -21,6 +21,20 @@ const path = require('node:path');
     body: JSON.stringify({ ok: true, owner: true })
   }));
 
+  await page.route('**/v1/extensions/mcp/discover', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ ok: true, tools: [{ name: 'smoke_ping', description: 'Safe test tool', inputSchema: { type: 'object', properties: {} } }] })
+  }));
+  await page.route('**/v1/extensions/mcp/call', async route => {
+    const body = route.request().postDataJSON();
+    if (body.toolName !== 'smoke_ping') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Unexpected tool' } }) });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, result: { content: [{ type: 'text', text: 'MCP tool call passed.' }] } }) });
+  });
+  await page.on('dialog', async dialog => {
+    if (dialog.type() === 'prompt') await dialog.accept('{}');
+    else await dialog.accept();
+  });
+
   await page.route('**/v1/agent/task', async route => {
     const request = route.request().postDataJSON();
     if (!String(request.task || '').includes('PDF smoke test')) return route.continue();
@@ -90,6 +104,10 @@ const path = require('node:path');
     await page.locator('#nx-mcp-form [name="url"]').fill('https://mcp.example.com/mcp');
     await page.locator('#nx-mcp-form [name="description"]').fill('Test MCP registration');
     await page.locator('#nx-mcp-form button[type="submit"], #nx-mcp-form button').click();
+    await page.locator('[data-discover]').click();
+    await page.getByText('smoke_ping').waitFor({ timeout: 10000 });
+    await page.locator('[data-call-tool]').click();
+    await page.getByText('MCP tool call passed.').waitFor({ timeout: 10000 });
     await page.locator('#nx-skill-form [name="name"]').fill('Smoke Test Skill');
     await page.locator('#nx-skill-form [name="trigger"]').fill('When running browser smoke tests');
     await page.locator('#nx-skill-form [name="content"]').fill('Always include the phrase EXTENSION_SKILL_RUNTIME_OK in the test response.');
@@ -135,7 +153,7 @@ const path = require('node:path');
 
     if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
-    console.log('PASS: Extension Studio registered plugin/MCP metadata and loaded installed skill instructions into NanaAI.');
+    console.log('PASS: Extension Studio registered plugin/MCP metadata, discovered a tool, executed it after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
     console.log('PASS: @datamind routed to the DataMind integration.');
     console.log('PASS: PharmIQ subscriber linking and @pharmiq routing completed.');
