@@ -1411,7 +1411,7 @@ function getNanaSystemPrompt(){
  const memory=getNanaProjectContext();
  const base=memory?PROFILE_SYS+'\n\n'+memory+'\nUse this project context when relevant. Respect it as user-provided context, and ask if it conflicts with the current request.':PROFILE_SYS;
  const registry=window.NanaExtensions?.list?.()||{plugins:[],mcps:[],skills:[]};
- const plugins=(registry.plugins||[]).filter(x=>x.enabled).map(x=>'Plugin: '+x.name+' | '+(x.type||'connector')+' | '+(x.description||'No description')+' | '+(x.url||'No endpoint')+' | '+(x.status||'registered')).join('\n');
+ const plugins=(registry.plugins||[]).filter(x=>x.enabled).map(x=>'Plugin: '+x.name+' | '+(x.type||'connector')+' | '+(x.description||'No description')+' | method: '+(x.method||'GET')+' | '+(x.status||'registered')).join('\n');
  const mcps=(registry.mcps||[]).filter(x=>x.enabled).map(x=>'MCP server: '+x.name+' | '+(x.description||'No description')+' | '+(x.status||'registered')+' | tools: '+((x.tools||[]).map(t=>t.name).join(', ')||'not discovered')).join('\n');
  const skills=window.NanaExtensions?.getSkillInstructions?.()||[];
  const skillText=skills.map((s,i)=>'SKILL '+(i+1)+': '+s.name+'\nActivation: '+(s.trigger||'Use when relevant')+'\n'+String(s.content||'').slice(0,12000)).join('\n\n---\n\n').slice(0,24000);
