@@ -1342,7 +1342,7 @@ function addMsg(role,text,atts){
   const box=document.getElementById('messages');
   const wrap=document.createElement('div');wrap.className='msg '+(role==='user'?'user':'bot');
   const av=document.createElement('div');
-  if(role==='user'){av.className='msg-av user-av';av.textContent='You';}else{wrap.appendChild(makeBotAv());wrap.innerHTML=''; /* rebuild */ const av2=makeBotAv();const bub=document.createElement('div');bub.className='bubble';bub.innerHTML=(text?toParas(text):'')+(atts?attPreview(atts):'');wrap.appendChild(av2);wrap.appendChild(bub);box.appendChild(wrap);w.scrollIntoView({behavior:'auto',block:'start'});return bub;}
+  if(role==='user'){av.className='msg-av user-av';av.textContent='You';}else{wrap.appendChild(makeBotAv());wrap.innerHTML=''; /* rebuild */ const av2=makeBotAv();const bub=document.createElement('div');bub.className='bubble';bub.innerHTML=(text?toParas(text):'')+(atts?attPreview(atts):'');wrap.appendChild(av2);wrap.appendChild(bub);box.appendChild(wrap);wrap.scrollIntoView({behavior:'auto',block:'start'});return bub;}
   const bub=document.createElement('div');bub.className='bubble';bub.innerHTML=(text?toParas(text):'')+(atts?attPreview(atts):'');
   wrap.appendChild(av);wrap.appendChild(bub);box.appendChild(wrap);box.scrollTop=box.scrollHeight;return bub;
 }
