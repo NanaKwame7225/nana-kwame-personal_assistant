@@ -50,26 +50,31 @@ const path = require('node:path');
 
   await page.route('**/v1/agent/task', async route => {
     const request = route.request().postDataJSON();
-    if (!String(request.task || '').includes('PDF smoke test')) return route.continue();
+    const task = String(request.task || '');
+    const isPdf = task.includes('PDF smoke test');
+    const isCsv = task.includes('CSV smoke test');
+    if (!isPdf && !isCsv) return route.continue();
     if (!request.context?.extensionSkills?.some(skill => String(skill.content || '').includes('EXTENSION_SKILL_RUNTIME_OK'))) {
       return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Installed skill was not passed into the task runtime.' } }) });
     }
     if (!request.context?.extensionInventory?.plugins?.some(item => item.name === 'Smoke Test Connector') || !request.context?.extensionInventory?.mcps?.some(item => item.name === 'Smoke Test MCP')) {
       return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Enabled plugin/MCP inventory was not passed into the task runtime.' } }) });
     }
+    const artifact = isCsv ? {
+      filename: 'nanaai-browser-smoke.csv',
+      mimeType: 'text/csv;charset=utf-8',
+      format: 'csv',
+      base64: Buffer.from('Student,Status\\r\\nAda,Present\\r\\n').toString('base64')
+    } : {
+      filename: 'nanaai-browser-smoke.pdf',
+      mimeType: 'application/pdf',
+      format: 'pdf',
+      base64: 'JVBERi0xLjQKJSVFT0Y='
+    };
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        ok: true,
-        final: 'Browser download smoke test completed.',
-        artifact: {
-          filename: 'nanaai-browser-smoke.pdf',
-          mimeType: 'application/pdf',
-          format: 'pdf',
-          base64: 'JVBERi0xLjQKJSVFT0Y='
-        }
-      })
+      body: JSON.stringify({ ok: true, final: 'Browser download smoke test completed.', artifact })
     });
   });
 
@@ -201,6 +206,23 @@ const path = require('node:path');
       throw new Error('Downloaded file does not have a PDF signature.');
     }
 
+    await input.fill('Create a CSV smoke test file');
+    await page.locator('#send-btn').click();
+    const csvDownloadButton = page.getByRole('button', { name: 'Download CSV file' });
+    await csvDownloadButton.waitFor({ state: 'visible', timeout: 30000 });
+    const [csvDownload] = await Promise.all([
+      page.waitForEvent('download', { timeout: 30000 }),
+      csvDownloadButton.click()
+    ]);
+    if (csvDownload.suggestedFilename() !== 'nanaai-browser-smoke.csv') {
+      throw new Error('Unexpected CSV download filename: ' + csvDownload.suggestedFilename());
+    }
+    const csvPath = await csvDownload.path();
+    const csvText = fs.readFileSync(csvPath, 'utf8').replace(/^\\uFEFF/, '');
+    if (!csvText.includes('Student,Status') || !csvText.includes('Ada,Present')) {
+      throw new Error('Downloaded CSV content is incomplete: ' + csvText);
+    }
+
     await input.fill('@datamind run a browser smoke test');
     await page.locator('#send-btn').click();
     await page.getByText('DataMind browser smoke test passed.').waitFor({ timeout: 30000 });
@@ -211,6 +233,36 @@ const path = require('node:path');
     await page.locator('#voice-banner .vb-stop').click();
     await page.waitForFunction(() => document.querySelector('#chat-input')?.value.includes('Voice input smoke test'), null, { timeout: 20000 });
 
+    const psalmResult = await page.evaluate(() => {
+      const OriginalDate = window.Date;
+      const OriginalUtterance = window.SpeechSynthesisUtterance;
+      const OriginalSpeech = window.speechSynthesis;
+      const fixed = new OriginalDate();
+      fixed.setHours(12, 7, 0, 0);
+      class FixedDate extends OriginalDate {
+        constructor(...args) { super(...(args.length ? args : [fixed.getTime()])); }
+        static now() { return fixed.getTime(); }
+      }
+      Object.defineProperty(window, 'Date', { configurable: true, writable: true, value: FixedDate });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, writable: true, value: class { constructor(text) { this.text = text; } } });
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+        cancel() {}, resume() {}, speak(utterance) { window.__psalmSpokenText = utterance.text; }
+      }});
+      checkNoonPsalm23();
+      checkNoonPsalm23();
+      const visibleCount = [...document.querySelectorAll('.msg.bot .bubble')].filter(el => el.innerText.includes('12 noon devotional — Psalm 23')).length;
+      const spoken = String(window.__psalmSpokenText || '').includes('The Lord is my shepherd');
+      const dateKey = fixed.getFullYear() + '-' + String(fixed.getMonth()+1).padStart(2,'0') + '-' + String(fixed.getDate()).padStart(2,'0');
+      const persisted = localStorage.getItem('nanaPsalm23Shown_' + dateKey) === 'yes' && localStorage.getItem('nanaPsalm23Spoken_' + dateKey) === 'yes';
+      Object.defineProperty(window, 'Date', { configurable: true, writable: true, value: OriginalDate });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, writable: true, value: OriginalUtterance });
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: OriginalSpeech });
+      return { visibleCount, spoken, persisted };
+    });
+    if (psalmResult.visibleCount !== 1 || !psalmResult.spoken || !psalmResult.persisted) {
+      throw new Error('Noon Psalm 23 delivery failed or duplicated: ' + JSON.stringify(psalmResult));
+    }
+
     if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
@@ -218,6 +270,8 @@ const path = require('node:path');
     console.log('PASS: @datamind routed to the DataMind integration.');
     console.log('PASS: PharmIQ subscriber linking and @pharmiq routing completed.');
     console.log('PASS: microphone recording and transcription UI completed.');
+    console.log('PASS: noon Psalm 23 devotional displayed and spoken once, with catch-up and daily persistence.');
+    console.log('PASS: CSV artifact was downloaded with the expected filename and content.');
   } finally {
     await browser.close();
   }
