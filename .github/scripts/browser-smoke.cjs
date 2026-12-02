@@ -77,6 +77,30 @@ const path = require('node:path');
     await page.locator('#nana-owner-password').fill('browser-smoke-password');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
+
+    // Extension Studio: register a plugin, an MCP endpoint and an executable skill.
+    await page.getByRole('button', { name: /Extensions/ }).click();
+    await page.locator('#nx-plugin-form [name="name"]').fill('Smoke Test Connector');
+    await page.locator('#nx-plugin-form [name="description"]').fill('Test connector registration');
+    await page.locator('#nx-plugin-form button[type="submit"], #nx-plugin-form button').click();
+    await page.locator('#nx-mcp-form [name="name"]').fill('Smoke Test MCP');
+    await page.locator('#nx-mcp-form [name="url"]').fill('https://mcp.example.com/mcp');
+    await page.locator('#nx-mcp-form [name="description"]').fill('Test MCP registration');
+    await page.locator('#nx-mcp-form button[type="submit"], #nx-mcp-form button').click();
+    await page.locator('#nx-skill-form [name="name"]').fill('Smoke Test Skill');
+    await page.locator('#nx-skill-form [name="trigger"]').fill('When running browser smoke tests');
+    await page.locator('#nx-skill-form [name="content"]').fill('Always include the phrase EXTENSION_SKILL_RUNTIME_OK in the test response.');
+    await page.locator('#nx-skill-form button[type="submit"], #nx-skill-form button').click();
+    const extensionState = await page.evaluate(() => ({
+      plugins: NanaExtensions.list().plugins.length,
+      mcps: NanaExtensions.list().mcps.length,
+      skills: NanaExtensions.list().skills.length,
+      skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK')
+    }));
+    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded) {
+      throw new Error('Extension Studio registration or skill runtime failed: ' + JSON.stringify(extensionState));
+    }
+    await page.getByRole('button', { name: /^Chat$/ }).click();
     const input = page.locator('#chat-input');
 
     await input.fill('Create a PDF smoke test document');
@@ -108,6 +132,7 @@ const path = require('node:path');
 
     if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
+    console.log('PASS: Extension Studio registered plugin/MCP metadata and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
     console.log('PASS: @datamind routed to the DataMind integration.');
     console.log('PASS: PharmIQ subscriber linking and @pharmiq routing completed.');
