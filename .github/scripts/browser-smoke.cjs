@@ -228,7 +228,7 @@ const path = require('node:path');
       page.waitForEvent('download', { timeout: 30000 }),
       page.locator('#send-btn').click()
     ]);
-    if (!/^NanaAI_Attendance_Register_\\d{4}-\\d{2}-\\d{2}\\.xlsx$/.test(attendanceDownload.suggestedFilename())) {
+    if (!/^NanaAI_Attendance_Register_\d{4}-\d{2}-\d{2}\.xlsx$/.test(attendanceDownload.suggestedFilename())) {
       throw new Error('Unexpected attendance workbook filename: ' + attendanceDownload.suggestedFilename());
     }
     const attendancePath = await attendanceDownload.path();
