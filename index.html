@@ -1386,7 +1386,8 @@ function restoreNanaMemory(){
     const savedChat=JSON.parse(localStorage.getItem('nanaChatHistory')||'[]');
     if(Array.isArray(savedChat)){
       chatHist=savedChat.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-60);
-      chatHist.forEach(m=>addMsg(m.role==='assistant'?'bot':'user',m.content));\n      const messageBox=document.getElementById('messages');if(messageBox)messageBox.scrollTop=0;
+      chatHist.forEach(m=>addMsg(m.role==='assistant'?'bot':'user',m.content));
+      const messageBox=document.getElementById('messages');if(messageBox)messageBox.scrollTop=0;
     }
     renderUpdList();
   }catch(e){}
