@@ -64,7 +64,7 @@ const path = require('node:path');
       filename: 'nanaai-browser-smoke.csv',
       mimeType: 'text/csv;charset=utf-8',
       format: 'csv',
-      base64: Buffer.from('Student,Status\\r\\nAda,Present\\r\\n').toString('base64')
+      base64: Buffer.from('Student,Status\r\nAda,Present\r\n').toString('base64')
     } : {
       filename: 'nanaai-browser-smoke.pdf',
       mimeType: 'application/pdf',
@@ -218,7 +218,7 @@ const path = require('node:path');
       throw new Error('Unexpected CSV download filename: ' + csvDownload.suggestedFilename());
     }
     const csvPath = await csvDownload.path();
-    const csvText = fs.readFileSync(csvPath, 'utf8').replace(/^\\uFEFF/, '');
+    const csvText = fs.readFileSync(csvPath, 'utf8').replace(/^\uFEFF/, '');
     if (!csvText.includes('Student,Status') || !csvText.includes('Ada,Present')) {
       throw new Error('Downloaded CSV content is incomplete: ' + csvText);
     }
