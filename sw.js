@@ -1,5 +1,5 @@
-const CACHE_PREFIX='nanacore-shell-v2';
-const APP_SHELL=['./','./index.html','./manifest.webmanifest','./assets/nanaai-icon.svg'];
+const CACHE_PREFIX='nanacore-shell-v3';
+const APP_SHELL=['./','./index.html','./manifest.webmanifest','./assets/nanaai-icon.svg','./extensions/manager.js'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE_PREFIX);
