@@ -1453,7 +1453,7 @@ async function sendChat(){
       const taskEndpoint=PROXY.replace('/v1/messages','/v1/agent/task');
       let useChatFallback=false;
       try{
-        const tr=await nanaFetch(taskEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:text,context:{projectMemory:getNanaProjectContext(),history:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)})),attachments:atts.filter(a=>a.kind==='text').map(a=>({name:a.name,content:String(a.data||'').slice(0,5000)}))},data:atts.filter(a=>a.kind==='table').flatMap(a=>a.data.map(row=>Object.assign({_sourceFile:a.name},row))).slice(0,5000)}),signal:activeChatController.signal});
+        const tr=await nanaFetch(taskEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:text,context:{projectMemory:getNanaProjectContext(),extensionSkills:window.NanaExtensions?.getSkillInstructions?.()||[],history:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)})),attachments:atts.filter(a=>a.kind==='text').map(a=>({name:a.name,content:String(a.data||'').slice(0,5000)}))},data:atts.filter(a=>a.kind==='table').flatMap(a=>a.data.map(row=>Object.assign({_sourceFile:a.name},row))).slice(0,5000)}),signal:activeChatController.signal});
         let td={};try{td=await tr.json();}catch(_){}
         if(!tr.ok){
           if(tr.status===404||tr.status>=500){useChatFallback=true;}
