@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'extensions/**'
       - '.github/workflows/browser-smoke.yml'
       - '.github/scripts/browser-smoke.cjs'
       - 'local-engine/**'
