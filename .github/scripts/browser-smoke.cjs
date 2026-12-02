@@ -131,9 +131,11 @@ const path = require('node:path');
       plugins: NanaExtensions.list().plugins.length,
       mcps: NanaExtensions.list().mcps.length,
       skills: NanaExtensions.list().skills.length,
-      skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK')
+      skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK'),
+      pluginContextLoaded: getNanaSystemPrompt().includes('Smoke Test Connector'),
+      mcpContextLoaded: getNanaSystemPrompt().includes('smoke_ping')
     }));
-    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded) {
+    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
       throw new Error('Extension Studio registration or skill runtime failed: ' + JSON.stringify(extensionState));
     }
     await page.locator('.tab[onclick="switchTab(\'chat\')"]').click();
