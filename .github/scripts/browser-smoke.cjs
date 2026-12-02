@@ -24,6 +24,9 @@ const path = require('node:path');
   await page.route('**/v1/agent/task', async route => {
     const request = route.request().postDataJSON();
     if (!String(request.task || '').includes('PDF smoke test')) return route.continue();
+    if (!request.context?.extensionSkills?.some(skill => String(skill.content || '').includes('EXTENSION_SKILL_RUNTIME_OK'))) {
+      return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Installed skill was not passed into the task runtime.' } }) });
+    }
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
