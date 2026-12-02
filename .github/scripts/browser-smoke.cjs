@@ -50,6 +50,9 @@ const path = require('node:path');
     if (!request.context?.extensionSkills?.some(skill => String(skill.content || '').includes('EXTENSION_SKILL_RUNTIME_OK'))) {
       return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Installed skill was not passed into the task runtime.' } }) });
     }
+    if (!request.context?.extensionInventory?.plugins?.some(item => item.name === 'Smoke Test Connector') || !request.context?.extensionInventory?.mcps?.some(item => item.name === 'Smoke Test MCP')) {
+      return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Enabled plugin/MCP inventory was not passed into the task runtime.' } }) });
+    }
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
