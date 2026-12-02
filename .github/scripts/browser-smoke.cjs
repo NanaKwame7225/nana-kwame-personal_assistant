@@ -111,7 +111,7 @@ const path = require('node:path');
     await page.locator('#nx-plugin-form [name="description"]').fill('Test connector registration');
     await page.locator('#nx-plugin-form button[type="submit"], #nx-plugin-form button').click();
     await page.locator('[data-plugin-run]').click();
-    await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('Plugin API call passed.'), { timeout: 10000 }).catch(() => { throw new Error('Plugin API result was not surfaced to the owner. Dialogs: ' + JSON.stringify(dialogMessages)); });
+    await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('Plugin API call passed.'), undefined, { timeout: 10000 }).catch(() => { throw new Error('Plugin API result was not surfaced to the owner. Dialogs: ' + JSON.stringify(dialogMessages)); });
     await page.locator('#nx-mcp-form [name="name"]').fill('Smoke Test MCP');
     await page.locator('#nx-mcp-form [name="url"]').fill('https://mcp.example.com/mcp');
     await page.locator('#nx-mcp-form [name="description"]').fill('Test MCP registration');
