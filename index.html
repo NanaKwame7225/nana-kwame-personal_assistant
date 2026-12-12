@@ -1053,7 +1053,8 @@ async function nanaLocalCompletion(sys,msgs,maxTok,signal){
   }
 }
 async function callClaude(sys,msgs,maxTok=800){
-  const local=await nanaLocalCompletion(sys,msgs,maxTok);
+  // Do not probe localhost on every chat turn when NanaCore is not running.
+  const local=nanaLocalEngineAvailable?await nanaLocalCompletion(sys,msgs,maxTok):null;
   if(local)return local;
   if(!navigator.onLine)throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
   const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys+updText()+crossCtx(),messages:msgs})});
@@ -1062,10 +1063,11 @@ async function callClaude(sys,msgs,maxTok=800){
   return strip((d.content||[]).map(b=>b.text||'').join(''));
 }
 async function streamClaude(sys,msgs,maxTok,onChunk,signal){
-  const local=await nanaLocalCompletion(sys,msgs,maxTok,signal);
+  // Skip the local-engine round trip unless startup health check confirmed it is available.
+  const local=nanaLocalEngineAvailable?await nanaLocalCompletion(sys,msgs,maxTok,signal):null;
   if(local){onChunk(local,true);return local;}
   if(!navigator.onLine)throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
-  const r=await fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys+updText()+crossCtx(),messages:msgs,stream:true})});
+  const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys+updText()+crossCtx(),messages:msgs,stream:true})});
   if(!r.ok){const body=await r.text();throw new Error('Assistant API '+r.status+': '+body.slice(0,300));}
   if(!r.body||!r.body.getReader){const t=await callClaude(sys,msgs,maxTok);onChunk(t,true);return t;}
   const reader=r.body.getReader();const dec=new TextDecoder();let buf='',ft='';
