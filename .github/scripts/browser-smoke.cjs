@@ -4,8 +4,8 @@ const path = require('node:path');
 
 (async () => {
   const serviceWorker = fs.readFileSync('sw.js', 'utf8');
-  if (!serviceWorker.includes("nanacore-shell-v4") || !serviceWorker.includes("./extensions/manager.js")) {
-    throw new Error('PWA cache shell is missing the current Extension Studio manager asset.');
+  if (!serviceWorker.includes("nanacore-shell-v5") || !serviceWorker.includes("./extensions/manager.js") || !serviceWorker.includes("./automation-manager.js")) {
+    throw new Error('PWA cache shell is missing the current Extension Studio or automation manager asset.');
   }
   const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const context = await browser.newContext({ acceptDownloads: true, permissions: ['microphone'] });
@@ -285,6 +285,56 @@ const path = require('node:path');
       localStorage.setItem('nanaWorkspaceAgentsV1', JSON.stringify(agents));
       renderNanaWorkspaceAgents();
     });
+    // Automation centre: persist a one-time reminder, deliver it when due,
+    // record the event, and prepare the task without auto-sending it.
+    await page.locator('#nana-automation-manager summary').click();
+    await page.locator('#nana-automation-title').fill('Automation smoke reminder');
+    await page.locator('#nana-automation-task').fill('Review the weekly operations report.');
+    const pastLocalDate = await page.evaluate(() => {
+      const date = new Date(Date.now() - 120000);
+      date.setSeconds(0, 0);
+      return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    });
+    await page.locator('#nana-automation-at').fill(pastLocalDate);
+    await page.getByRole('button', { name: 'Save reminder' }).click();
+    await page.evaluate(() => NanaAutomation.tick());
+    const automationCheck = await page.evaluate(() => {
+      const state = NanaAutomation.list();
+      return {
+        item: state.items.find(item => item.title === 'Automation smoke reminder'),
+        delivered: state.history.some(item => item.title === 'Automation smoke reminder')
+      };
+    });
+    if (!automationCheck.item || automationCheck.item.enabled !== false || !automationCheck.delivered) {
+      throw new Error('One-time reminder was not persisted and delivered correctly: ' + JSON.stringify(automationCheck));
+    }
+    await page.locator('#nana-automation-list button', { hasText: 'Prepare task' }).first().click();
+    if (await page.locator('#chat-input').inputValue() !== 'Review the weekly operations report.') {
+      throw new Error('Reminder did not prepare its task in the chat input.');
+    }
+    if (await page.locator('#send-btn').isDisabled()) throw new Error('Preparing a reminder must not auto-send or disable the chat composer.');
+
+    const futureSchedule = await page.evaluate(() => {
+      const date = new Date(Date.now() + 3600000);
+      const pad = value => String(value).padStart(2, '0');
+      return { time: pad(date.getHours()) + ':' + pad(date.getMinutes()), day: String(date.getDay()) };
+    });
+    await page.locator('#nana-automation-type').selectOption('daily');
+    await page.locator('#nana-automation-title').fill('Daily smoke routine');
+    await page.locator('#nana-automation-task').fill('Review the daily priority list.');
+    await page.locator('#nana-automation-time').fill(futureSchedule.time);
+    await page.getByRole('button', { name: 'Save reminder' }).click();
+    await page.locator('#nana-automation-type').selectOption('weekly');
+    await page.locator('#nana-automation-title').fill('Weekly smoke routine');
+    await page.locator('#nana-automation-task').fill('Prepare the weekly management update.');
+    await page.locator('#nana-automation-time').fill(futureSchedule.time);
+    await page.locator('#nana-automation-day').selectOption(futureSchedule.day);
+    await page.getByRole('button', { name: 'Save reminder' }).click();
+    const recurringCheck = await page.evaluate(() => NanaAutomation.list().items.filter(item => /^(Daily|Weekly) smoke routine$/.test(item.title)));
+    if (recurringCheck.length !== 2 || recurringCheck.some(item => !item.enabled || new Date(item.nextRunAt).getTime() <= Date.now())) {
+      throw new Error('Daily or weekly reminder was not scheduled for a future run: ' + JSON.stringify(recurringCheck));
+    }
+
     await page.locator('#chat-input').fill('Please run the Payroll review smoke now.');
     await page.locator('#send-btn').click();
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
@@ -334,7 +384,7 @@ const path = require('node:path');
     const pausedText = await page.locator('.msg.bot .bubble').last().innerText();
     if (pausedText.includes('Second chunk after resume.')) throw new Error('Pause did not suspend delivery of the next stream chunk.');
     await page.locator('#pause-btn').click();
-    await page.getByRole('button', { name: 'Pause' }).waitFor({ timeout: 5000 });
+    await page.locator('#pause-btn').waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('Second chunk after resume.').waitFor({ timeout: 5000 });
     await page.locator('#stop-btn').click();
     await page.getByText('Task stopped. I cancelled the active request.').waitFor({ timeout: 10000 });
@@ -496,6 +546,7 @@ const path = require('node:path');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
     console.log('PASS: Workspace agent manager saved and routed a custom specialist, and installed a reusable academic department preset.');
+    console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
