@@ -1941,7 +1941,7 @@ function ensureNanaWorkspaceAgentDefaults(){
     if(Array.isArray(parsed))saved=parsed;
   }catch(_){}
   const coreIds=new Set(core.map(agent=>agent.id));
-  const custom=saved.filter(agent=>agent&&typeof agent.id==='string'&&!coreIds.has(agent.id)&&typeof agent.name==='string'&&typeof agent.instructions==='string'&&Array.isArray(agent.keywords)).slice(0,8);
+  const custom=saved.filter(agent=>agent&&typeof agent.id==='string'&&!coreIds.has(agent.id)&&typeof agent.name==='string'&&typeof agent.instructions==='string'&&Array.isArray(agent.keywords)).slice(0,8).map(agent=>({...agent,enabled:true}));
   const merged=[...core,...custom];
   try{localStorage.setItem('nanaWorkspaceAgentsV1',JSON.stringify(merged));}
   catch(_){const status=document.getElementById('workspace-agent-status');if(status)status.textContent='Could not persist the complete agent registry on this device. Check available browser storage.';}
