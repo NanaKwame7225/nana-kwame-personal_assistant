@@ -1085,8 +1085,10 @@ async function streamClaude(sys,msgs,maxTok,onChunk,signal){
       }
     }
   }catch(e){
-    if(e.name!=='AbortError')throw e;
-    if(!ft)ft='Generation stopped.';
+    // Preserve cancellation semantics so sendChat can report a stopped task
+    // instead of saving partial output as a completed assistant answer.
+    if(e&&e.name==='AbortError')throw e;
+    throw e;
   }
   const final=strip(ft);onChunk(final,true);return final;
 }
