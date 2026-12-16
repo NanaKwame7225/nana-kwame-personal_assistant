@@ -274,20 +274,20 @@ number,phase,upgrade,status,evidence_or_limitation
 273,Phase 13 — User interface and experience,Improve settings and controls,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 274,Phase 13 — User interface and experience,Add meaningful loading and progress indicators,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 275,Phase 13 — User interface and experience,Test the interface across devices,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-276,Phase 14 — Automation and proactive assistance,Introduce a central automation manager,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-277,Phase 14 — Automation and proactive assistance,Support scheduled tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-278,Phase 14 — Automation and proactive assistance,Support recurring tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-279,Phase 14 — Automation and proactive assistance,Support reminders,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-280,Phase 14 — Automation and proactive assistance,Support daily routines,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+276,Phase 14 — Automation and proactive assistance,Introduce a central automation manager,Partial,Local-first automation manager and authenticated workspace panel implemented; syntax validation passed and browser acceptance covers scheduling and delivery. Background execution while the browser is closed remains unsupported.
+277,Phase 14 — Automation and proactive assistance,Support scheduled tasks,Partial,One-time reminders support local date/time scheduling and due-time delivery while NanaAI is open; browser smoke passed.
+278,Phase 14 — Automation and proactive assistance,Support recurring tasks,Partial,Daily and weekly recurrence schedules implemented with next-run calculation; broader timezone and missed-run acceptance remains.
+279,Phase 14 — Automation and proactive assistance,Support reminders,Partial,In-app due reminders and optional browser notifications implemented; notification permission is requested only after owner action.
+280,Phase 14 — Automation and proactive assistance,Support daily routines,Partial,Daily recurring reminders support routine prompts; automatic workflow execution is deliberately not enabled.
 281,Phase 14 — Automation and proactive assistance,Support calendar-based workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 282,Phase 14 — Automation and proactive assistance,Support approved email workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-283,Phase 14 — Automation and proactive assistance,Support notification delivery,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+283,Phase 14 — Automation and proactive assistance,Support notification delivery,Partial,In-app status alerts and optional browser Notification delivery implemented; device/browser permission and background delivery remain limitations.
 284,Phase 14 — Automation and proactive assistance,Support task monitoring,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 285,Phase 14 — Automation and proactive assistance,Support conditional automation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 286,Phase 14 — Automation and proactive assistance,Support workflow templates,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 287,Phase 14 — Automation and proactive assistance,Support user-defined triggers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 288,Phase 14 — Automation and proactive assistance,Add automation approval controls,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-289,Phase 14 — Automation and proactive assistance,Maintain automation execution history,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+289,Phase 14 — Automation and proactive assistance,Maintain automation execution history,Partial,Last 50 reminder delivery events are persisted locally and rendered in the automation centre.
 290,Phase 14 — Automation and proactive assistance,Test scheduled and recurring workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 291,"Phase 15 — Security, infrastructure and reliability",Audit the complete application architecture,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 292,"Phase 15 — Security, infrastructure and reliability",Secure API endpoints,Partial,Protected API routes and owner-auth middleware exist; full endpoint threat audit remains.
