@@ -32,8 +32,8 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 | 5. Autonomous execution and task management | 91–114 | Partial | Task planning and approved extension execution exist; safe resume, audit trail and broad workflow tests remain. |
 | 6. Persistent memory and personalisation | 115–134 | Partial | Local archive/index and IndexedDB persistence/recovery exist; quota correction has passed browser smoke and is awaiting final PR merge. |
 | 7. Files, documents and productivity | 135–158 | Partial | Multiple generation formats and basic downloads are tested; upload, extraction and large-file coverage remain. |
-| 8. DataMind integration | 159–180 | Out of scope this sprint | No DataMind service, code, deployment or live integration was changed or tested in this work. Historical code-level route coverage is not live service verification. |
-| 9. PharmIQ integration | 181–195 | Out of scope this sprint | No PharmIQ service, code, deployment or live integration was changed or tested in this work. Historical code-level route coverage is not live service verification. |
+| 8. DataMind integration | 159–180 | Pending / active scope | DataMind must pass live service health, authorised access and end-to-end agent integration tests. Historical code-level route coverage is not live service verification. |
+| 9. PharmIQ integration | 181–195 | Pending / active scope | PharmIQ must pass live service health, subscriber authentication and end-to-end agent integration tests. Historical code-level route coverage is not live service verification. |
 | 10. Local AI and offline capabilities | 196–212 | Partial | Local-engine bridge and mocked Ollama checks exist; real local model installation, device resource use and offline capability need verification. |
 | 11. AI models and providers | 213–230 | Partial | Gemini path and provider fallback foundations exist; live provider health, cost routing and comparative quality remain. |
 | 12. Voice and real-time interaction | 231–245 | Partial | Browser speech and transcription paths exist; full live voice conversation and interruption testing remain. |
@@ -45,9 +45,13 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## 365-item matrix
 
-- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register: 58 Partial, 267 Pending / not individually verified, 39 Out of scope this sprint, and 1 Verified. Partial means code/test evidence exists but full production acceptance is not yet certified.
+- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register: 58 Partial, 306 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means code/test evidence exists but full production acceptance is not yet certified.
 
 ## Current PR evidence
+
+- Frontend PR #13 — proposed enterprise command-centre layout and live integration diagnostics: https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/13 (CI validation in progress; not merged or deployed).
+- The diagnostics screen performs live checks of NanaCore, the configured AI provider, linked workspace service health and enabled MCP handshakes. Plugin API requests remain explicit/confirmation-only because they can mutate external data.
+
 
 - Full 365-item matrix: `NANAAI_365_ITEM_MATRIX.csv`.
 - Frontend PR #12 — merged: memory archive quota recovery and browser regression test: https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/12
@@ -56,9 +60,12 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## Explicit blockers and scope boundaries
 
+- The redesign and diagnostics PR does not force connection success or bypass authentication. Real provider keys, MCP bearer credentials, plugin permissions and upstream availability are required. Failed checks are reported as failures, not green statuses.
+
+
 - NanaAI's Render service was previously observed returning HTTP 503 while suspended. This audit did not change Render, billing, settings, environment variables, or deployments.
 - Production health, real model latency, real-user load and end-to-end deployment certification cannot pass while the NanaAI service is unavailable.
-- DataMind and PharmIQ are intentionally excluded from this sprint. Do not invoke their live endpoints or change their repositories until separately authorised.
+- DataMind and PharmIQ are now back in the requested integration scope. Their live health and authentication still require verification; no service credentials or live connection success are assumed.
 - Railway is not part of the hosting plan.
 - Do not describe the system as production-ready or claim a percentage of the 365 upgrades complete until every numbered item has an evidence-backed status.
 
