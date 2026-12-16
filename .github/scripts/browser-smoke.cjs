@@ -93,7 +93,21 @@ const path = require('node:path');
     const isPdf = task.includes('PDF smoke test');
     const isCsv = task.includes('CSV smoke test');
     const isWorkspaceAgent = task.includes('Payroll review smoke');
-    if (!isPdf && !isCsv && !isWorkspaceAgent) return route.continue();
+    const isResearch = task.includes('Grounded research smoke test');
+    if (!isPdf && !isCsv && !isWorkspaceAgent && !isResearch) return route.continue();
+    if (isResearch) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          final: 'Grounded research smoke test completed with a cited source.',
+          artifact: null,
+          execution: { specialistCount: 3, durationMs: 120, selectedWorkspaceAgents: [], researchSourceCount: 1 },
+          research: { grounded: true, unavailable: false, sources: [{ title: 'NanaAI research source smoke test', url: 'https://research.example/nanaai-smoke' }] }
+        })
+      });
+    }
     if (isWorkspaceAgent) {
       const agents = request.context?.workspaceAgents || [];
       if (!agents.some(agent => agent.name === 'Payroll Manager' && agent.enabled !== false && agent.keywords?.includes('payroll'))) {
@@ -353,6 +367,14 @@ const path = require('node:path');
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
     await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
 
+    await page.locator('#chat-input').fill('Grounded research smoke test: research a NanaAI test topic.');
+    await page.locator('#send-btn').click();
+    await page.getByText('Grounded research smoke test completed with a cited source.').waitFor({ timeout: 15000 });
+    const researchSource = page.locator('.nana-research-sources a[href="https://research.example/nanaai-smoke"]');
+    await researchSource.waitFor({ timeout: 5000 });
+    if (await researchSource.getAttribute('rel') !== 'noopener noreferrer') throw new Error('Research source links must use safe external-link attributes.');
+    await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
+
 
     // Verify the local conversation archive, inverted keyword index, and
     // query-relevant recall are all used in NanaAI's actual system prompt.
@@ -559,6 +581,7 @@ const path = require('node:path');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
     console.log('PASS: Workspace agent manager provisioned all eight always-active core specialists and saved a custom specialist.');
+    console.log('PASS: Grounded research sources are displayed as safe, clickable source references.');
     console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
