@@ -937,6 +937,7 @@ const NANAAI_API_ROOT='https://nana-ai-proxy.onrender.com';
 const NANAAI_TOKEN_KEY='nanaOwnerSession';
 function nanaSetAuthenticated(ok){document.body.classList.toggle('nana-authenticated',!!ok);}
 function nanaEndSession(message){
+  window.NanaAutomation?.stop();
   try{sessionStorage.removeItem(NANAAI_TOKEN_KEY);}catch(e){}
   nanaSetAuthenticated(false);
   const err=document.getElementById('nana-login-error');if(err&&message)err.textContent=message;
@@ -2284,6 +2285,7 @@ document.querySelectorAll('textarea').forEach(el=>{el.addEventListener('input',f
 syncVoiceButton();
 nanaCoreBoot().then(()=>checkNanaSession());
 </script>
+<script src="./automation-manager.js"></script>
 <script src="./extensions/manager.js"></script>
 </body>
 </html>
