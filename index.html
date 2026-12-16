@@ -712,7 +712,7 @@ async function checkNanaSession(){
   if(!token){nanaSetAuthenticated(false);return;}
   try{
     const r=await nanaFetch(NANAAI_API_ROOT+'/auth/me',{method:'GET'});
-    if(r.ok){nanaSetAuthenticated(true);if(typeof restoreNanaMemory==='function')restoreNanaMemory();checkNoonPsalm23();}
+    if(r.ok){nanaSetAuthenticated(true);if(typeof restoreNanaMemory==='function')restoreNanaMemory();if(typeof renderNanaWorkspaceAgents==='function')renderNanaWorkspaceAgents();checkNoonPsalm23();}
     else nanaEndSession('Please sign in to continue.');
   }catch(e){nanaEndSession('Cannot reach NanaAI. Check your connection and try again.');}
 }
