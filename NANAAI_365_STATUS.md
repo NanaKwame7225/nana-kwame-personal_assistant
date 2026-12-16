@@ -1,0 +1,67 @@
+# NanaAI 365-upgrade status and readiness register
+
+Last updated: 2026-12-16  
+Repositories: `nana-kwame-personal_assistant` (frontend) and `nk-personal-assistant-proxy` (backend)
+
+## Completion rule
+
+The master roadmap contains 17 phases and 365 numbered targets. An item is **Verified** only when its implementation reference, acceptance procedure, passing result, date, and limitations are recorded. A feature visible in source code is not proof that it works in the live service.
+
+Status meanings: Verified = acceptance test passed; Partial = implementation exists but acceptance coverage or capability is incomplete; In progress = active work; Blocked = dependency prevents completion; Pending = not implemented or not verified.
+
+## Current seven-priority readiness work
+
+| Priority | Roadmap coverage | Current evidence | Status / remaining gap |
+|---|---|---|---|
+| Agent orchestration and recovery | 21–40, 349–350 | Direct-response path avoids specialist fan-out for simple prompts; specialist calls run concurrently; transient failure retry and permanent-error classification fixes are merged; mocked failure-recovery and workspace-agent acceptance tests pass. | Partial. Add timeout/cancellation, retry-count, duplicate-delegation, and real provider latency/quality evidence. |
+| Persistent memory and recovery | 115–134, 355 | Memory retrieval ranking, archive/index rebuild, IndexedDB mirroring and restore are implemented. A quota edge case was corrected so failure to persist the derived index does not force truncation of the source archive. Browser smoke now simulates index-only quota failure. | Partial pending PR #12 CI/merge and broader IndexedDB-unavailable/corrupt-data/device-restart tests. |
+| Files and generated artifacts | 135–158, 356–357 | Startup artifact self-test checks DOCX, XLSX, PDF, PPTX and CSV signatures; API acceptance checks generated XLSX bytes; browser smoke checks CSV/PDF download flows. | Partial. Large files, malformed uploads, download integrity across all formats and real-device handling remain to be tested. |
+| Streaming and interruption | 231–245, 263–264, 360 | Browser smoke exercises Enter-to-send, pause/resume and Stop cancellation against a controlled SSE stream; backend streaming test checks content and terminal event. | Partial. Real provider disconnects, long streams, mobile backgrounding and voice interruption remain unverified. |
+| Security and input validation | 291–320, 362 | Owner authentication, security headers, origin allow-list, request rate limits and MCP endpoint validation exist. New acceptance tests cover untrusted origins, missing/oversized tasks, unauthenticated task access, and credential-bearing/local/non-standard MCP URLs. | Partial pending latest backend CI, deeper upload/download and log review, and a full threat-model audit. |
+| Performance and load | 30, 40, 202–203, 212, 221, 230, 315, 363 | A concurrent mocked-provider chat smoke test has been added. Direct-response routing limits unnecessary specialist calls for straightforward requests. | Not certified. Mock timing is not a production benchmark. Live latency, p95/p99, throughput, memory/CPU, cold/warm local model and failure-load tests are blocked until the service is available. |
+| 365-item evidence audit and certification | 341–365 | This register records phase-level evidence and explicit limitations; prior CI runs and PRs provide reproducible acceptance evidence. | In progress. The full 365-row implementation/test/evidence matrix and final certification are not complete. |
+
+## Phase-level status (not a completion percentage)
+
+| Phase | Items | Current status | Notes |
+|---|---:|---|---|
+| 1. Intelligence, reasoning and understanding | 1–20 | Partial | Persona, terminology and professional-response improvements exist; quality needs broader evaluation. |
+| 2. Intelligent multi-agent orchestration | 21–40 | Partial | Core routing, parallel specialists, workspace agents, retry/failure recovery and validation exist; timeout, cancellation and live performance evidence remain. |
+| 3. MCPs, plugins and skills | 41–70 | Partial | Registries, discovery, approval and execution paths exist; real end-to-end provider coverage is incomplete. |
+| 4. Web research and information retrieval | 71–90 | Unverified | No complete acceptance evidence in this audit. |
+| 5. Autonomous execution and task management | 91–114 | Partial | Task planning and approved extension execution exist; safe resume, audit trail and broad workflow tests remain. |
+| 6. Persistent memory and personalisation | 115–134 | Partial | Local archive/index and IndexedDB persistence/recovery exist; quota correction is under PR validation. |
+| 7. Files, documents and productivity | 135–158 | Partial | Multiple generation formats and basic downloads are tested; upload, extraction and large-file coverage remain. |
+| 8. DataMind integration | 159–180 | Out of scope this sprint | No DataMind service, code, deployment or live integration was changed or tested in this work. Historical code-level route coverage is not live service verification. |
+| 9. PharmIQ integration | 181–195 | Out of scope this sprint | No PharmIQ service, code, deployment or live integration was changed or tested in this work. Historical code-level route coverage is not live service verification. |
+| 10. Local AI and offline capabilities | 196–212 | Partial | Local-engine bridge and mocked Ollama checks exist; real local model installation, device resource use and offline capability need verification. |
+| 11. AI models and providers | 213–230 | Partial | Gemini path and provider fallback foundations exist; live provider health, cost routing and comparative quality remain. |
+| 12. Voice and real-time interaction | 231–245 | Partial | Browser speech and transcription paths exist; full live voice conversation and interruption testing remain. |
+| 13. User interface and experience | 246–275 | Partial | Existing NanaAI UI is preserved; browser smoke covers core chat controls, but device/accessibility review remains. |
+| 14. Automation and proactive assistance | 276–290 | Pending | No complete automation-manager acceptance evidence recorded. |
+| 15. Security, infrastructure and reliability | 291–320 | Partial / Blocked | Security foundations and tests exist; production health, backups, restore, resource monitoring and infrastructure certification are blocked by unavailable hosting. |
+| 16. Software engineering and development intelligence | 321–340 | Partial | Git branches, PRs and CI checks exist; monolithic frontend architecture and documentation/refactoring remain. |
+| 17. Testing, QA and certification | 341–365 | Partial / In progress | Browser and backend acceptance suites exist; the full item-level matrix, production tests and final certification remain. |
+
+## Current PR evidence
+
+- Frontend PR #12 — memory archive quota recovery and browser regression test: https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/12
+- Backend PR #10 — security, input-validation and concurrency smoke coverage: https://github.com/NanaKwame7225/nk-personal-assistant-proxy/pull/10
+
+## Explicit blockers and scope boundaries
+
+- NanaAI's Render service was previously observed returning HTTP 503 while suspended. This audit did not change Render, billing, settings, environment variables, or deployments.
+- Production health, real model latency, real-user load and end-to-end deployment certification cannot pass while the NanaAI service is unavailable.
+- DataMind and PharmIQ are intentionally excluded from this sprint. Do not invoke their live endpoints or change their repositories until separately authorised.
+- Railway is not part of the hosting plan.
+- Do not describe the system as production-ready or claim a percentage of the 365 upgrades complete until every numbered item has an evidence-backed status.
+
+## Next acceptance gates
+
+1. Merge only after both PR workflows pass.
+2. Extend orchestration tests for cancellation, timeout, permanent versus transient failures and bounded fan-out.
+3. Add corrupt archive/index and IndexedDB failure recovery cases.
+4. Verify all generated artifact formats and malformed/large upload-download cases.
+5. Run streaming disconnect, mobile interruption and voice acceptance checks.
+6. Run a production-like benchmark once the service is available; report p50/p95/p99 and concurrency limits.
+7. Complete the 365-row evidence matrix, then run regression and final certification.
