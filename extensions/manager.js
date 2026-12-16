@@ -3,7 +3,26 @@
 'use strict';
 const KEY='nanaai.extensions.registry.v1';
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const state=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"plugins":[],"mcps":[],"skills":[]}')}catch(e){return {plugins:[],mcps:[],skills:[]}}})();
+const state=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"plugins":[],"mcps":[],"skills":[]}')}catch(e){return {plugins:[],mcps:[],skills:[]}}
+.nx-health{display:grid;gap:12px;margin:0 0 18px;padding:16px 18px;border:1px solid rgba(129,105,255,.32);border-radius:14px;background:linear-gradient(120deg,rgba(74,57,170,.18),rgba(15,30,61,.78))}
+.nx-health-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.nx-health h3{margin:3px 0 5px;color:#f0f2ff;font-size:15px}
+.nx-health p{max-width:680px;color:#9eafd2;font-size:11px;line-height:1.6}
+.nx-health-head button{flex:0 0 auto;border:1px solid rgba(151,127,255,.5);border-radius:9px;background:linear-gradient(135deg,#6247dd,#315eb1);color:white;padding:10px 14px;font-weight:700;font-size:11px;cursor:pointer}
+.nx-health-head button:disabled{opacity:.6;cursor:wait}
+#nx-health-results{display:grid;gap:7px;color:#a8b6d7;font-size:11px}
+.nx-health-row{display:grid;grid-template-columns:9px minmax(110px,1fr) auto minmax(90px,1.2fr);align-items:center;gap:9px;padding:8px 10px;border:1px solid rgba(151,167,255,.12);border-radius:8px;background:rgba(5,12,29,.45)}
+.nx-health-dot{width:8px;height:8px;border-radius:50%;background:#d39b45}
+.nx-health-dot.ok{background:#24d6a0;box-shadow:0 0 9px rgba(36,214,160,.4)}
+.nx-health-dot.bad{background:#ef6d7c}
+.nx-health-row strong{color:#e3eaff;font-size:10px}
+.nx-health-state{font-size:10px;font-weight:700}
+.nx-health-state.ok{color:#49ddb0}.nx-health-state.bad{color:#ff8b9a}
+.nx-health-row small{color:#8799bf;font-size:9px;overflow-wrap:anywhere}
+.nx-health-note{color:#e1bd78;font-size:10px;line-height:1.5}
+@media(max-width:640px){.nx-health-head{align-items:flex-start;flex-direction:column}.nx-health-head button{width:100%}.nx-health-row{grid-template-columns:9px 1fr auto}.nx-health-row small{grid-column:2/4}}
+
+})();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const uid=()=> 'nx_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
 const mcpSecrets=new Map();
@@ -13,10 +32,48 @@ function card(x,k){const tools=k==='mcps'&&Array.isArray(x.tools)?x.tools:[];con
 function section(title,desc,k){const a=state[k];return '<section class="nx-section"><div class="nx-head"><div><h3>'+title+'</h3><p>'+desc+'</p></div><span class="nx-count">'+a.length+'</span></div><div class="nx-list">'+(a.length?a.map(x=>card(x,k)).join(''):'<div class="nx-empty">Nothing added yet. Use the forms above to extend NanaAI.</div>')+'</div></section>'}
 function render(){
  const root=document.getElementById('nana-extension-content');if(!root)return;
- root.innerHTML='<div class="nx-intro"><div><span class="nx-eyebrow">NANACORE · EXTENSIBILITY</span><h2>Extension Studio</h2><p>Install capabilities, register MCP servers and give Nana reusable specialist skills.</p></div><span class="nx-pill">Local registry · v1</span></div><div class="nx-warning"><b>Security by design</b><span>Extension definitions are stored on this device. MCP servers connect through the authenticated NanaCore gateway; Nana validates public endpoints and asks you before executing tools. Never put API keys in endpoint URLs, descriptions or skill instructions; use the masked credential fields only.</span></div><div class="nx-grid"><section class="nx-form"><h3>＋ Add a plugin</h3><p>Register an API connector, external service or NanaAI capability.</p><form id="nx-plugin-form"><label>Plugin name<input name="name" required maxlength="70" placeholder="e.g. Google Drive"></label><label>Plugin type<select name="type"><option>API connector</option><option>Built-in capability</option><option>External service</option></select></label><label>Endpoint / website<input name="url" type="url" placeholder="https://…"></label><label>Purpose<textarea name="description" required maxlength="500" placeholder="What should Nana use this for?"></textarea></label><button class="nx-primary">Add plugin</button></form></section><section class="nx-form"><h3>⌘ Add an MCP server</h3><p>Register a Model Context Protocol endpoint for secure gateway connection.</p><form id="nx-mcp-form"><label>Server name<input name="name" required maxlength="70" placeholder="e.g. GitHub MCP"></label><label>Transport<select name="type"><option>Streamable HTTP</option><option disabled>SSE (legacy — not supported yet)</option><option disabled>Local stdio (desktop gateway required)</option></select></label><label>Server endpoint<input name="url" type="url" placeholder="https://your-server.example/mcp"></label><label>Expected tools / purpose<textarea name="description" required maxlength="500" placeholder="What tools or resources should it provide?"></textarea></label><button class="nx-primary">Register MCP server</button></form></section><section class="nx-form nx-skill-form"><h3>✦ Install a skill</h3><p>Upload Markdown instructions or paste a reusable workflow for Nana. Do not include passwords or API keys.</p><form id="nx-skill-form"><label>Skill name<input name="name" required maxlength="70" placeholder="e.g. Executive reporting"></label><label>Activation guidance<input name="trigger" maxlength="180" placeholder="When preparing management reports…"></label><label>Skill instructions (Markdown)<textarea name="content" required maxlength="30000" rows="7" placeholder="Paste skill instructions here…"></textarea></label><div class="nx-file-row"><input id="nx-skill-file" type="file" accept=".md,.txt,.markdown"><small>Markdown / text · max 30 KB</small></div><button class="nx-primary">Install skill</button></form></section></div><div class="nx-registries">'+section('Plugins','Connected services and capability modules','plugins')+section('MCP servers','External tool servers registered with NanaCore','mcps')+section('Skills','Reusable instructions and specialist workflows','skills')+'</div><div class="nx-footer"><span>Gateway ready · connect an MCP server</span><button id="nx-export">Export registry</button><button id="nx-import">Import registry</button><input id="nx-import-file" type="file" accept=".json,application/json" hidden></div>';
+ root.innerHTML='<section class="nx-health"><div class="nx-health-head"><div><span class="nx-eyebrow">LIVE CONNECTIVITY</span><h3>Integration health centre</h3><p>Check NanaCore, the configured AI provider and linked workspace services. A service is only shown as healthy after a live response.</p></div><button id="nx-health-check" type="button">Run live diagnostics</button></div><div id="nx-health-results" role="status" aria-live="polite">Not checked in this session. Run diagnostics to verify live service availability.</div></section><div class="nx-intro"><div><span class="nx-eyebrow">NANACORE · EXTENSIBILITY</span><h2>Extension Studio</h2><p>Install capabilities, register MCP servers and give Nana reusable specialist skills.</p></div><span class="nx-pill">Local registry · v1</span></div><div class="nx-warning"><b>Security by design</b><span>Extension definitions are stored on this device. MCP servers connect through the authenticated NanaCore gateway; Nana validates public endpoints and asks you before executing tools. Never put API keys in endpoint URLs, descriptions or skill instructions; use the masked credential fields only.</span></div><div class="nx-grid"><section class="nx-form"><h3>＋ Add a plugin</h3><p>Register an API connector, external service or NanaAI capability.</p><form id="nx-plugin-form"><label>Plugin name<input name="name" required maxlength="70" placeholder="e.g. Google Drive"></label><label>Plugin type<select name="type"><option>API connector</option><option>Built-in capability</option><option>External service</option></select></label><label>Endpoint / website<input name="url" type="url" placeholder="https://…"></label><label>Purpose<textarea name="description" required maxlength="500" placeholder="What should Nana use this for?"></textarea></label><button class="nx-primary">Add plugin</button></form></section><section class="nx-form"><h3>⌘ Add an MCP server</h3><p>Register a Model Context Protocol endpoint for secure gateway connection.</p><form id="nx-mcp-form"><label>Server name<input name="name" required maxlength="70" placeholder="e.g. GitHub MCP"></label><label>Transport<select name="type"><option>Streamable HTTP</option><option disabled>SSE (legacy — not supported yet)</option><option disabled>Local stdio (desktop gateway required)</option></select></label><label>Server endpoint<input name="url" type="url" placeholder="https://your-server.example/mcp"></label><label>Expected tools / purpose<textarea name="description" required maxlength="500" placeholder="What tools or resources should it provide?"></textarea></label><button class="nx-primary">Register MCP server</button></form></section><section class="nx-form nx-skill-form"><h3>✦ Install a skill</h3><p>Upload Markdown instructions or paste a reusable workflow for Nana. Do not include passwords or API keys.</p><form id="nx-skill-form"><label>Skill name<input name="name" required maxlength="70" placeholder="e.g. Executive reporting"></label><label>Activation guidance<input name="trigger" maxlength="180" placeholder="When preparing management reports…"></label><label>Skill instructions (Markdown)<textarea name="content" required maxlength="30000" rows="7" placeholder="Paste skill instructions here…"></textarea></label><div class="nx-file-row"><input id="nx-skill-file" type="file" accept=".md,.txt,.markdown"><small>Markdown / text · max 30 KB</small></div><button class="nx-primary">Install skill</button></form></section></div><div class="nx-registries">'+section('Plugins','Connected services and capability modules','plugins')+section('MCP servers','External tool servers registered with NanaCore','mcps')+section('Skills','Reusable instructions and specialist workflows','skills')+'</div><div class="nx-footer"><span>Local registry ready · verify each connection before use</span><button id="nx-export">Export registry</button><button id="nx-import">Import registry</button><input id="nx-import-file" type="file" accept=".json,application/json" hidden></div>';
  bind();
 }
 function bind(){
+ const healthButton=document.getElementById('nx-health-check');
+ if(healthButton)healthButton.onclick=async()=>{
+  const results=document.getElementById('nx-health-results');
+  healthButton.disabled=true;healthButton.textContent='Checking…';
+  results.textContent='Checking NanaCore, AI provider, linked services and registered MCP servers…';
+  const base=window.NanaExtensionsApiRoot;
+  const rows=[];
+  const check=async(label,path)=>{
+   try{
+    const response=await window.nanaFetch(base+path,{method:'GET'});
+    const data=await response.json().catch(()=>({}));
+    rows.push({label,ok:response.ok&&data.ok!==false,status:response.status,detail:data.model?String(data.model):data.service?String(data.service):data.message?String(data.message):''});
+    return data;
+   }catch(error){rows.push({label,ok:false,status:'Unavailable',detail:'Could not reach the service.'});return null}
+  };
+  await check('NanaCore API','/health');
+  await check('AI model provider','/health/ai');
+  const integrationData=await check('Linked workspace services','/v1/integrations/status');
+  if(integrationData&&integrationData.integrations){
+   for(const name of ['datamind','pharmiq']){
+    const item=integrationData.integrations[name];
+    if(item)rows.push({label:name==='datamind'?'DataMind':'PharmIQ',ok:!!item.reachable,status:item.status||(item.reachable?'Reachable':'Unavailable'),detail:item.service||item.error||''});
+   }
+  }
+  const configured=state.mcps.filter(x=>x.enabled&&x.url);
+  for(const server of configured){
+   try{
+    const response=await api('/v1/extensions/mcp/discover',{url:server.url,token:mcpSecrets.get(server.id)||''});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok)throw Error(data?.error?.message||'MCP handshake failed');
+    server.tools=data.tools||[];server.status='Connected';save();
+    rows.push({label:'MCP · '+server.name,ok:true,status:'Connected',detail:(server.tools.length||0)+' tools discovered'});
+   }catch(error){server.status='Connection failed';save();rows.push({label:'MCP · '+server.name,ok:false,status:'Failed',detail:error.message||'Handshake failed'})}
+  }
+  results.innerHTML=rows.map(item=>'<div class="nx-health-row"><span class="nx-health-dot '+(item.ok?'ok':'bad')+'"></span><strong>'+esc(item.label)+'</strong><span class="nx-health-state '+(item.ok?'ok':'bad')+'">'+esc(String(item.status))+'</span><small>'+esc(item.detail||'Live response received')+'</small></div>').join('')||'No diagnostics returned.';
+  if(configured.length===0)results.insertAdjacentHTML('beforeend','<p class="nx-health-note">No enabled MCP servers are registered. Add one and provide its session credential to test its handshake. Plugin API calls remain confirmation-only because they may change external data.</p>');
+  healthButton.disabled=false;healthButton.textContent='Run diagnostics again';
+ };
  document.getElementById('nx-plugin-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);state.plugins.push({id:uid(),name:f.get('name'),type:f.get('type'),url:f.get('url'),description:f.get('description'),enabled:true,status:'Registered'});save();render()};
  document.getElementById('nx-mcp-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);state.mcps.push({id:uid(),name:f.get('name'),type:f.get('type'),url:f.get('url'),description:f.get('description'),enabled:false,status:'Needs gateway'});save();render()};
  document.getElementById('nx-skill-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);state.skills.push({id:uid(),name:f.get('name'),trigger:f.get('trigger'),content:f.get('content'),description:f.get('trigger')||'Custom skill instructions',enabled:true,status:'Installed'});save();render()};
