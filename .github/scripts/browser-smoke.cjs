@@ -118,8 +118,9 @@ const path = require('node:path');
         runId: 'workspace-agent-smoke-run',
         final: 'Workspace agent routing smoke test passed.',
         artifact: null,
-        execution: { durationMs: 140, specialistCount: 4, selectedWorkspaceAgents: ['Payroll Manager'], researchSourceCount: 0 },
-        specialists: [{ role: 'Workspace Agent: Payroll Manager', status: 'completed', report: 'Payroll reconciliation contribution completed.' }]
+        execution: { durationMs: 140, specialistCount: 4, selectedWorkspaceAgents: ['Payroll Manager'], delegatedSubtaskCount: 1, researchSourceCount: 0 },
+        planSteps: [{ id: 'payroll-step', title: 'Reconcile payroll records', ownerRole: 'Workspace Agent: Payroll Manager', objective: 'Reconcile payroll totals and flag exceptions.' }],
+        specialists: [{ role: 'Workspace Agent: Payroll Manager', status: 'completed', assignedSubtasks: [{ id: 'payroll-step', title: 'Reconcile payroll records', acceptanceCriteria: 'Totals reconcile.' }], report: 'Payroll reconciliation contribution completed.' }]
       }) });
     }
     if (!request.context?.extensionSkills?.some(skill => String(skill.content || '').includes('EXTENSION_SKILL_RUNTIME_OK'))) {
@@ -372,9 +373,11 @@ const path = require('node:path');
     await page.locator('#chat-input').fill('Please run the Payroll review smoke now.');
     await page.locator('#send-btn').click();
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
+    await page.locator('.nana-delegated-plan').getByText(/Delegated execution plan · 1 subtasks/).waitFor({ timeout: 5000 });
+    if (!(await page.locator('.nana-execution-summary').getByText(/Assigned: Reconcile payroll records/).count())) throw new Error('Specialist assigned subtask was not displayed in the work log.');
     await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
     const agentRunHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaAgentRunHistoryV1') || '[]'));
-    if (!agentRunHistory.length || !agentRunHistory[0].task.includes('Payroll review smoke') || agentRunHistory[0].specialists[0]?.status !== 'completed') {
+    if (!agentRunHistory.length || !agentRunHistory[0].task.includes('Payroll review smoke') || agentRunHistory[0].specialists[0]?.status !== 'completed' || !agentRunHistory[0].specialists[0]?.assignedSubtasks?.includes('Reconcile payroll records')) {
       throw new Error('Completed agent work was not saved to the local execution history: ' + JSON.stringify(agentRunHistory));
     }
     await page.locator('#workspace-agent-history').getByText(/Recent agent execution history/).waitFor({ timeout: 5000 });
@@ -593,7 +596,8 @@ const path = require('node:path');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
     console.log('PASS: Workspace agent manager provisioned all eight always-active core specialists and saved a custom specialist.');
-    console.log('PASS: Agent execution history stores the task, duration and per-agent completion status.');
+    console.log('PASS: Delegated execution plans and specialist assignments are visible in the work log.');
+    console.log('PASS: Agent execution history stores the task, delegated subtask and per-agent completion status.');
     console.log('PASS: Grounded research sources are displayed as safe, clickable source references.');
     console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
