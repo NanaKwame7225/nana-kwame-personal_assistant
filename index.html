@@ -1472,7 +1472,7 @@ function persistNanaMemory(){
     archive=archive.slice(Math.max(1,Math.ceil(archive.length/5)));
   }
   // Keep the durable IndexedDB mirror in sync with every saved conversation.
-  if(typeof nanaMirrorLocalState==='function')nanaMirrorLocalState();
+  try{if(typeof nanaMirrorLocalState==='function')nanaMirrorLocalState();}catch(e){console.warn('NanaCore memory mirror skipped:',e);}
 }
 function retrieveNanaMemory(query,limit=5){
   const terms=nanaMemoryTerms(query);
