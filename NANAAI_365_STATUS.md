@@ -51,9 +51,9 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 - Frontend PR #17 — merged as `7b049fd6ad479c347f8df3019ffa141f23455b5d`: all eight core department agents are provisioned and always active, custom agents are reactivated by default, task-relevant matching is expanded, and agent run history is displayed. Browser smoke passed. The existing GitHub Pages workflow ran automatically after the merge; no manual Render or Cloudflare configuration was changed.
 - Backend PR #14 — merged as `efb512b0876b6436296e25770b7983c274d82a1f`: 16-agent registry, all matching domain specialists, six-call concurrency limit, Google Search-grounded research and source metadata. Backend acceptance passed 31/31 with zero reported dependency vulnerabilities.
-- Frontend PR #18 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/18`. Intent-aware skill selection and versioned skill updates; browser smoke passed.
+- Frontend PR #18 — closed as superseded by integrated PR #19; its intent-aware skill selection, versioned updates and import handling are included in PR #19.
 - Backend PR #15 — open: `https://github.com/NanaKwame7225/nk-personal-assistant-proxy/pull/15`. Structured delegation plan and one assigned subtask per selected specialist; latest backend acceptance passed 33/33 with zero reported dependency vulnerabilities.
-- Frontend PR #19 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/19`. Displays delegated subtasks, per-agent assignments and run history; browser smoke passed.
+- Frontend PR #19 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/19`. Combines agent activation, specialist directory, delegated-plan visibility, run history, intent-aware skills, skill versioning and 365-item evidence updates; combined browser acceptance is running.
 - No PRs #18, #19 or backend #15 have been merged. They remain source branches/PRs to avoid triggering another main-branch Pages build while hosting is held.
 
 - Backend PR #13 — merged as `cb8d5e80276e434f6cb230aa853ab4174b30252c`: deterministic orchestration policy, execution metadata, specialist status, and regression coverage preventing automatic DataMind/PharmIQ calls while paused. Backend CI, dependency audit, and API acceptance suite passed.
