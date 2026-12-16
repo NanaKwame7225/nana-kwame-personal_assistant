@@ -8,6 +8,7 @@ const state=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"plugins":[
 })();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const uid=()=> 'nx_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+const bumpSkillVersion=value=>{const match=String(value||'1.0.0').match(/^(\\d+)\\.(\\d+)\\.(\\d+)$/);return match?match[1]+'.'+match[2]+'.'+(Number(match[3])+1):'1.0.1';};
 const mcpSecrets=new Map();
 const pluginSecrets=new Map();
 const api=(path,body)=>window.nanaFetch(window.NanaExtensionsApiRoot+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -59,7 +60,28 @@ function bind(){
  };
  document.getElementById('nx-plugin-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);state.plugins.push({id:uid(),name:f.get('name'),type:f.get('type'),url:f.get('url'),description:f.get('description'),enabled:true,status:'Registered'});save();render()};
  document.getElementById('nx-mcp-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);state.mcps.push({id:uid(),name:f.get('name'),type:f.get('type'),url:f.get('url'),description:f.get('description'),enabled:false,status:'Needs gateway'});save();render()};
- document.getElementById('nx-skill-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);state.skills.push({id:uid(),name:f.get('name'),trigger:f.get('trigger'),content:f.get('content'),description:f.get('trigger')||'Custom skill instructions',enabled:true,status:'Installed'});save();render()};
+ document.getElementById('nx-skill-form').onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  const name=String(f.get('name')||'').trim().slice(0,70);
+  const trigger=String(f.get('trigger')||'').trim().slice(0,180);
+  const content=String(f.get('content')||'').trim().slice(0,30000);
+  if(!name||!content){alert('A skill name and instructions are required.');return;}
+  const existing=state.skills.find(skill=>String(skill.name||'').trim().toLowerCase()===name.toLowerCase());
+  const now=new Date().toISOString();
+  if(existing){
+    existing.trigger=trigger;
+    existing.content=content;
+    existing.description=trigger||'Custom skill instructions';
+    existing.version=bumpSkillVersion(existing.version);
+    existing.updatedAt=now;
+    existing.enabled=true;
+    existing.status='Updated';
+  }else{
+    state.skills.push({id:uid(),name,trigger,content,description:trigger||'Custom skill instructions',enabled:true,status:'Installed',version:'1.0.0',createdAt:now,updatedAt:now});
+  }
+  save();render();
+};
  document.getElementById('nx-skill-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>30000){alert('Skill file must be 30 KB or smaller.');return}document.querySelector('#nx-skill-form [name=name]').value=f.name.replace(/\.(md|markdown|txt)$/i,'');document.querySelector('#nx-skill-form [name=content]').value=await f.text()};
  document.querySelectorAll('#nana-extension-content [data-toggle]').forEach(el=>el.onchange=()=>{const x=state[el.dataset.toggle].find(v=>v.id===el.dataset.id);if(x){x.enabled=el.checked;save()}});
  document.querySelectorAll('#nana-extension-content [data-remove]').forEach(el=>el.onclick=()=>{if(confirm('Remove this extension?')){const k=el.dataset.remove;state[k]=state[k].filter(x=>x.id!==el.dataset.id);save();render()}});
@@ -74,7 +96,7 @@ function bind(){
  document.querySelectorAll('[data-call-tool]').forEach(el=>el.onclick=async()=>{const x=state.mcps.find(v=>v.id===el.dataset.callTool);if(!x||!x.enabled)return;const name=el.dataset.tool;if(!confirm('Run MCP tool "'+name+'"? This tool may read, change or send information to the connected service. Continue only if you trust this server and its requested action.'))return;const raw=prompt('Enter tool arguments as JSON. Use {} if no arguments are required.','{}');if(raw===null)return;let args;try{args=JSON.parse(raw);if(!args||typeof args!=='object'||Array.isArray(args))throw Error('Arguments must be a JSON object.')}catch(err){alert(err.message||'Invalid JSON arguments.');return}el.disabled=true;el.textContent='Running…';try{const r=await api('/v1/extensions/mcp/call',{url:x.url,token:mcpSecrets.get(x.id)||'',toolName:name,arguments:args});const d=await r.json();if(!r.ok||!d.ok)throw Error(d?.error?.message||'Tool execution failed.');alert('MCP tool result:\\n'+JSON.stringify(d.result,null,2).slice(0,12000))}catch(err){alert(err.message||'Tool execution failed.')}finally{el.disabled=false;el.textContent='Run'}});
  document.getElementById('nx-export').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=u;a.download='nanaai-extension-registry.json';a.click();URL.revokeObjectURL(u)};
  document.getElementById('nx-import').onclick=()=>document.getElementById('nx-import-file').click();
- document.getElementById('nx-import-file').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());['plugins','mcps','skills'].forEach(k=>{if(!Array.isArray(x[k]))throw Error('Invalid registry');state[k]=x[k].map(v=>({...v,id:uid(),enabled:!!v.enabled}))});save();render()}catch(err){alert('Import failed: '+err.message)}};
+ document.getElementById('nx-import-file').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());['plugins','mcps','skills'].forEach(k=>{if(!Array.isArray(x[k]))throw Error('Invalid registry');state[k]=x[k].map(v=>({...v,id:uid(),enabled:!!v.enabled,...(k==='skills'?{version:/^\\d+\\.\\d+\\.\\d+$/.test(String(v.version||''))?v.version:'1.0.0',createdAt:v.createdAt||new Date().toISOString(),updatedAt:v.updatedAt||new Date().toISOString()}:{})}))});save();render()}catch(err){alert('Import failed: '+err.message)}};
 }
 window.NanaExtensions={list:()=>JSON.parse(JSON.stringify(state)),enabled:()=>({plugins:state.plugins.filter(x=>x.enabled).map(x=>({id:x.id,name:x.name,type:x.type,description:x.description,status:x.status,method:x.method||'GET'})),mcps:state.mcps.filter(x=>x.enabled).map(x=>({id:x.id,name:x.name,type:x.type,description:x.description,status:x.status,tools:(x.tools||[]).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema||{type:'object',properties:{}}}))})),skills:state.skills.filter(x=>x.enabled).map(({content,...m})=>m)}),getSkillInstructions:(query='')=>{
  const enabled=state.skills.filter(x=>x.enabled);
