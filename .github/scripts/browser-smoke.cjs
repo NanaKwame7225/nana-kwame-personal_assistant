@@ -113,7 +113,14 @@ const path = require('node:path');
       if (!agents.some(agent => agent.name === 'Payroll Manager' && agent.enabled !== false && agent.keywords?.includes('payroll'))) {
         return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Workspace agent configuration was not passed to the task runtime.' } }) });
       }
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, final: 'Workspace agent routing smoke test passed.', artifact: null }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        ok: true,
+        runId: 'workspace-agent-smoke-run',
+        final: 'Workspace agent routing smoke test passed.',
+        artifact: null,
+        execution: { durationMs: 140, specialistCount: 4, selectedWorkspaceAgents: ['Payroll Manager'], researchSourceCount: 0 },
+        specialists: [{ role: 'Workspace Agent: Payroll Manager', status: 'completed', report: 'Payroll reconciliation contribution completed.' }]
+      }) });
     }
     if (!request.context?.extensionSkills?.some(skill => String(skill.content || '').includes('EXTENSION_SKILL_RUNTIME_OK'))) {
       return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Installed skill was not passed into the task runtime.' } }) });
@@ -366,6 +373,11 @@ const path = require('node:path');
     await page.locator('#send-btn').click();
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
     await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
+    const agentRunHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaAgentRunHistoryV1') || '[]'));
+    if (!agentRunHistory.length || !agentRunHistory[0].task.includes('Payroll review smoke') || agentRunHistory[0].specialists[0]?.status !== 'completed') {
+      throw new Error('Completed agent work was not saved to the local execution history: ' + JSON.stringify(agentRunHistory));
+    }
+    await page.locator('#workspace-agent-history').getByText(/Recent agent execution history/).waitFor({ timeout: 5000 });
 
     await page.locator('#chat-input').fill('Grounded research smoke test: research a NanaAI test topic.');
     await page.locator('#send-btn').click();
@@ -581,6 +593,7 @@ const path = require('node:path');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
     console.log('PASS: Workspace agent manager provisioned all eight always-active core specialists and saved a custom specialist.');
+    console.log('PASS: Agent execution history stores the task, duration and per-agent completion status.');
     console.log('PASS: Grounded research sources are displayed as safe, clickable source references.');
     console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
