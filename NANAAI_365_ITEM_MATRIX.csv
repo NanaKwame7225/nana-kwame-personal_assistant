@@ -157,43 +157,43 @@ number,phase,upgrade,status,evidence_or_limitation
 156,"Phase 7 — Files, documents and productivity",Improve document formatting,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 157,"Phase 7 — Files, documents and productivity",Provide reliable file downloads,Partial,Browser smoke exercises generated-file download; broader formats/devices remain.
 158,"Phase 7 — Files, documents and productivity",Test file generation and retrieval end to end,Partial,Basic artifact self-tests and API/browser checks pass; large/malformed file cases remain.
-159,Phase 8 — DataMind integration,Establish reliable DataMind connectivity,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-160,Phase 8 — DataMind integration,Integrate DataMind as a callable agent,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-161,Phase 8 — DataMind integration,Route analytics requests to DataMind,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-162,Phase 8 — DataMind integration,Route business intelligence requests to DataMind,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-163,Phase 8 — DataMind integration,Route data-analysis tasks to DataMind,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-164,Phase 8 — DataMind integration,Support natural-language data questions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-165,Phase 8 — DataMind integration,Support structured data queries,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-166,Phase 8 — DataMind integration,Support spreadsheet analysis,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-167,Phase 8 — DataMind integration,Support database analysis,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-168,Phase 8 — DataMind integration,Support data cleaning workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-169,Phase 8 — DataMind integration,Support data transformation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-170,Phase 8 — DataMind integration,Support statistical analysis,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-171,Phase 8 — DataMind integration,Generate analytical charts,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-172,Phase 8 — DataMind integration,Generate dashboards,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-173,Phase 8 — DataMind integration,Generate business reports,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-174,Phase 8 — DataMind integration,Explain analytical findings,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-175,Phase 8 — DataMind integration,Validate analytical calculations,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-176,Phase 8 — DataMind integration,Preserve analytical source references,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-177,Phase 8 — DataMind integration,Display DataMind execution status,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-178,Phase 8 — DataMind integration,Open DataMind in its standalone page,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-179,Phase 8 — DataMind integration,Return DataMind results to NanaAI,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-180,Phase 8 — DataMind integration,Test the complete NanaAI–DataMind workflow,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-181,Phase 9 — PharmIQ integration,Restore reliable PharmIQ availability,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-182,Phase 9 — PharmIQ integration,Establish secure PharmIQ connectivity,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-183,Phase 9 — PharmIQ integration,Integrate PharmIQ as a callable agent,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-184,Phase 9 — PharmIQ integration,Route relevant pharmacy requests to PharmIQ,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-185,Phase 9 — PharmIQ integration,Support medicine-information queries,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-186,Phase 9 — PharmIQ integration,Support medicine terminology,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-187,Phase 9 — PharmIQ integration,Support medicine classification,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-188,Phase 9 — PharmIQ integration,Support drug-interaction information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-189,Phase 9 — PharmIQ integration,Support pharmacy knowledge retrieval,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-190,Phase 9 — PharmIQ integration,Preserve clinical and pharmaceutical safety boundaries,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-191,Phase 9 — PharmIQ integration,Provide appropriate source references,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-192,Phase 9 — PharmIQ integration,Display PharmIQ execution status,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-193,Phase 9 — PharmIQ integration,Open PharmIQ in its standalone page,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-194,Phase 9 — PharmIQ integration,Return PharmIQ results to NanaAI,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-195,Phase 9 — PharmIQ integration,Test the complete NanaAI–PharmIQ workflow,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+159,Phase 8 — DataMind integration,Establish reliable DataMind connectivity,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+160,Phase 8 — DataMind integration,Integrate DataMind as a callable agent,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+161,Phase 8 — DataMind integration,Route analytics requests to DataMind,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+162,Phase 8 — DataMind integration,Route business intelligence requests to DataMind,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+163,Phase 8 — DataMind integration,Route data-analysis tasks to DataMind,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+164,Phase 8 — DataMind integration,Support natural-language data questions,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+165,Phase 8 — DataMind integration,Support structured data queries,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+166,Phase 8 — DataMind integration,Support spreadsheet analysis,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+167,Phase 8 — DataMind integration,Support database analysis,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+168,Phase 8 — DataMind integration,Support data cleaning workflows,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+169,Phase 8 — DataMind integration,Support data transformation,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+170,Phase 8 — DataMind integration,Support statistical analysis,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+171,Phase 8 — DataMind integration,Generate analytical charts,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+172,Phase 8 — DataMind integration,Generate dashboards,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+173,Phase 8 — DataMind integration,Generate business reports,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+174,Phase 8 — DataMind integration,Explain analytical findings,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+175,Phase 8 — DataMind integration,Validate analytical calculations,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+176,Phase 8 — DataMind integration,Preserve analytical source references,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+177,Phase 8 — DataMind integration,Display DataMind execution status,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+178,Phase 8 — DataMind integration,Open DataMind in its standalone page,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+179,Phase 8 — DataMind integration,Return DataMind results to NanaAI,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+180,Phase 8 — DataMind integration,Test the complete NanaAI–DataMind workflow,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+181,Phase 9 — PharmIQ integration,Restore reliable PharmIQ availability,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+182,Phase 9 — PharmIQ integration,Establish secure PharmIQ connectivity,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+183,Phase 9 — PharmIQ integration,Integrate PharmIQ as a callable agent,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+184,Phase 9 — PharmIQ integration,Route relevant pharmacy requests to PharmIQ,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+185,Phase 9 — PharmIQ integration,Support medicine-information queries,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+186,Phase 9 — PharmIQ integration,Support medicine terminology,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+187,Phase 9 — PharmIQ integration,Support medicine classification,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+188,Phase 9 — PharmIQ integration,Support drug-interaction information,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+189,Phase 9 — PharmIQ integration,Support pharmacy knowledge retrieval,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+190,Phase 9 — PharmIQ integration,Preserve clinical and pharmaceutical safety boundaries,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+191,Phase 9 — PharmIQ integration,Provide appropriate source references,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+192,Phase 9 — PharmIQ integration,Display PharmIQ execution status,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+193,Phase 9 — PharmIQ integration,Open PharmIQ in its standalone page,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+194,Phase 9 — PharmIQ integration,Return PharmIQ results to NanaAI,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+195,Phase 9 — PharmIQ integration,Test the complete NanaAI–PharmIQ workflow,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
 196,Phase 10 — Local AI and offline capabilities,Establish a reliable local AI engine,Partial,Local engine bridge exists; live local model availability and performance remain unverified.
 197,Phase 10 — Local AI and offline capabilities,Detect local model availability,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 198,Phase 10 — Local AI and offline capabilities,Support Ollama integration,Partial,Ollama bridge is covered with a mocked local engine; real local installation remains unverified.
@@ -356,8 +356,8 @@ number,phase,upgrade,status,evidence_or_limitation
 355,"Phase 17 — Testing, quality assurance and certification",Test memory persistence,Partial,"Memory archive persistence, IndexedDB mirror and restore pass browser smoke tests."
 356,"Phase 17 — Testing, quality assurance and certification",Test file uploads and downloads,Partial,Basic browser file handling and generated downloads are tested; broad upload/extraction coverage remains.
 357,"Phase 17 — Testing, quality assurance and certification",Test document generation,Partial,DOCX/XLSX/PDF/PPTX/CSV generation self-tests pass; broad end-to-end download validation remains.
-358,"Phase 17 — Testing, quality assurance and certification",Test DataMind integration,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-359,"Phase 17 — Testing, quality assurance and certification",Test PharmIQ integration,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+358,"Phase 17 — Testing, quality assurance and certification",Test DataMind integration,Out of scope this sprint,DataMind testing is excluded from this sprint.
+359,"Phase 17 — Testing, quality assurance and certification",Test PharmIQ integration,Out of scope this sprint,PharmIQ testing is excluded from this sprint.
 360,"Phase 17 — Testing, quality assurance and certification",Test voice functionality,Partial,Speech and transcription paths exist; full live voice acceptance remains incomplete.
 361,"Phase 17 — Testing, quality assurance and certification",Test UI responsiveness,Partial,Basic mobile-oriented browser smoke exists; full device matrix/accessibility review remains.
 362,"Phase 17 — Testing, quality assurance and certification",Test security and permissions,Partial,"Security headers, CORS, owner authentication and MCP URL checks have targeted acceptance coverage."
