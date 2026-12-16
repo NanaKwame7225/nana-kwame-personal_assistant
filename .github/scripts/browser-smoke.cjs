@@ -198,8 +198,8 @@ const path = require('node:path');
       const rebuilt = JSON.parse(localStorage.getItem('nanaMemoryIndexV1') || '{}');
       return { recalled, rebuilt: Object.keys(rebuilt).length > 0 };
     });
-    if (!memoryCheck.recalled.includes('pharmacy medicine interaction') || !memoryCheck.rebuilt) {
-      throw new Error('Memory index did not rebuild and retrieve relevant entries: ' + JSON.stringify(memoryCheck));
+    if (!memoryIndexRecoveryCheck.recalled.includes('pharmacy medicine interaction') || !memoryIndexRecoveryCheck.rebuilt) {
+      throw new Error('Memory index did not rebuild and retrieve relevant entries: ' + JSON.stringify(memoryIndexRecoveryCheck));
     }
 
 
