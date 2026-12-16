@@ -436,6 +436,62 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
 .nx-health-note{color:#e1bd78;font-size:10px;line-height:1.5}
 @media(max-width:640px){.nx-health-head{align-items:flex-start;flex-direction:column}.nx-health-head button{width:100%}.nx-health-row{grid-template-columns:9px 1fr auto}.nx-health-row small{grid-column:2/4}}
 </style>
+
+<style id="nana-professional-refresh">
+/* Professional workspace refinement: readable hierarchy, predictable scrolling, and responsive content. */
+:root{
+  --nana-focus:#a99aff;
+  --nana-reading:#eaf0ff;
+  --nana-muted:#aab8d8;
+}
+html{scrollbar-gutter:stable}
+body{font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+#app{isolation:isolate}
+#chat-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#messages{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  align-content:start;justify-content:flex-start;scroll-padding-block:18px;
+  padding-top:clamp(18px,3vh,34px);padding-bottom:28px;
+}
+.msg{width:100%;max-width:1240px;margin-inline:auto}
+.msg.bot .bubble,.msg.user .bubble{
+  max-width:min(88%,1040px);font-size:14px;line-height:1.82;
+  overflow-wrap:anywhere;word-break:normal;
+}
+.msg.bot .bubble{color:#edf2ff}
+.msg.bot .bubble p{margin:0 0 12px}
+.msg.bot .bubble p:last-child{margin-bottom:0}
+.msg.bot .bubble h1,.msg.bot .bubble h2,.msg.bot .bubble h3{
+  color:#fff;line-height:1.3;margin:18px 0 9px;letter-spacing:-.015em
+}
+.msg.bot .bubble ul,.msg.bot .bubble ol{padding-left:1.45rem;margin:8px 0 14px}
+.msg.bot .bubble li{padding-left:3px;margin:5px 0}
+.msg.bot .bubble pre{
+  max-width:100%;overflow:auto;padding:14px;border:1px solid var(--nana-line);
+  border-radius:10px;background:#080f22;color:#e6edff;line-height:1.6
+}
+.msg.bot .bubble code{font-size:.92em}
+.msg.bot .bubble table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+.msg.bot .bubble th,.msg.bot .bubble td{padding:8px 10px;border:1px solid var(--nana-line);text-align:left}
+#chat-input{font-size:14px;line-height:1.6}
+#chat-input:focus-visible,.tab:focus-visible,button:focus-visible,a:focus-visible,
+input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--nana-focus);outline-offset:2px
+}
+.tab{min-height:42px}
+#nanacore-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nanacore-status #nanacore-label{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){
+  #messages{padding:14px 12px 22px}
+  .msg{max-width:100%}
+  .msg.bot .bubble,.msg.user .bubble{max-width:calc(100% - 42px);font-size:13.5px;line-height:1.75;padding:12px 13px}
+  #input-row{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  #tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
 <div id="nana-login">
