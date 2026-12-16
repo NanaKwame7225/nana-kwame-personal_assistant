@@ -93,7 +93,7 @@ function add(event){
   const day=document.getElementById('nana-automation-day')?.value||'1';
   if(!title||!task){setStatus('Enter a reminder title and task.');return false;}
   if(state.items.length>=MAX_ITEMS){setStatus('You can save up to 100 reminders. Delete one before adding another.');return false;}
-  const item={id:'auto-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),title,task,type,runAt,type==='once'?runAt:undefined,time,day,enabled:true,createdAt:new Date().toISOString()};
+  const item={id:'auto-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),title,task,type,runAt:type==='once'?runAt:'',time,day,enabled:true,createdAt:new Date().toISOString()};
   if(type==='once'&&!runAt){setStatus('Choose a date and time for the one-time reminder.');return false;}
   if(type!=='once'&&!time){setStatus('Choose a reminder time.');return false;}
   item.nextRunAt=nextRun(item,new Date(Date.now()-1000));
