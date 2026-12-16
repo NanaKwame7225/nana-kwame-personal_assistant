@@ -311,6 +311,8 @@ const path = require('node:path');
     }
     const coreControls = await page.locator('#workspace-agent-list input[type="checkbox"]:disabled').count();
     if (coreControls !== 8) throw new Error('Core agent controls must show all eight agents as always-active: ' + coreControls);
+    const builtInSpecialistCount = await page.locator('#nana-specialist-directory-list .nana-specialist-entry').count();
+    if (builtInSpecialistCount !== 11) throw new Error('The agent directory must expose all three universal and eight domain specialists: ' + builtInSpecialistCount);
     const legacyCustomReactivated = await page.evaluate(() => {
       const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]');
       agents.push({ id: 'legacy-disabled-agent', name: 'Legacy Disabled Agent', instructions: 'Handle legacy tasks.', keywords: ['legacy task'], enabled: false });
@@ -596,7 +598,7 @@ const path = require('node:path');
     console.log('PASS: Memory index rebuilt after deletion and retrieved relevant synthetic memories.');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
-    console.log('PASS: Workspace agent manager provisioned all eight always-active core specialists and saved a custom specialist.');
+    console.log('PASS: Workspace agent manager provisioned all eight always-active core specialists, exposed all 11 universal/domain specialists and saved a custom specialist.');
     console.log('PASS: Delegated execution plans and specialist assignments are visible in the work log.');
     console.log('PASS: Agent execution history stores the task, delegated subtask and per-agent completion status.');
     console.log('PASS: Grounded research sources are displayed as safe, clickable source references.');
