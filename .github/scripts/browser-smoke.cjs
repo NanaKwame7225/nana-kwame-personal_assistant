@@ -185,6 +185,26 @@ const path = require('node:path');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
 
+    // Memory index recovery and relevance ranking. Seed only synthetic test data.
+    const memoryIndexRecoveryCheck = await page.evaluate(() => {
+      const archive = [
+        { id: 'm1', role: 'user', content: 'Please explain pharmacy medicine interaction warnings.', savedAt: new Date().toISOString() },
+        { id: 'm2', role: 'user', content: 'I am planning a curriculum for an Excel class.', savedAt: new Date().toISOString() },
+        { id: 'm3', role: 'assistant', content: 'Medication interaction information should be checked against reliable references.', savedAt: new Date().toISOString() }
+      ];
+      localStorage.setItem('nanaMemoryArchiveV1', JSON.stringify(archive));
+      localStorage.removeItem('nanaMemoryIndexV1');
+      const recalled = retrieveNanaMemory('pharmacy medicine interaction', 3);
+      const rebuilt = JSON.parse(localStorage.getItem('nanaMemoryIndexV1') || '{}');
+      return { recalled, rebuilt: Object.keys(rebuilt).length > 0 };
+    });
+    if (!memoryIndexRecoveryCheck.recalled.includes('pharmacy medicine interaction') || !memoryIndexRecoveryCheck.rebuilt) {
+      throw new Error('Memory index did not rebuild and retrieve relevant entries: ' + JSON.stringify(memoryIndexRecoveryCheck));
+    }
+
+
+
+
     // Workspace agent manager: save a local specialist and verify a matching
     // natural-language task carries its configuration to the task endpoint.
     await page.locator('#workspace-agent-manager summary').click();
@@ -398,6 +418,7 @@ const path = require('node:path');
 
     if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
+    console.log('PASS: Memory index rebuilt after deletion and retrieved relevant synthetic memories.');
     console.log('PASS: Workspace agent manager saved a specialist and automatically routed a matching task with its configuration.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
