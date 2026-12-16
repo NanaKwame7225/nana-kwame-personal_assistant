@@ -314,6 +314,27 @@ const path = require('node:path');
     }
     if (await page.locator('#send-btn').isDisabled()) throw new Error('Preparing a reminder must not auto-send or disable the chat composer.');
 
+    const futureSchedule = await page.evaluate(() => {
+      const date = new Date(Date.now() + 3600000);
+      const pad = value => String(value).padStart(2, '0');
+      return { time: pad(date.getHours()) + ':' + pad(date.getMinutes()), day: String(date.getDay()) };
+    });
+    await page.locator('#nana-automation-type').selectOption('daily');
+    await page.locator('#nana-automation-title').fill('Daily smoke routine');
+    await page.locator('#nana-automation-task').fill('Review the daily priority list.');
+    await page.locator('#nana-automation-time').fill(futureSchedule.time);
+    await page.getByRole('button', { name: 'Save reminder' }).click();
+    await page.locator('#nana-automation-type').selectOption('weekly');
+    await page.locator('#nana-automation-title').fill('Weekly smoke routine');
+    await page.locator('#nana-automation-task').fill('Prepare the weekly management update.');
+    await page.locator('#nana-automation-time').fill(futureSchedule.time);
+    await page.locator('#nana-automation-day').selectOption(futureSchedule.day);
+    await page.getByRole('button', { name: 'Save reminder' }).click();
+    const recurringCheck = await page.evaluate(() => NanaAutomation.list().items.filter(item => /^(Daily|Weekly) smoke routine$/.test(item.title)));
+    if (recurringCheck.length !== 2 || recurringCheck.some(item => !item.enabled || new Date(item.nextRunAt).getTime() <= Date.now())) {
+      throw new Error('Daily or weekly reminder was not scheduled for a future run: ' + JSON.stringify(recurringCheck));
+    }
+
     await page.locator('#chat-input').fill('Please run the Payroll review smoke now.');
     await page.locator('#send-btn').click();
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
@@ -525,7 +546,7 @@ const path = require('node:path');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
     console.log('PASS: Workspace agent manager saved and routed a custom specialist, and installed a reusable academic department preset.');
-    console.log('PASS: Automation centre persisted and delivered a due one-time reminder, recorded history, and prepared a task without auto-sending.');
+    console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
