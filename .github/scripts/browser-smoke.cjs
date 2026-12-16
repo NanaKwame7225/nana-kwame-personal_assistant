@@ -92,7 +92,15 @@ const path = require('node:path');
     const task = String(request.task || '');
     const isPdf = task.includes('PDF smoke test');
     const isCsv = task.includes('CSV smoke test');
-    if (!isPdf && !isCsv) return route.continue();
+    const isWorkspaceAgent = task.includes('Payroll review smoke');
+    if (!isPdf && !isCsv && !isWorkspaceAgent) return route.continue();
+    if (isWorkspaceAgent) {
+      const agents = request.context?.workspaceAgents || [];
+      if (!agents.some(agent => agent.name === 'Payroll Manager' && agent.enabled !== false && agent.keywords?.includes('payroll'))) {
+        return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Workspace agent configuration was not passed to the task runtime.' } }) });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, final: 'Workspace agent routing smoke test passed.', artifact: null }) });
+    }
     if (!request.context?.extensionSkills?.some(skill => String(skill.content || '').includes('EXTENSION_SKILL_RUNTIME_OK'))) {
       return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Installed skill was not passed into the task runtime.' } }) });
     }
@@ -176,6 +184,26 @@ const path = require('node:path');
     await page.locator('#nana-owner-password').fill('browser-smoke-password');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
+
+    // Workspace agent manager: save a local specialist and verify a matching
+    // natural-language task carries its configuration to the task endpoint.
+    await page.locator('#workspace-agent-manager summary').click();
+    await page.locator('#workspace-agent-name').fill('Payroll Manager');
+    await page.locator('#workspace-agent-keywords').fill('payroll, wages');
+    await page.locator('#workspace-agent-instructions').fill('Review payroll records, reconcile totals and flag exceptions.');
+    await page.getByRole('button', { name: 'Add workspace agent' }).click();
+    const savedAgent = await page.evaluate(() => {
+      const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]');
+      return agents.find(agent => agent.name === 'Payroll Manager');
+    });
+    if (!savedAgent || !savedAgent.keywords.includes('payroll') || savedAgent.enabled === false) {
+      throw new Error('Workspace agent was not saved correctly: ' + JSON.stringify(savedAgent));
+    }
+    await page.locator('#chat-input').fill('Please run the Payroll review smoke now.');
+    await page.locator('#send-btn').click();
+    await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
+
 
     // Verify the local conversation archive, inverted keyword index, and
     // query-relevant recall are all used in NanaAI's actual system prompt.
@@ -370,6 +398,7 @@ const path = require('node:path');
 
     if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
+    console.log('PASS: Workspace agent manager saved a specialist and automatically routed a matching task with its configuration.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
