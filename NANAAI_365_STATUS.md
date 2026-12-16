@@ -49,12 +49,19 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## Current PR evidence
 
+- Frontend PR #13 — proposed enterprise command-centre layout and live integration diagnostics: https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/13 (CI validation in progress; not merged or deployed).
+- The diagnostics screen performs live checks of NanaCore, the configured AI provider, linked workspace service health and enabled MCP handshakes. Plugin API requests remain explicit/confirmation-only because they can mutate external data.
+
+
 - Full 365-item matrix: `NANAAI_365_ITEM_MATRIX.csv`.
 - Frontend PR #12 — merged: memory archive quota recovery and browser regression test: https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/12
 - Backend PR #10 — merged: security and input-validation coverage: https://github.com/NanaKwame7225/nk-personal-assistant-proxy/pull/10
 - Backend PR #11 — merged: specialist fan-out concurrency and cancellation propagation tests: https://github.com/NanaKwame7225/nk-personal-assistant-proxy/pull/11
 
 ## Explicit blockers and scope boundaries
+
+- The redesign and diagnostics PR does not force connection success or bypass authentication. Real provider keys, MCP bearer credentials, plugin permissions and upstream availability are required. Failed checks are reported as failures, not green statuses.
+
 
 - NanaAI's Render service was previously observed returning HTTP 503 while suspended. This audit did not change Render, billing, settings, environment variables, or deployments.
 - Production health, real model latency, real-user load and end-to-end deployment certification cannot pass while the NanaAI service is unavailable.
