@@ -274,6 +274,17 @@ const path = require('node:path');
     if (!savedAgent || !savedAgent.keywords.includes('payroll') || savedAgent.enabled === false) {
       throw new Error('Workspace agent was not saved correctly: ' + JSON.stringify(savedAgent));
     }
+    await page.locator('#workspace-agent-template').selectOption('academics');
+    await page.getByRole('button', { name: 'Add preset' }).click();
+    const presetAgent = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]').find(agent => agent.id === 'preset-academics'));
+    if (!presetAgent || !presetAgent.keywords.includes('curriculum') || !presetAgent.instructions.includes('Academic')) {
+      throw new Error('Academic department preset was not installed correctly: ' + JSON.stringify(presetAgent));
+    }
+    await page.evaluate(() => {
+      const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]').filter(agent => agent.id !== 'preset-academics');
+      localStorage.setItem('nanaWorkspaceAgentsV1', JSON.stringify(agents));
+      renderNanaWorkspaceAgents();
+    });
     await page.locator('#chat-input').fill('Please run the Payroll review smoke now.');
     await page.locator('#send-btn').click();
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
@@ -484,7 +495,7 @@ const path = require('node:path');
     console.log('PASS: Memory index rebuilt after deletion and retrieved relevant synthetic memories.');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
-    console.log('PASS: Workspace agent manager saved a specialist and automatically routed a matching task with its configuration.');
+    console.log('PASS: Workspace agent manager saved and routed a custom specialist, and installed a reusable academic department preset.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
