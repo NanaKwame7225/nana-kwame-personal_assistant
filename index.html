@@ -1959,8 +1959,9 @@ async function sendChat(){
   const uc=buildContent(text,atts);chatHist.push({role:'user',content:uc});chatHist=trimH(chatHist);persistNanaMemory();
   showTyping();
   try{
-    if(/^@pharmiq\b/i.test(text)&&!atts.length){
-      rmTyping();addMsg('bot','PharmIQ is currently paused. I have not contacted its service. You can continue with general information in NanaAI.');return;
+    if(/^@(pharmiq|datamind)\b/i.test(text)&&!atts.length){
+      const pausedName=/^@pharmiq\b/i.test(text)?'PharmIQ':'DataMind';
+      rmTyping();addMsg('bot',pausedName+' is currently paused. I have not contacted its service. You can continue with the relevant general task in NanaAI.');return;
     }
     const activeExtensions=window.NanaExtensions?.enabled?.()||{plugins:[],mcps:[],skills:[]};
     if(text&&(activeExtensions.mcps?.length||activeExtensions.plugins?.length)){
