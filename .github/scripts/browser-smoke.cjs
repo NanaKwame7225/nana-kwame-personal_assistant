@@ -211,6 +211,20 @@ const path = require('node:path');
     });
     if (!indexedDbMirrorCheck) throw new Error('Conversation memory was not mirrored into IndexedDB after persistence.');
 
+    const indexedDbArchiveRestoreCheck = await page.evaluate(async () => {
+      const fixture = [{ id: 'restore-check', role: 'user', content: 'Synthetic archive restore from IndexedDB.', savedAt: new Date().toISOString() }];
+      localStorage.setItem('nanaMemoryArchiveV1', JSON.stringify(fixture));
+      localStorage.setItem('nanaMemoryIndexV1', JSON.stringify({ t_synthetic: ['restore-check'] }));
+      await nanaMirrorLocalState();
+      localStorage.removeItem('nanaMemoryArchiveV1');
+      localStorage.removeItem('nanaMemoryIndexV1');
+      await nanaRestoreLocalState();
+      const restored = JSON.parse(localStorage.getItem('nanaMemoryArchiveV1') || '[]');
+      return restored.some(item => item.id === 'restore-check');
+    });
+    if (!indexedDbArchiveRestoreCheck) throw new Error('Memory archive was not restored from IndexedDB after browser storage loss.');
+
+
 
 
 
@@ -430,6 +444,7 @@ const path = require('node:path');
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
     console.log('PASS: Memory index rebuilt after deletion and retrieved relevant synthetic memories.');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
+    console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
     console.log('PASS: Workspace agent manager saved a specialist and automatically routed a matching task with its configuration.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
