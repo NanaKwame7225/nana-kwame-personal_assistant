@@ -931,6 +931,8 @@ function nanaMirrorLocalState(){
   id:'primary',updatedAt:new Date().toISOString(),
   chat:JSON.parse(localStorage.getItem('nanaChatHistory')||'[]'),
   profileUpdates:JSON.parse(localStorage.getItem('nanaProfileUpdates')||'[]'),
+  memoryArchive:JSON.parse(localStorage.getItem('nanaMemoryArchiveV1')||'[]'),
+  memoryIndex:JSON.parse(localStorage.getItem('nanaMemoryIndexV1')||'{}'),
   projects:JSON.parse(localStorage.getItem('nanaProjectsV1')||'[]'),
   activeProject:localStorage.getItem('nanaActiveProjectV1')||'general'
  };
@@ -945,6 +947,8 @@ async function nanaRestoreLocalState(){
   if(saved){
    if(Array.isArray(saved.chat))localStorage.setItem('nanaChatHistory',JSON.stringify(saved.chat));
    if(Array.isArray(saved.profileUpdates))localStorage.setItem('nanaProfileUpdates',JSON.stringify(saved.profileUpdates));
+   if(Array.isArray(saved.memoryArchive))localStorage.setItem('nanaMemoryArchiveV1',JSON.stringify(saved.memoryArchive));
+   if(saved.memoryIndex&&typeof saved.memoryIndex==='object'&&!Array.isArray(saved.memoryIndex))localStorage.setItem('nanaMemoryIndexV1',JSON.stringify(saved.memoryIndex));
    if(Array.isArray(saved.projects)&&saved.projects.length)localStorage.setItem('nanaProjectsV1',JSON.stringify(saved.projects));
    if(saved.activeProject)localStorage.setItem('nanaActiveProjectV1',saved.activeProject);
   }else{
