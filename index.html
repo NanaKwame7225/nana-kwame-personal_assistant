@@ -570,7 +570,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
     </div>
     <details id="workspace-agent-manager" style="margin:0 18px 10px;padding:10px 13px;border:1px solid var(--nana-line);border-radius:11px;background:rgba(10,27,45,.88)">
       <summary style="cursor:pointer;color:#9fdcff;font-size:11px;font-weight:700">Workspace agents · Build your AI team</summary>
-      <p style="margin:8px 0;color:#8fa8c3;font-size:10px;line-height:1.5">Create specialist agents for your companies and projects. NanaAI activates matching agents automatically. Agent instructions are treated as user configuration, not system instructions.</p>
+      <p style="margin:8px 0;color:#8fa8c3;font-size:10px;line-height:1.5">All eight core department agents are installed and kept active automatically. Add up to eight more custom agents. NanaAI routes matching tasks to every relevant enabled specialist in parallel. Agent instructions remain subordinate to system and safety rules.</p>
       <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:9px 0">
         <select id="workspace-agent-template" aria-label="Department agent preset" style="min-width:0;padding:8px;border:1px solid var(--nana-line);border-radius:8px;background:#091827;color:#eaf2ff;font:inherit;font-size:11px">
           <option value="">Choose a department preset…</option>
@@ -1896,25 +1896,25 @@ function getNanaWorkspaceAgents(){
   try{
     const saved=JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1')||'[]');
     if(!Array.isArray(saved))return [];
-    return saved.filter(agent=>agent&&typeof agent.name==='string'&&typeof agent.instructions==='string'&&Array.isArray(agent.keywords)).slice(0,8);
+    return saved.filter(agent=>agent&&typeof agent.name==='string'&&typeof agent.instructions==='string'&&Array.isArray(agent.keywords)).slice(0,16);
   }catch(e){return [];}
 }
 function renderNanaWorkspaceAgents(){
   const list=document.getElementById('workspace-agent-list');if(!list)return;
   list.innerHTML='';
   const agents=getNanaWorkspaceAgents();
-  if(!agents.length){const empty=document.createElement('div');empty.textContent='No custom agents yet. Add your first company or department specialist above.';empty.style.cssText='color:#718ba7;font-size:10px;padding:8px 0';list.appendChild(empty);return;}
+  if(!agents.length){const empty=document.createElement('div');empty.textContent='The core workforce is being initialised. Refresh if this message remains.';empty.style.cssText='color:#718ba7;font-size:10px;padding:8px 0';list.appendChild(empty);return;}
   agents.forEach(agent=>{
     const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--nana-line);border-radius:8px;background:rgba(5,17,30,.55)';
-    const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=agent.enabled!==false;toggle.setAttribute('aria-label','Enable '+agent.name);
+    const toggle=document.createElement('input');toggle.type='checkbox';const isCore=String(agent.id||'').startsWith('preset-');toggle.checked=isCore||agent.enabled!==false;toggle.disabled=isCore;toggle.setAttribute('aria-label',(isCore?'Core agent always active: ':'Enable ')+agent.name);
     toggle.addEventListener('change',()=>{const next=getNanaWorkspaceAgents().map(item=>item.id===agent.id?{...item,enabled:toggle.checked}:item);localStorage.setItem('nanaWorkspaceAgentsV1',JSON.stringify(next));});
     const detail=document.createElement('div');detail.style.cssText='min-width:0;flex:1';
     const title=document.createElement('strong');title.textContent=agent.name;title.style.cssText='display:block;color:#e7f3ff;font-size:11px';
-    const meta=document.createElement('small');meta.textContent=(agent.keywords||[]).join(', ');meta.style.cssText='display:block;color:#819bb7;font-size:9px;overflow-wrap:anywhere';
+    const meta=document.createElement('small');meta.textContent=(agent.keywords||[]).join(', ')+' · '+(isCore?'CORE · ALWAYS ACTIVE':agent.enabled===false?'PAUSED':'ACTIVE');meta.style.cssText='display:block;color:#819bb7;font-size:9px;overflow-wrap:anywhere';
     detail.append(title,meta);
     const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.style.cssText='border:1px solid var(--nana-line);border-radius:6px;background:#142b43;color:#ffaaaa;padding:5px 7px;font-size:9px;cursor:pointer';
     remove.addEventListener('click',()=>{const next=getNanaWorkspaceAgents().filter(item=>item.id!==agent.id);localStorage.setItem('nanaWorkspaceAgentsV1',JSON.stringify(next));renderNanaWorkspaceAgents();});
-    row.append(toggle,detail,remove);list.appendChild(row);
+    if(!isCore)row.append(remove);row.append(toggle,detail);list.appendChild(row);
   });
 }
 const NANA_WORKSPACE_AGENT_PRESETS={
@@ -1927,6 +1927,27 @@ const NANA_WORKSPACE_AGENT_PRESETS={
   compliance:{name:'Risk & Compliance Manager',keywords:['compliance','audit','internal controls','risk assessment'],instructions:'Review governance, risk, policies, internal controls and audit readiness. Identify control gaps, evidence requirements and remediation owners. Never invent legal or regulatory requirements.'},
   customer:{name:'Customer Experience Lead',keywords:['customer support','customer feedback','service quality','customer journey'],instructions:'Improve customer support, experience design, feedback handling and service quality. Identify recurring issues, propose service improvements and define response standards.'}
 };
+function ensureNanaWorkspaceAgentDefaults(){
+  const core=Object.entries(NANA_WORKSPACE_AGENT_PRESETS).map(([key,preset])=>({
+    id:'preset-'+key,
+    name:preset.name,
+    instructions:preset.instructions,
+    keywords:preset.keywords,
+    enabled:true
+  }));
+  let saved=[];
+  try{
+    const parsed=JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1')||'[]');
+    if(Array.isArray(parsed))saved=parsed;
+  }catch(_){}
+  const coreIds=new Set(core.map(agent=>agent.id));
+  const custom=saved.filter(agent=>agent&&typeof agent.id==='string'&&!coreIds.has(agent.id)&&typeof agent.name==='string'&&typeof agent.instructions==='string'&&Array.isArray(agent.keywords)).slice(0,8);
+  const merged=[...core,...custom];
+  try{localStorage.setItem('nanaWorkspaceAgentsV1',JSON.stringify(merged));}
+  catch(_){const status=document.getElementById('workspace-agent-status');if(status)status.textContent='Could not persist the complete agent registry on this device. Check available browser storage.';}
+  return merged;
+}
+ensureNanaWorkspaceAgentDefaults();
 function addNanaWorkspaceAgentPreset(){
   const selector=document.getElementById('workspace-agent-template');
   const status=document.getElementById('workspace-agent-status');
@@ -1934,7 +1955,7 @@ function addNanaWorkspaceAgentPreset(){
   const preset=NANA_WORKSPACE_AGENT_PRESETS[key];
   if(!preset){if(status)status.textContent='Choose a department preset first.';return;}
   const agents=getNanaWorkspaceAgents();
-  if(agents.length>=8){if(status)status.textContent='The registry supports up to eight workspace agents. Remove one before adding another.';return;}
+  if(agents.length>=16){if(status)status.textContent='The registry supports eight core agents and up to eight custom agents.';return;}
   const id='preset-'+key;
   if(agents.some(agent=>agent.id===id)){if(status)status.textContent='That department agent is already in your workspace.';return;}
   agents.push({id,name:preset.name,instructions:preset.instructions,keywords:preset.keywords,enabled:true});
@@ -1954,7 +1975,7 @@ function saveNanaWorkspaceAgent(){
   const keywords=[...new Set((keywordInput?.value||'').split(',').map(value=>value.trim().toLowerCase()).filter(value=>value.length>=2&&value.length<=60))].slice(0,20);
   if(!name||!instructions||!keywords.length){if(status)status.textContent='Enter an agent name, instructions and at least one trigger keyword.';return;}
   const agents=getNanaWorkspaceAgents();
-  if(agents.length>=8){if(status)status.textContent='The registry supports up to eight workspace agents. Remove one before adding another.';return;}
+  if(agents.length>=16){if(status)status.textContent='The registry supports eight core agents and up to eight custom agents.';return;}
   const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+Date.now().toString(36);
   agents.push({id,name,instructions,keywords,enabled:true});
   try{localStorage.setItem('nanaWorkspaceAgentsV1',JSON.stringify(agents));}
