@@ -274,17 +274,21 @@ const path = require('node:path');
     if (!savedAgent || !savedAgent.keywords.includes('payroll') || savedAgent.enabled === false) {
       throw new Error('Workspace agent was not saved correctly: ' + JSON.stringify(savedAgent));
     }
-    await page.locator('#workspace-agent-template').selectOption('academics');
-    await page.getByRole('button', { name: 'Add preset' }).click();
-    const presetAgent = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]').find(agent => agent.id === 'preset-academics'));
-    if (!presetAgent || !presetAgent.keywords.includes('curriculum') || !presetAgent.name.includes('Academic')) {
-      throw new Error('Academic department preset was not installed correctly: ' + JSON.stringify(presetAgent));
-    }
-    await page.evaluate(() => {
-      const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]').filter(agent => agent.id !== 'preset-academics');
-      localStorage.setItem('nanaWorkspaceAgentsV1', JSON.stringify(agents));
-      renderNanaWorkspaceAgents();
+    const coreWorkforce = await page.evaluate(() => {
+      const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]');
+      const core = agents.filter(agent => String(agent.id || '').startsWith('preset-'));
+      return {
+        total: agents.length,
+        coreCount: core.length,
+        allCoreEnabled: core.length === 8 && core.every(agent => agent.enabled === true),
+        names: core.map(agent => agent.name)
+      };
     });
+    if (coreWorkforce.coreCount !== 8 || !coreWorkforce.allCoreEnabled) {
+      throw new Error('All eight core department agents must be installed and enabled by default: ' + JSON.stringify(coreWorkforce));
+    }
+    const coreControls = await page.locator('#workspace-agent-list input[type="checkbox"]:disabled').count();
+    if (coreControls !== 8) throw new Error('Core agent controls must show all eight agents as always-active: ' + coreControls);
     // Automation centre: persist a one-time reminder, deliver it when due,
     // record the event, and prepare the task without auto-sending it.
     await page.locator('#nana-automation-manager summary').click();
@@ -545,7 +549,7 @@ const path = require('node:path');
     console.log('PASS: Memory index rebuilt after deletion and retrieved relevant synthetic memories.');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
-    console.log('PASS: Workspace agent manager saved and routed a custom specialist, and installed a reusable academic department preset.');
+    console.log('PASS: Workspace agent manager provisioned all eight always-active core specialists and saved a custom specialist.');
     console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
