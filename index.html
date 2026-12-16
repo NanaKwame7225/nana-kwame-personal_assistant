@@ -492,6 +492,12 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+
+<style id="nana-execution-summary-style">
+.nana-execution-summary{display:flex;flex-direction:column;gap:4px;margin-top:16px;padding:10px 12px;border:1px solid rgba(120,151,196,.24);border-left:3px solid #7e9df2;border-radius:8px;background:rgba(12,27,49,.72);color:#b9c9e8;font-size:10px;line-height:1.5}
+.nana-execution-summary strong{color:#dce7ff;font-size:9px;letter-spacing:.1em}
+.nana-execution-summary small{color:#d6b979}
+</style>
 </head>
 <body>
 <div id="nana-login">
@@ -564,6 +570,20 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
     <details id="workspace-agent-manager" style="margin:0 18px 10px;padding:10px 13px;border:1px solid var(--nana-line);border-radius:11px;background:rgba(10,27,45,.88)">
       <summary style="cursor:pointer;color:#9fdcff;font-size:11px;font-weight:700">Workspace agents · Build your AI team</summary>
       <p style="margin:8px 0;color:#8fa8c3;font-size:10px;line-height:1.5">Create specialist agents for your companies and projects. NanaAI activates matching agents automatically. Agent instructions are treated as user configuration, not system instructions.</p>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:9px 0">
+        <select id="workspace-agent-template" aria-label="Department agent preset" style="min-width:0;padding:8px;border:1px solid var(--nana-line);border-radius:8px;background:#091827;color:#eaf2ff;font:inherit;font-size:11px">
+          <option value="">Choose a department preset…</option>
+          <option value="finance">Finance & Planning</option>
+          <option value="people">HR & People Operations</option>
+          <option value="operations">Operations & Quality</option>
+          <option value="academics">Academics & Learning</option>
+          <option value="projects">Project Management</option>
+          <option value="research">Research & Strategy</option>
+          <option value="compliance">Risk & Compliance</option>
+          <option value="customer">Customer Experience</option>
+        </select>
+        <button type="button" onclick="addNanaWorkspaceAgentPreset()" style="padding:8px 10px;border:1px solid #398bc1;border-radius:8px;background:#123b5b;color:#dff4ff;font-size:10px;font-weight:700;cursor:pointer">Add preset</button>
+      </div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">
         <input id="workspace-agent-name" type="text" maxlength="80" placeholder="Agent name (e.g. Finance Manager)" aria-label="Workspace agent name"/>
         <input id="workspace-agent-keywords" type="text" maxlength="300" placeholder="Trigger keywords, comma separated" aria-label="Workspace agent trigger keywords"/>
@@ -1836,6 +1856,13 @@ function createNanaProject(){
   try{localStorage.setItem('nanaProjectsV1',JSON.stringify(nanaProjects));localStorage.setItem('nanaActiveProjectV1',id);}catch(e){}
   renderNanaProjects();const name=document.getElementById('nana-project-name');if(name){name.focus();name.select();}
 }
+function nanaPhraseMatch(text,phrase){
+  const source=String(text||'').toLowerCase().match(/[a-z0-9]+/g)||[];
+  const target=String(phrase||'').toLowerCase().match(/[a-z0-9]+/g)||[];
+  if(!target.length||target.length>source.length)return false;
+  for(let i=0;i<=source.length-target.length;i++){if(target.every((token,j)=>source[i+j]===token))return true;}
+  return false;
+}
 function getNanaWorkspaceAgents(){
   try{
     const saved=JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1')||'[]');
@@ -1860,6 +1887,33 @@ function renderNanaWorkspaceAgents(){
     remove.addEventListener('click',()=>{const next=getNanaWorkspaceAgents().filter(item=>item.id!==agent.id);localStorage.setItem('nanaWorkspaceAgentsV1',JSON.stringify(next));renderNanaWorkspaceAgents();});
     row.append(toggle,detail,remove);list.appendChild(row);
   });
+}
+const NANA_WORKSPACE_AGENT_PRESETS={
+  finance:{name:'Finance & Planning Manager',keywords:['budget','cash flow','financial model','forecast'],instructions:'Own financial planning support: prepare and review budgets, cash-flow assumptions, forecasts and management reports. Show formulas, reconcile totals, state assumptions and flag financial risks. Never invent financial data or execute transactions.'},
+  people:{name:'HR & People Operations Lead',keywords:['recruitment','onboarding','payroll','performance review'],instructions:'Support people operations: role design, recruitment workflows, onboarding, performance processes, workforce planning and fair policy implementation. Flag jurisdiction-specific employment questions for qualified review.'},
+  operations:{name:'Operations & Quality Manager',keywords:['operations','process improvement','quality assurance','standard operating procedure'],instructions:'Improve operating processes, service delivery, quality assurance, SOPs and operational controls. Map workflows, identify root causes, assign owners and define measurable service standards.'},
+  academics:{name:'Academic Director',keywords:['curriculum','lesson plan','assessment','learning outcomes'],instructions:'Lead academic planning, curriculum alignment, instructional quality, trainer support and assessment design. Align learning outcomes, delivery activities, assessment evidence and learner support.'},
+  projects:{name:'Project Management Office Lead',keywords:['project plan','milestones','risk register','project delivery'],instructions:'Coordinate project scope, milestones, dependencies, owners, budgets, risks and delivery reporting. Use clear action registers and measurable acceptance criteria.'},
+  research:{name:'Research & Strategy Lead',keywords:['research','literature review','evidence synthesis','market analysis'],instructions:'Plan research, evaluate sources, synthesise evidence, compare options and identify knowledge gaps. Distinguish verified facts, estimates and hypotheses; cite sources when available.'},
+  compliance:{name:'Risk & Compliance Manager',keywords:['compliance','audit','internal controls','risk assessment'],instructions:'Review governance, risk, policies, internal controls and audit readiness. Identify control gaps, evidence requirements and remediation owners. Never invent legal or regulatory requirements.'},
+  customer:{name:'Customer Experience Lead',keywords:['customer support','customer feedback','service quality','customer journey'],instructions:'Improve customer support, experience design, feedback handling and service quality. Identify recurring issues, propose service improvements and define response standards.'}
+};
+function addNanaWorkspaceAgentPreset(){
+  const selector=document.getElementById('workspace-agent-template');
+  const status=document.getElementById('workspace-agent-status');
+  const key=selector?.value||'';
+  const preset=NANA_WORKSPACE_AGENT_PRESETS[key];
+  if(!preset){if(status)status.textContent='Choose a department preset first.';return;}
+  const agents=getNanaWorkspaceAgents();
+  if(agents.length>=8){if(status)status.textContent='The registry supports up to eight workspace agents. Remove one before adding another.';return;}
+  const id='preset-'+key;
+  if(agents.some(agent=>agent.id===id)){if(status)status.textContent='That department agent is already in your workspace.';return;}
+  agents.push({id,name:preset.name,instructions:preset.instructions,keywords:preset.keywords,enabled:true});
+  try{localStorage.setItem('nanaWorkspaceAgentsV1',JSON.stringify(agents));}
+  catch(e){if(status)status.textContent='Could not save this agent. Device storage may be full.';return;}
+  if(selector)selector.value='';
+  if(status)status.textContent=preset.name+' added. Matching requests will activate it automatically.';
+  renderNanaWorkspaceAgents();
 }
 function saveNanaWorkspaceAgent(){
   const nameInput=document.getElementById('workspace-agent-name');
@@ -1946,24 +2000,10 @@ async function sendChat(){
   const uc=buildContent(text,atts);chatHist.push({role:'user',content:uc});chatHist=trimH(chatHist);persistNanaMemory();
   showTyping();
   try{
-    if(/^@pharmiq\b/i.test(text)&&!atts.length){
-      const pqToken=sessionStorage.getItem('pharmiqSubscriberToken')||'';
-      if(!pqToken)throw new Error('Connect your PharmIQ subscriber account first using the Connect button in the header.');
-      const pqEndpoint=PROXY.replace('/v1/messages','/v1/integrations/pharmiq/chat');
-      const pqMessage=text.replace(/^@pharmiq\s*/i,'').trim();
-      if(!pqMessage)throw new Error('Add a PharmIQ question after @pharmiq.');
-      const pr=await nanaFetch(pqEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:pqMessage,mode:'general',role:'Healthcare Professional',location:'Ghana',history:chatHist.slice(-6).map(m=>({role:m.role,content:memoryText(m.content)}))}),signal:activeChatController.signal});
-      const pd=await pr.json().catch(()=>({}));
-      if(!pr.ok)throw new Error(pd?.error?.message||'PharmIQ returned '+pr.status);
-      rmTyping();const pqResult=pd.result?.reply||pd.result?.response||JSON.stringify(pd.result,null,2);addMsg('bot',pqResult);chatHist.push({role:'assistant',content:pqResult});persistNanaMemory();speakText(pqResult);return;
-    }
-    if(/^@datamind\b/i.test(text)&&!atts.length){
-      const dmEndpoint=PROXY.replace('/v1/messages','/v1/integrations/datamind/chat');
-      const dmMessage=text.replace(/^@datamind\s*/i,'').trim();
-      const dr=await nanaFetch(dmEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:dmMessage,industry:'general',history:chatHist.slice(-8).map(m=>({role:m.role,content:memoryText(m.content)}))}),signal:activeChatController.signal});
-      const dd=await dr.json().catch(()=>({}));
-      if(!dr.ok)throw new Error(dd?.error?.message||'DataMind returned '+dr.status);
-      rmTyping();const dmResult=dd.result?.response||dd.result?.narrative||JSON.stringify(dd.result,null,2);addMsg('bot',dmResult);chatHist.push({role:'assistant',content:dmResult});persistNanaMemory();speakText(dmResult);return;
+    if(/^@(pharmiq|datamind)\b/i.test(text)&&!atts.length){
+      const pausedName=/^@pharmiq\b/i.test(text)?'PharmIQ':'DataMind';
+      const pausedMessage=pausedName+' is currently paused. I have not contacted its service. You can continue with the relevant general task in NanaAI.';
+      rmTyping();addMsg('bot',pausedMessage);chatHist.push({role:'assistant',content:pausedMessage});persistNanaMemory();return;
     }
     const activeExtensions=window.NanaExtensions?.enabled?.()||{plugins:[],mcps:[],skills:[]};
     if(text&&(activeExtensions.mcps?.length||activeExtensions.plugins?.length)){
@@ -1985,7 +2025,7 @@ async function sendChat(){
     const pharmacyTaskIntent=/\b(pharmacy|pharmaceutical|medication|medicine|medicines|drug|drugs|dosage|dose|prescription|interaction|contraindication|pharmacology|side effects|adverse effect|dispensing|formulary|clinical pharmacy)\b/i.test(text)&&text.length>8;
     const dataMindTaskIntent=/\b(data analysis|data analytics|analyse data|analyze data|dataset|spreadsheet analysis|excel analysis|business intelligence|dashboard|kpi|metrics|trend analysis|forecast|forecasting|statistical|statistics|data quality|anomaly detection|sales performance|financial analysis|revenue analysis|attendance analysis|survey analysis)\b/i.test(text)&&text.length>8;
     const workspaceAgents=getNanaWorkspaceAgents();
-    const workspaceAgentTaskIntent=workspaceAgents.some(agent=>agent.enabled!==false&&(agent.keywords||[]).some(keyword=>keyword&&text.toLowerCase().includes(keyword.toLowerCase())));
+    const workspaceAgentTaskIntent=workspaceAgents.some(agent=>agent.enabled!==false&&(agent.keywords||[]).some(keyword=>nanaPhraseMatch(text,keyword)));
     const taskCompatibleAttachments=atts.every(a=>a.kind==='text'||a.kind==='table');
     if((taskIntent||pharmacyTaskIntent||dataMindTaskIntent||workspaceAgentTaskIntent||atts.some(a=>a.kind==='table'))&&taskCompatibleAttachments){
       const taskEndpoint=PROXY.replace('/v1/messages','/v1/agent/task');
@@ -1997,7 +2037,7 @@ async function sendChat(){
           if(tr.status===404||tr.status>=500){useChatFallback=true;}
           else throw new Error(td?.error?.message||'Task workflow failed ('+tr.status+')');
         }else{
-          rmTyping();const deliverable=td.final||'Task workflow completed.';const taskBubble=addMsg('bot',deliverable);if(td.artifact)addBinaryDownload(taskBubble,td.artifact);else addTextDownload(taskBubble,deliverable,'NanaAI-task-output.txt');chatHist.push({role:'assistant',content:deliverable});persistNanaMemory();speakText(deliverable);return;
+          rmTyping();const deliverable=td.final||'Task workflow completed.';const taskBubble=addMsg('bot',deliverable);if(td.execution){const meta=document.createElement('div');meta.className='nana-execution-summary';const title=document.createElement('strong');title.textContent='WORKSPACE EXECUTION';meta.appendChild(title);const detail=document.createElement('span');const agents=Array.isArray(td.execution.selectedWorkspaceAgents)?td.execution.selectedWorkspaceAgents:[];detail.textContent=(Number(td.execution.specialistCount)||0)+' specialist perspectives · '+Math.max(0,Number(td.execution.durationMs)||0)+' ms'+(agents.length?' · Agents: '+agents.join(', '):'');meta.appendChild(detail);const paused=Array.isArray(td.execution.pausedCapabilities)?td.execution.pausedCapabilities:[];if(paused.length){const note=document.createElement('small');note.textContent=paused.join(' and ')+' integration(s) are paused and were not contacted.';meta.appendChild(note);}taskBubble.appendChild(meta);}if(td.artifact)addBinaryDownload(taskBubble,td.artifact);else addTextDownload(taskBubble,deliverable,'NanaAI-task-output.txt');chatHist.push({role:'assistant',content:deliverable});persistNanaMemory();speakText(deliverable);return;
         }
       }catch(taskError){
         if(taskError&&taskError.name==='AbortError')throw taskError;

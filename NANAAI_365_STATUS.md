@@ -13,7 +13,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 | Priority | Roadmap coverage | Current evidence | Status / remaining gap |
 |---|---|---|---|
-| Agent orchestration and recovery | 21–40, 349–350 | Direct-response path avoids specialist fan-out for simple prompts; specialist calls run concurrently; transient failure retry and permanent-error classification fixes are merged; mocked failure-recovery and workspace-agent acceptance tests pass. | Partial. Cancellation propagation and three-agent parallel fan-out now pass mocked acceptance tests; timeout boundaries, retry-count, duplicate-delegation, and real provider latency/quality evidence remain. |
+| Agent orchestration and recovery | 21–40, 349–350 | Direct-response path avoids specialist fan-out for simple prompts; deterministic routing policy now exposes reasons; specialist calls run concurrently; execution metadata is returned; automatic DataMind/PharmIQ calls are suppressed while paused; regression tests cover this boundary. | Partial. Backend PR #13 is merged and its policy/API/security CI passed. Frontend PR #15 exposes selected agents and execution metadata, adds eight department-agent presets, and displays paused-agent notices. Frontend syntax and browser smoke passed on the latest branch commit; live provider and production acceptance remain. Timeout boundaries, retry-count, duplicate-delegation, and real provider latency/quality evidence remain. |
 | Persistent memory and recovery | 115–134, 355 | Memory retrieval ranking, archive/index rebuild, IndexedDB mirroring and restore are implemented. A quota edge case was corrected so failure to persist the derived index does not force truncation of the source archive. Browser smoke now simulates index-only quota failure. | Partial. PR #12 is merged and its browser smoke test passed; broader IndexedDB-unavailable/corrupt-data/device-restart tests remain. |
 | Files and generated artifacts | 135–158, 356–357 | Startup artifact self-test checks DOCX, XLSX, PDF, PPTX and CSV signatures; API acceptance checks generated XLSX bytes; browser smoke checks CSV/PDF download flows. | Partial. Large files, malformed uploads, download integrity across all formats and real-device handling remain to be tested. |
 | Streaming and interruption | 231–245, 263–264, 360 | Browser smoke exercises Enter-to-send, pause/resume and Stop cancellation against a controlled SSE stream; backend streaming test checks content and terminal event. | Partial. Real provider disconnects, long streams, mobile backgrounding and voice interruption remain unverified. |
@@ -26,7 +26,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 | Phase | Items | Current status | Notes |
 |---|---:|---|---|
 | 1. Intelligence, reasoning and understanding | 1–20 | Partial | Persona, terminology and professional-response improvements exist; quality needs broader evaluation. |
-| 2. Intelligent multi-agent orchestration | 21–40 | Partial | Core routing, parallel specialists, workspace agents, retry/failure recovery and validation exist; timeout, cancellation and live performance evidence remain. |
+| 2. Intelligent multi-agent orchestration | 21–40 | Partial | Deterministic direct-versus-orchestrated routing, parallel specialists, workspace agents, retry/failure recovery, execution metadata and paused-integration guards exist; timeout, cancellation and live performance evidence remain. |
 | 3. MCPs, plugins and skills | 41–70 | Partial | Registries, discovery, approval and execution paths exist; real end-to-end provider coverage is incomplete. |
 | 4. Web research and information retrieval | 71–90 | Unverified | No complete acceptance evidence in this audit. |
 | 5. Autonomous execution and task management | 91–114 | Partial | Task planning and approved extension execution exist; safe resume, audit trail and broad workflow tests remain. |
@@ -45,9 +45,12 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## 365-item matrix
 
-- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register: 58 Partial, 306 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means code/test evidence exists but full production acceptance is not yet certified.
+- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register after this change: 59 Partial, 305 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means implementation evidence exists but full production acceptance is not yet certified.
 
 ## Current PR evidence
+
+- Backend PR #13 — merged as `cb8d5e80276e434f6cb230aa853ab4174b30252c`: deterministic orchestration policy, execution metadata, specialist status, and regression coverage preventing automatic DataMind/PharmIQ calls while paused. Backend CI, dependency audit, and API acceptance suite passed.
+- Frontend PR #15 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/15`. Adds the execution summary, whole-phrase workspace-agent matching, and explicit paused responses for `@datamind` / `@pharmiq`. Browser smoke is pending before merge.
 
 - Frontend PR #13 — enterprise command-centre layout and live integration diagnostics: https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/13 (merged as commit `5c30c7801acccf5b1efc83362b41e894e06265a9`; pull-request validation workflows passed. Post-merge syntax validation passed; post-merge browser smoke is still running).
 - The diagnostics screen performs live checks of NanaCore, the configured AI provider, linked workspace service health and enabled MCP handshakes. Plugin API requests remain explicit/confirmation-only because they can mutate external data.

@@ -126,6 +126,7 @@ const path = require('node:path');
   });
 
 
+  let pausedIntegrationCalls = { pharmiq: 0, datamind: 0 };
   await page.route('**/api/auth/verify', route => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -136,17 +137,17 @@ const path = require('node:path');
     contentType: 'application/json',
     body: JSON.stringify({ ok: true, integration: 'pharmiq', subscriber: { name: 'Smoke Test', plan: 'individual' } })
   }));
-  await page.route('**/v1/integrations/pharmiq/chat', route => route.fulfill({
+  await page.route('**/v1/integrations/pharmiq/chat', route => { pausedIntegrationCalls.pharmiq += 1; return route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({ ok: true, integration: 'pharmiq', result: { reply: 'PharmIQ browser smoke test passed.' } })
-  }));
+    body: JSON.stringify({ ok: true, integration: 'pharmiq', result: { reply: 'Unexpected PharmIQ invocation.' } })
+  }); });
 
-  await page.route('**/v1/integrations/datamind/chat', route => route.fulfill({
+  await page.route('**/v1/integrations/datamind/chat', route => { pausedIntegrationCalls.datamind += 1; return route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({ ok: true, integration: 'datamind', result: { response: 'DataMind browser smoke test passed.' } })
-  }));
+    body: JSON.stringify({ ok: true, integration: 'datamind', result: { response: 'Unexpected DataMind invocation.' } })
+  }); });
 
   await page.route('**/v1/messages', async route => {
     const request = route.request().postDataJSON();
@@ -273,6 +274,17 @@ const path = require('node:path');
     if (!savedAgent || !savedAgent.keywords.includes('payroll') || savedAgent.enabled === false) {
       throw new Error('Workspace agent was not saved correctly: ' + JSON.stringify(savedAgent));
     }
+    await page.locator('#workspace-agent-template').selectOption('academics');
+    await page.getByRole('button', { name: 'Add preset' }).click();
+    const presetAgent = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]').find(agent => agent.id === 'preset-academics'));
+    if (!presetAgent || !presetAgent.keywords.includes('curriculum') || !presetAgent.name.includes('Academic')) {
+      throw new Error('Academic department preset was not installed correctly: ' + JSON.stringify(presetAgent));
+    }
+    await page.evaluate(() => {
+      const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]').filter(agent => agent.id !== 'preset-academics');
+      localStorage.setItem('nanaWorkspaceAgentsV1', JSON.stringify(agents));
+      renderNanaWorkspaceAgents();
+    });
     await page.locator('#chat-input').fill('Please run the Payroll review smoke now.');
     await page.locator('#send-btn').click();
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
@@ -432,7 +444,15 @@ const path = require('node:path');
 
     await input.fill('@datamind run a browser smoke test');
     await page.locator('#send-btn').click();
-    await page.getByText('DataMind browser smoke test passed.').waitFor({ timeout: 30000 });
+    await page.getByText('DataMind is currently paused. I have not contacted its service.').waitFor({ timeout: 10000 });
+    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 10000 });
+    await input.fill('@pharmiq run a browser smoke test');
+    await page.locator('#send-btn').click();
+    await page.getByText('PharmIQ is currently paused. I have not contacted its service.').waitFor({ timeout: 10000 });
+    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 10000 });
+    if (pausedIntegrationCalls.datamind !== 0 || pausedIntegrationCalls.pharmiq !== 0) {
+      throw new Error('A paused integration was contacted: ' + JSON.stringify(pausedIntegrationCalls));
+    }
 
     await page.locator('#voice-btn').click();
     await page.getByText('Listening… tap Stop when done').waitFor({ timeout: 10000 });
@@ -475,12 +495,11 @@ const path = require('node:path');
     console.log('PASS: Memory index rebuilt after deletion and retrieved relevant synthetic memories.');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
-    console.log('PASS: Workspace agent manager saved a specialist and automatically routed a matching task with its configuration.');
+    console.log('PASS: Workspace agent manager saved and routed a custom specialist, and installed a reusable academic department preset.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
-    console.log('PASS: @datamind routed to the DataMind integration.');
-    console.log('PASS: PharmIQ subscriber linking and @pharmiq routing completed.');
+    console.log('PASS: @datamind and @pharmiq displayed paused notices without contacting either integration.');
     console.log('PASS: microphone recording and transcription UI completed.');
     console.log('PASS: noon Psalm 23 devotional displayed and spoken once, with catch-up and daily persistence.');
     console.log('PASS: CSV artifact was downloaded with the expected filename and content.');

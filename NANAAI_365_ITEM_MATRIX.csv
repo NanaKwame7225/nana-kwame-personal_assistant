@@ -36,7 +36,7 @@ number,phase,upgrade,status,evidence_or_limitation
 35,Phase 2 — Intelligent multi-agent orchestration,Combine outputs from multiple agents,Partial,Specialist reports are combined in final synthesis; mocked workflow passes.
 36,Phase 2 — Intelligent multi-agent orchestration,Validate specialist-agent responses,Partial,Validation stage reviews specialist outputs; mocked workflow passes.
 37,Phase 2 — Intelligent multi-agent orchestration,Track agent execution history,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-38,Phase 2 — Intelligent multi-agent orchestration,Display which agents are working,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+38,Phase 2 — Intelligent multi-agent orchestration,Display which agents are working,Partial,Selected workspace agents and specialist execution metadata are returned by the backend and surfaced in the frontend execution summary; browser smoke passed on 2026-12-16. Real provider progress and production verification remain.
 39,Phase 2 — Intelligent multi-agent orchestration,Allow manual agent selection,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 40,Phase 2 — Intelligent multi-agent orchestration,Measure orchestration accuracy and speed,Pending / not individually verified,Mocked concurrent chat smoke and specialist fan-out tests exist; no real orchestration latency/quality benchmark is available.
 41,"Phase 3 — MCPs, plugins and skills",Build a central MCP manager,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
