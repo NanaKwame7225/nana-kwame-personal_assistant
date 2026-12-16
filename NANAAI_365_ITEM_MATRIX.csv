@@ -260,7 +260,7 @@ number,phase,upgrade,status,evidence_or_limitation
 259,Phase 13 — User interface and experience,Improve citation presentation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 260,Phase 13 — User interface and experience,Improve file attachment presentation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 261,Phase 13 — User interface and experience,Improve the chat composer,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-262,Phase 13 — User interface and experience,Make Enter send messages,Partial,Enter-to-send is covered by browser smoke test.
+262,Phase 13 — User interface and experience,Make Enter send messages,Verified,Enter-to-send acceptance passed in the merged frontend browser-smoke workflow (run 49754260360; main commit b6559055e28e97edb9894e5a0355eac407c9aaa0).
 263,Phase 13 — User interface and experience,Add a reliable Stop button,Partial,Stop control passes controlled browser smoke test.
 264,Phase 13 — User interface and experience,Add a reliable Pause button,Partial,Pause/resume control passes controlled browser smoke test.
 265,Phase 13 — User interface and experience,Improve mobile responsiveness,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
