@@ -2284,7 +2284,7 @@ async function acceptDroppedFiles(fileList){
 
 document.querySelectorAll('textarea').forEach(el=>{el.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px';});});
 syncVoiceButton();
-nanaCoreBoot().then(()=>checkNanaSession());
+document.addEventListener('DOMContentLoaded',()=>nanaCoreBoot().then(()=>checkNanaSession()),{once:true});
 </script>
 <script src="./extensions/manager.js"></script>
 </body>
