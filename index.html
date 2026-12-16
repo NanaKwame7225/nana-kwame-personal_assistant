@@ -1405,8 +1405,10 @@ function persistNanaMemory(){
     const index={};
     for(const item of archive){
       for(const term of nanaMemoryTerms(item.content).slice(0,100)){
-        if(!index[term])index[term]=[];
-        if(index[term].length<40)index[term].push(item.id);
+        const key='t_'+term;
+        if(!Array.isArray(index[key]))index[key]=[];
+        index[key].push(item.id);
+        if(index[key].length>40)index[key].shift();
       }
     }
     localStorage.setItem('nanaMemoryArchiveV1',JSON.stringify(archive));
@@ -1421,7 +1423,7 @@ function retrieveNanaMemory(query,limit=5){
     if(!Array.isArray(archive)||!archive.length)return '';
     const index=JSON.parse(localStorage.getItem('nanaMemoryIndexV1')||'{}');
     const ids=new Set();
-    for(const term of terms)for(const id of (Array.isArray(index[term])?index[term]:[]))ids.add(id);
+    for(const term of terms){const bucket=index['t_'+term];for(const id of (Array.isArray(bucket)?bucket:[]))ids.add(id);}
     const candidates=ids.size?archive.filter(item=>ids.has(item.id)):archive;
     const queryText=String(query||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     const now=Date.now();
