@@ -440,7 +440,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
   </form>
 </div>
 
-<div id="app">
+<div id="app" class="nana-command-shell">
   <div id="header">
     <div class="avatar" id="nk-hdr-av">NK</div>
     <div class="hinfo">
@@ -454,7 +454,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
     <div class="hstatus"><div class="dot"></div>AI COMMAND CENTRE</div>
   </div>
   <div id="nanacore-status" data-state="checking" role="status" aria-live="polite"><span class="core-dot"></span><strong>NanaCore</strong><span id="nanacore-label">Preparing local workspace…</span><span class="core-detail" id="nanacore-detail">Offline-ready shell</span></div>
-<div id="tabs">
+<div id="tabs" role="navigation" aria-label="NanaAI workspaces">
     <button class="tab active" onclick="switchTab('chat')"><i class="ti ti-message-circle"></i> Chat</button>
     <button class="tab" onclick="switchTab('cv')"><i class="ti ti-file-cv"></i> CV</button>
     <button class="tab" onclick="switchTab('cover')"><i class="ti ti-mail"></i> Cover Letter</button>
@@ -581,7 +581,152 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
         <p style="font-size:11px;color:#9aa5b1;margin-top:2px">PDF, DOCX, JPG, PNG, MP3, MP4, TXT &mdash; multiple files supported</p>
         <input type="file" id="docs-file" multiple accept="image/*,video/*,audio/*,.pdf,.docx,.doc,.txt,.md,.csv,.rtf,.html,.json,.xml" style="display:none" onchange="handleFiles(event,'docs')"/>
       </div>
-      <style>.dropzone{border:2px dashed var(--accent-border);border-radius:12px;padding:20px 14px;text-align:center;cursor:pointer;background:#fafcff;transition:all .14s}.dropzone.drag,.dropzone:hover{border-color:var(--blue-mid);background:var(--accent-bg)}</style>
+      <style>.dropzone{border:2px dashed var(--accent-border);border-radius:12px;padding:20px 14px;text-align:center;cursor:pointer;background:#fafcff;transition:all .14s}.dropzone.drag,.dropzone:hover{border-color:var(--blue-mid);background:var(--accent-bg)}
+/* NanaAI Command Centre — responsive enterprise workspace redesign */
+:root{
+  color-scheme:dark;
+  --blue:#080d22;
+  --blue-mid:#4b35d7;
+  --blue-bg:#080d1d;
+  --surface:#101832;
+  --border:rgba(153,170,255,.16);
+  --text:#edf2ff;
+  --muted:#9aa8ca;
+  --accent-bg:rgba(103,80,255,.15);
+  --accent-border:rgba(130,112,255,.42);
+  --nana-line:rgba(153,170,255,.18);
+}
+html,body{min-width:320px;background:#070b19;color:var(--text)}
+body{display:block;overflow:hidden;background:radial-gradient(ellipse at 60% -20%,rgba(66,70,190,.22),transparent 48%),#070b19}
+#app{
+  display:grid!important;
+  width:100%;max-width:none;height:100vh;height:100dvh;
+  grid-template-columns:248px minmax(0,1fr);
+  grid-template-rows:76px 42px minmax(0,1fr);
+  gap:0;background:#0b1125;color:var(--text);
+  box-shadow:none;overflow:hidden;
+}
+#header{
+  grid-column:1/3;grid-row:1;min-width:0;
+  padding:12px 28px;background:rgba(10,16,39,.96);
+  border-bottom:1px solid var(--nana-line);
+  gap:13px;backdrop-filter:blur(18px);
+}
+#header .avatar{width:42px;height:42px;border:1px solid rgba(164,145,255,.55);background:linear-gradient(145deg,#724bff,#192d76);box-shadow:0 0 28px rgba(112,76,255,.25)}
+.hinfo h2{font-size:18px;letter-spacing:.02em;color:#f4f5ff}
+.hinfo p{font-size:9px;letter-spacing:.16em;color:#a9b4d8}
+#app-links{margin-left:auto}
+.app-link{border:1px solid var(--nana-line);border-radius:12px;background:rgba(255,255,255,.035);padding:9px 12px;color:#d9e3ff}
+.app-link:hover{background:rgba(113,84,255,.15);border-color:var(--accent-border)}
+.hstatus{font-size:9px;letter-spacing:.12em;color:#9fe6d2}
+.dot{background:#26d7a0;box-shadow:0 0 12px rgba(38,215,160,.6)}
+#nanacore-status{
+  grid-column:2;grid-row:2;min-width:0;display:flex;align-items:center;gap:9px;
+  margin:0;padding:0 28px;background:#0c142b;border-bottom:1px solid var(--nana-line);
+  color:#b9c6e8;font-size:10px;
+}
+#nanacore-status strong{color:#e8eaff;letter-spacing:.06em}
+#nanacore-status .core-detail{margin-left:auto;color:#8494bc}
+#tabs{
+  grid-column:1;grid-row:2/4;min-width:0;min-height:0;
+  display:flex;flex-direction:column;align-items:stretch;gap:5px;
+  padding:18px 13px 14px;background:#0a1022;border-right:1px solid var(--nana-line);
+  border-bottom:0;overflow-y:auto;overflow-x:hidden;
+}
+#tabs::before{
+  content:"NANAAI  /  WORKSPACE";
+  display:block;padding:2px 12px 15px;margin:0 0 8px;
+  border-bottom:1px solid var(--nana-line);
+  color:#8f9bc0;font-size:9px;font-weight:800;letter-spacing:.17em;
+}
+#tabs::after{
+  content:"INTELLIGENCE • EXECUTION • CONTROL";
+  display:block;margin:auto 8px 0;padding:16px 4px 4px;
+  border-top:1px solid var(--nana-line);color:#647397;font-size:8px;line-height:1.7;letter-spacing:.12em;
+}
+.tab{
+  flex:0 0 auto;width:100%;min-width:0;justify-content:flex-start;
+  gap:12px;padding:12px 13px;border:1px solid transparent;border-radius:11px;
+  border-bottom:0;background:transparent;color:#a7b3d5;font-size:12px;font-weight:600;
+  text-align:left;transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.tab i{width:18px;text-align:center;font-size:16px;color:#8e9ac6}
+.tab.active{color:#fff;background:linear-gradient(100deg,rgba(103,70,255,.28),rgba(69,85,205,.12));border:1px solid rgba(135,112,255,.3);box-shadow:inset 3px 0 #8865ff}
+.tab.active i{color:#c0aaff}
+.tab:hover:not(.active){background:rgba(255,255,255,.045);color:#fff}
+.panel{
+  grid-column:2;grid-row:3;min-width:0;min-height:0;
+  background:radial-gradient(ellipse at 85% 0%,rgba(60,72,171,.11),transparent 42%),#0c142b;
+}
+#chat-panel::before{
+  content:"INTELLIGENCE WORKSPACE  /  Ask, analyse, research, create and execute";
+  display:block;flex:0 0 auto;padding:13px clamp(20px,3vw,46px);
+  border-bottom:1px solid rgba(153,170,255,.1);
+  color:#aab7dc;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+}
+#messages{background:transparent;padding-top:24px}
+.msg.bot .bubble{background:#151f3d;border:1px solid rgba(151,167,255,.13);color:#e9eeff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.msg.bot .bubble strong{color:#fff!important}
+.msg.user .bubble{background:linear-gradient(135deg,#4b35c8,#285bb2);color:#fff}
+.msg-av.bot-av{background:linear-gradient(145deg,#7752f8,#214a9b);color:white}
+#quick-btns{background:#0e1731;border-top:1px solid var(--nana-line);border-bottom:1px solid var(--nana-line)}
+.qbtn{background:#141f3c;border-color:var(--nana-line);color:#bac7e8}
+.qbtn:hover{background:#5036c9;border-color:#8069ff;color:white}
+.project-memory,#workspace-agent-manager{background:#101b37!important;border-color:var(--nana-line)!important}
+#input-row{background:#0d1730;border-top:1px solid var(--nana-line)}
+#chat-input{background:#131f3e;color:#f3f5ff;border-color:rgba(150,165,235,.25)}
+#chat-input::placeholder{color:#8392ba}
+#chat-input:focus{border-color:#8268ff;box-shadow:0 0 0 3px rgba(130,104,255,.13)}
+.icon-btn{background:#172342;border-color:var(--nana-line);color:#c4cfff}
+#send-btn{background:linear-gradient(140deg,#7654ff,#4530c9);box-shadow:0 5px 18px rgba(95,68,230,.35)}
+#send-btn:hover{background:linear-gradient(140deg,#8b70ff,#5944e0)}
+.scroll-panel{background:transparent;color:var(--text)}
+input[type=text],textarea,select{background:#131f3e;color:#f1f4ff;border-color:var(--nana-line)}
+input[type=text]::placeholder,textarea::placeholder{color:#8795b9}
+.output-box{background:#121d39;color:#edf2ff;border-color:var(--nana-line)}
+.primary-btn{background:linear-gradient(135deg,#5942d6,#2362b5)}
+#nana-login{background:#080d1d}
+.nl-card{background:#111b36;border:1px solid var(--nana-line);color:#eef2ff;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+@media(max-width:760px){
+  #app{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:58px 36px minmax(0,1fr) 66px;
+  }
+  #header{grid-column:1;grid-row:1;padding:8px 12px;gap:8px}
+  #header .avatar{width:36px;height:36px}
+  .hinfo h2{font-size:15px}
+  .hinfo p{font-size:8px;letter-spacing:.1em}
+  #app-links{gap:4px}
+  .app-link{padding:7px 8px}
+  .hstatus{display:none}
+  #nanacore-status{grid-column:1;grid-row:2;padding:0 12px;font-size:9px}
+  #nanacore-status .core-detail{display:none}
+  #tabs{
+    grid-column:1;grid-row:4;flex-direction:row;align-items:center;
+    padding:6px 7px;gap:4px;border-right:0;border-top:1px solid var(--nana-line);
+    overflow-x:auto;overflow-y:hidden;background:#0a1022;
+  }
+  #tabs::before,#tabs::after{display:none}
+  .tab{width:auto;min-width:58px;flex:1 0 auto;justify-content:center;flex-direction:column;gap:3px;padding:7px 5px;font-size:9px;border-radius:9px}
+  .tab i{font-size:15px}
+  .tab.active{box-shadow:inset 0 -2px #8865ff}
+  .panel{grid-column:1;grid-row:3}
+  #chat-panel::before{padding:9px 12px;font-size:8px;letter-spacing:.07em}
+  #messages{padding:14px 10px;gap:12px}
+  .msg.bot .bubble{max-width:calc(100% - 40px);font-size:14px;line-height:1.75;padding:13px 14px}
+  .msg.user .bubble{max-width:88%;font-size:13px}
+  #quick-btns{padding:7px 9px;flex-wrap:nowrap;overflow-x:auto}
+  .qbtn{flex:0 0 auto}
+  #input-row{padding:8px 8px 10px;gap:5px}
+  #chat-input{min-height:42px;font-size:13px;padding:9px 11px}
+  #send-btn{width:40px;height:40px}
+  #stop-btn,#pause-btn{height:40px;padding:0 9px;font-size:10px}
+}
+@media(min-width:1500px){
+  #app{grid-template-columns:270px minmax(0,1fr)}
+  #messages{padding-left:clamp(48px,6vw,110px);padding-right:clamp(48px,6vw,110px)}
+}
+</style>
       <div id="docs-attach-preview" class="panel-attach-row"></div>
       <div><div class="section-label">What should I do with these?</div><textarea id="docs-q" rows="3" placeholder="e.g. Summarise this contract, Extract key dates, Compare these two documents, Rewrite my CV to match this job posting..."></textarea></div>
       <button class="primary-btn" id="docs-btn" onclick="processDocs()"><i class="ti ti-wand"></i> Process Documents</button>
