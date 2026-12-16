@@ -277,7 +277,7 @@ const path = require('node:path');
     await page.locator('#workspace-agent-template').selectOption('academics');
     await page.getByRole('button', { name: 'Add preset' }).click();
     const presetAgent = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]').find(agent => agent.id === 'preset-academics'));
-    if (!presetAgent || !presetAgent.keywords.includes('curriculum') || !presetAgent.instructions.includes('Academic')) {
+    if (!presetAgent || !presetAgent.keywords.includes('curriculum') || !presetAgent.name.includes('Academic')) {
       throw new Error('Academic department preset was not installed correctly: ' + JSON.stringify(presetAgent));
     }
     await page.evaluate(() => {
