@@ -285,6 +285,35 @@ const path = require('node:path');
       localStorage.setItem('nanaWorkspaceAgentsV1', JSON.stringify(agents));
       renderNanaWorkspaceAgents();
     });
+    // Automation centre: persist a one-time reminder, deliver it when due,
+    // record the event, and prepare the task without auto-sending it.
+    await page.locator('#nana-automation-manager summary').click();
+    await page.locator('#nana-automation-title').fill('Automation smoke reminder');
+    await page.locator('#nana-automation-task').fill('Review the weekly operations report.');
+    const pastLocalDate = await page.evaluate(() => {
+      const date = new Date(Date.now() - 120000);
+      date.setSeconds(0, 0);
+      return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    });
+    await page.locator('#nana-automation-at').fill(pastLocalDate);
+    await page.getByRole('button', { name: 'Save reminder' }).click();
+    await page.evaluate(() => NanaAutomation.tick());
+    const automationCheck = await page.evaluate(() => {
+      const state = NanaAutomation.list();
+      return {
+        item: state.items.find(item => item.title === 'Automation smoke reminder'),
+        delivered: state.history.some(item => item.title === 'Automation smoke reminder')
+      };
+    });
+    if (!automationCheck.item || automationCheck.item.enabled !== false || !automationCheck.delivered) {
+      throw new Error('One-time reminder was not persisted and delivered correctly: ' + JSON.stringify(automationCheck));
+    }
+    await page.locator('#nana-automation-list button', { hasText: 'Prepare task' }).first().click();
+    if (await page.locator('#chat-input').inputValue() !== 'Review the weekly operations report.') {
+      throw new Error('Reminder did not prepare its task in the chat input.');
+    }
+    if (await page.locator('#send-btn').isDisabled()) throw new Error('Preparing a reminder must not auto-send or disable the chat composer.');
+
     await page.locator('#chat-input').fill('Please run the Payroll review smoke now.');
     await page.locator('#send-btn').click();
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
@@ -496,6 +525,7 @@ const path = require('node:path');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
     console.log('PASS: Workspace agent manager saved and routed a custom specialist, and installed a reusable academic department preset.');
+    console.log('PASS: Automation centre persisted and delivered a due one-time reminder, recorded history, and prepared a task without auto-sending.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
