@@ -19,96 +19,96 @@ number,phase,upgrade,status,evidence_or_limitation
 18,"Phase 1 — Intelligence, reasoning and understanding",Verify important conclusions before responding,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 19,"Phase 1 — Intelligence, reasoning and understanding",Explain difficult concepts clearly,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 20,"Phase 1 — Intelligence, reasoning and understanding",Improve professional communication and answer quality,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-21,Phase 2 — Intelligent multi-agent orchestration,Build a central agent orchestrator,Partial,Core orchestration route exists; acceptance and failure-recovery tests pass with mocked provider.
-22,Phase 2 — Intelligent multi-agent orchestration,Classify incoming user requests,Partial,Simple/direct versus orchestration routing exists; task routing has acceptance coverage.
-23,Phase 2 — Intelligent multi-agent orchestration,Select the most suitable specialist agent,Partial,Domain and workspace specialist selection exists; routing tests pass with mocked provider.
-24,Phase 2 — Intelligent multi-agent orchestration,Allow multiple agents to collaborate,Partial,Three base specialists overlap in the deterministic mock test; observed max concurrency is 3 (backend PR #11).
-25,Phase 2 — Intelligent multi-agent orchestration,Delegate subtasks between agents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-26,Phase 2 — Intelligent multi-agent orchestration,Share relevant context between agents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-27,Phase 2 — Intelligent multi-agent orchestration,Prevent duplicate agent execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-28,Phase 2 — Intelligent multi-agent orchestration,Prioritise the best agent for each task,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-29,Phase 2 — Intelligent multi-agent orchestration,Route tasks based on capability,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-30,Phase 2 — Intelligent multi-agent orchestration,Route tasks based on cost and speed,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+21,Phase 2 — Intelligent multi-agent orchestration,Build a central agent orchestrator,Partial,Central agent runtime classifies and routes complex work; backend acceptance and recovery tests pass.
+22,Phase 2 — Intelligent multi-agent orchestration,Classify incoming user requests,Partial,Direct-response versus multi-agent routing is implemented and covered by API tests.
+23,Phase 2 — Intelligent multi-agent orchestration,Select the most suitable specialist agent,Partial,Whole-phrase relevance and specialist capability matching select enabled agents; unit and API acceptance pass.
+24,Phase 2 — Intelligent multi-agent orchestration,Allow multiple agents to collaborate,Partial,Up to 16 workspace agents plus matching domain specialists can contribute; bounded six-call parallel execution is tested.
+25,Phase 2 — Intelligent multi-agent orchestration,Delegate subtasks between agents,Partial,Structured JSON planning assigns one independent subtask to every selected specialist; backend PR #15 passes 33/33 tests.
+26,Phase 2 — Intelligent multi-agent orchestration,Share relevant context between agents,Partial,"Each specialist receives the original task, shared context, plan and its assigned objective; cross-agent reports are consolidated during validation."
+27,Phase 2 — Intelligent multi-agent orchestration,Prevent duplicate agent execution,Partial,Agent IDs and role owners are deduplicated; invalid/missing plan owners receive one fallback assignment.
+28,Phase 2 — Intelligent multi-agent orchestration,Prioritise the best agent for each task,Partial,Specific whole-phrase matching and repeated-mention scoring rank workspace agents; broader evaluation remains.
+29,Phase 2 — Intelligent multi-agent orchestration,Route tasks based on capability,Partial,Department and domain capability keywords drive task-to-agent routing; capability taxonomy still needs expansion.
+30,Phase 2 — Intelligent multi-agent orchestration,Route tasks based on cost and speed,Partial,Direct routing avoids unnecessary specialist calls and concurrency is capped at six; model-cost-aware routing is not implemented.
 31,Phase 2 — Intelligent multi-agent orchestration,Introduce agent execution timeouts,Partial,"Client cancellation is verified to abort an in-flight specialist provider request; provider timeout signal exists, but timeout boundary tests remain."
-32,Phase 2 — Intelligent multi-agent orchestration,Add automatic retry and recovery,Partial,Transient specialist retry exists; mocked specialist-failure recovery passes.
-33,Phase 2 — Intelligent multi-agent orchestration,Detect agent failures,Partial,Specialist failures are detected and reported; mocked failure path passes.
-34,Phase 2 — Intelligent multi-agent orchestration,Switch to a suitable fallback agent,Partial,Other specialist reports continue when one specialist is unavailable; fallback coverage is partial.
-35,Phase 2 — Intelligent multi-agent orchestration,Combine outputs from multiple agents,Partial,Specialist reports are combined in final synthesis; mocked workflow passes.
-36,Phase 2 — Intelligent multi-agent orchestration,Validate specialist-agent responses,Partial,Validation stage reviews specialist outputs; mocked workflow passes.
-37,Phase 2 — Intelligent multi-agent orchestration,Track agent execution history,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-38,Phase 2 — Intelligent multi-agent orchestration,Display which agents are working,Partial,Selected workspace agents and specialist execution metadata are returned by the backend and surfaced in the frontend execution summary; browser smoke passed on 2026-12-16. Real provider progress and production verification remain.
+32,Phase 2 — Intelligent multi-agent orchestration,Add automatic retry and recovery,Partial,Specialist retry and fallback continue after individual failures; backend acceptance covers failure recovery.
+33,Phase 2 — Intelligent multi-agent orchestration,Detect agent failures,Partial,Unavailable specialists are identified and reported per agent; live provider failure cases remain.
+34,Phase 2 — Intelligent multi-agent orchestration,Switch to a suitable fallback agent,Partial,Remaining specialists continue and final synthesis discloses unavailable contributions; automatic substitute selection is limited.
+35,Phase 2 — Intelligent multi-agent orchestration,Combine outputs from multiple agents,Partial,Specialist reports are consolidated by a validation and final-synthesis stage; API tests cover the workflow.
+36,Phase 2 — Intelligent multi-agent orchestration,Validate specialist-agent responses,Partial,"A validation pass checks contradictions, unsupported claims, gaps and deliverable completeness; real-world accuracy remains unbenchmarked."
+37,Phase 2 — Intelligent multi-agent orchestration,Track agent execution history,Partial,"Last 12 agent runs are stored locally with timestamps, duration, specialist statuses and assigned subtasks; browser smoke passed."
+38,Phase 2 — Intelligent multi-agent orchestration,Display which agents are working,Partial,"The UI shows the delegated plan, agent assignments, reports and completion/unavailable status; browser smoke passed."
 39,Phase 2 — Intelligent multi-agent orchestration,Allow manual agent selection,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 40,Phase 2 — Intelligent multi-agent orchestration,Measure orchestration accuracy and speed,Pending / not individually verified,Mocked concurrent chat smoke and specialist fan-out tests exist; no real orchestration latency/quality benchmark is available.
-41,"Phase 3 — MCPs, plugins and skills",Build a central MCP manager,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-42,"Phase 3 — MCPs, plugins and skills",Support adding MCP servers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-43,"Phase 3 — MCPs, plugins and skills",Support removing MCP servers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-44,"Phase 3 — MCPs, plugins and skills",Support editing MCP configurations,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-45,"Phase 3 — MCPs, plugins and skills",Discover available MCP tools automatically,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-46,"Phase 3 — MCPs, plugins and skills",Read MCP tool descriptions and schemas,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-47,"Phase 3 — MCPs, plugins and skills",Invoke the correct MCP tool automatically,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-48,"Phase 3 — MCPs, plugins and skills",Support Streamable HTTP MCP,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+41,"Phase 3 — MCPs, plugins and skills",Build a central MCP manager,Partial,Extension Studio provides a local MCP registry and authenticated NanaCore gateway; browser smoke covers registration and discovery.
+42,"Phase 3 — MCPs, plugins and skills",Support adding MCP servers,Partial,Users can register remote Streamable HTTP MCP endpoints; real provider setup still requires endpoint credentials.
+43,"Phase 3 — MCPs, plugins and skills",Support removing MCP servers,Partial,MCP servers can be disabled or removed from the local registry; persistence is local to the browser.
+44,"Phase 3 — MCPs, plugins and skills",Support editing MCP configurations,Partial,MCP configuration fields and server records can be edited through Extension Studio; secret handling remains request-scoped.
+45,"Phase 3 — MCPs, plugins and skills",Discover available MCP tools automatically,Partial,MCP tool discovery returns tool names and schemas; browser smoke validates a mocked discovery response.
+46,"Phase 3 — MCPs, plugins and skills",Read MCP tool descriptions and schemas,Partial,Tool descriptions and input schemas are retained and passed into task planning; schema quality depends on the server.
+47,"Phase 3 — MCPs, plugins and skills",Invoke the correct MCP tool automatically,Partial,Natural-language extension planning can select MCP tools and asks for explicit owner approval before invocation; mocked browser acceptance passes.
+48,"Phase 3 — MCPs, plugins and skills",Support Streamable HTTP MCP,Partial,Secure remote Streamable HTTP transport is implemented; SSE and local stdio require a separate desktop bridge.
 49,"Phase 3 — MCPs, plugins and skills",Support other compatible MCP transports,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-50,"Phase 3 — MCPs, plugins and skills",Handle MCP authentication securely,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-51,"Phase 3 — MCPs, plugins and skills",Monitor MCP connection health,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-52,"Phase 3 — MCPs, plugins and skills",Recover failed MCP connections,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-53,"Phase 3 — MCPs, plugins and skills",Introduce a plugin registry,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-54,"Phase 3 — MCPs, plugins and skills",Install compatible plugins,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-55,"Phase 3 — MCPs, plugins and skills",Enable and disable plugins,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-56,"Phase 3 — MCPs, plugins and skills",Manage plugin permissions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-57,"Phase 3 — MCPs, plugins and skills",Introduce a skills registry,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-58,"Phase 3 — MCPs, plugins and skills",Create custom skills,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-59,"Phase 3 — MCPs, plugins and skills",Import external skills,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-60,"Phase 3 — MCPs, plugins and skills",Activate skills based on user intent,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+50,"Phase 3 — MCPs, plugins and skills",Handle MCP authentication securely,Partial,"MCP credentials are request-scoped; HTTPS/public-endpoint validation, TLS checks and URL restrictions are covered by backend tests."
+51,"Phase 3 — MCPs, plugins and skills",Monitor MCP connection health,Partial,Extension health diagnostics and MCP handshake checks exist; production upstream health remains unverified.
+52,"Phase 3 — MCPs, plugins and skills",Recover failed MCP connections,Partial,Failed discovery is surfaced and can be retried manually; automatic reconnect/recovery is not implemented.
+53,"Phase 3 — MCPs, plugins and skills",Introduce a plugin registry,Partial,A local plugin registry stores connector definitions and metadata.
+54,"Phase 3 — MCPs, plugins and skills",Install compatible plugins,Partial,Users can register API connectors and capability modules; there is no external plugin marketplace installer.
+55,"Phase 3 — MCPs, plugins and skills",Enable and disable plugins,Partial,Plugins can be enabled and disabled in Extension Studio.
+56,"Phase 3 — MCPs, plugins and skills",Manage plugin permissions,Partial,Sensitive plugin calls require an explicit approval prompt; credentials are masked and kept in memory.
+57,"Phase 3 — MCPs, plugins and skills",Introduce a skills registry,Partial,A local reusable skills registry is implemented.
+58,"Phase 3 — MCPs, plugins and skills",Create custom skills,Partial,Custom Markdown skills can be created and installed through the UI.
+59,"Phase 3 — MCPs, plugins and skills",Import external skills,Partial,Markdown/text skills and exported JSON registries can be imported; full third-party skill compatibility is not certified.
+60,"Phase 3 — MCPs, plugins and skills",Activate skills based on user intent,Partial,Skill activation guidance and names are matched to the current request; browser smoke verifies relevant selection and unrelated-skill exclusion.
 61,"Phase 3 — MCPs, plugins and skills",Allow skills to invoke other skills,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 62,"Phase 3 — MCPs, plugins and skills",Prevent conflicting skills,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-63,"Phase 3 — MCPs, plugins and skills",Track skill versions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-64,"Phase 3 — MCPs, plugins and skills",Validate skill instructions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+63,"Phase 3 — MCPs, plugins and skills",Track skill versions,Partial,Skills carry semantic versions; updating an existing skill increments its patch version without creating duplicates; browser smoke passes.
+64,"Phase 3 — MCPs, plugins and skills",Validate skill instructions,Partial,Skill content is size-limited and treated as untrusted instructions subordinate to system/safety rules; semantic quality review remains.
 65,"Phase 3 — MCPs, plugins and skills",Introduce reusable workflow templates,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-66,"Phase 3 — MCPs, plugins and skills",Provide a plugin and MCP management interface,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-67,"Phase 3 — MCPs, plugins and skills",Display plugin execution status,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-68,"Phase 3 — MCPs, plugins and skills",Record plugin errors,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-69,"Phase 3 — MCPs, plugins and skills",Add user approval for sensitive actions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+66,"Phase 3 — MCPs, plugins and skills",Provide a plugin and MCP management interface,Partial,"Extension Studio exposes plugin, MCP and skill management panels; browser smoke covers the core workflows."
+67,"Phase 3 — MCPs, plugins and skills",Display plugin execution status,Partial,Plugin/MCP discovery and execution results are surfaced to the owner; full real-service status remains unverified.
+68,"Phase 3 — MCPs, plugins and skills",Record plugin errors,Partial,Connector errors are returned to the UI with bounded error messages; durable central error analytics remain pending.
+69,"Phase 3 — MCPs, plugins and skills",Add user approval for sensitive actions,Partial,MCP and plugin actions show the proposed operation and request data and require owner confirmation; browser smoke passes.
 70,"Phase 3 — MCPs, plugins and skills",Test real MCP and plugin execution end to end,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-71,Phase 4 — Web research and information retrieval,Add intelligent web search,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-72,Phase 4 — Web research and information retrieval,Search multiple sources when appropriate,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-73,Phase 4 — Web research and information retrieval,Retrieve and read webpages,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-74,Phase 4 — Web research and information retrieval,Extract relevant information from pages,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-75,Phase 4 — Web research and information retrieval,Compare information across sources,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-76,Phase 4 — Web research and information retrieval,Identify unreliable sources,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-77,Phase 4 — Web research and information retrieval,Prioritise authoritative sources,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-78,Phase 4 — Web research and information retrieval,Detect outdated information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-79,Phase 4 — Web research and information retrieval,Include citations and source links,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-80,Phase 4 — Web research and information retrieval,Summarise research findings,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-81,Phase 4 — Web research and information retrieval,Support deep research workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-82,Phase 4 — Web research and information retrieval,Research companies and organisations,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-83,Phase 4 — Web research and information retrieval,Research people and professional profiles,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-84,Phase 4 — Web research and information retrieval,Research products and services,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-85,Phase 4 — Web research and information retrieval,Research academic publications,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+71,Phase 4 — Web research and information retrieval,Add intelligent web search,Partial,Explicit research tasks use Gemini Google Search grounding when the configured model supports the tool; provider-backed live acceptance remains.
+72,Phase 4 — Web research and information retrieval,Search multiple sources when appropriate,Partial,Grounded research can return multiple web source chunks; sources are deduplicated and capped.
+73,Phase 4 — Web research and information retrieval,Retrieve and read webpages,Partial,Grounding returns source-linked evidence and a synthesized answer; arbitrary page crawling/full-page extraction is not implemented.
+74,Phase 4 — Web research and information retrieval,Extract relevant information from pages,Partial,The research model extracts and synthesizes relevant evidence; extraction quality requires live evaluation.
+75,Phase 4 — Web research and information retrieval,Compare information across sources,Partial,Research prompts require comparison and synthesis across credible sources; multi-source live acceptance remains.
+76,Phase 4 — Web research and information retrieval,Identify unreliable sources,Partial,The research prompt asks the model to identify incomplete or conflicting evidence and prioritise authoritative sources; automated source scoring is pending.
+77,Phase 4 — Web research and information retrieval,Prioritise authoritative sources,Partial,Research instructions explicitly prefer primary and authoritative sources; live source-quality benchmarking remains.
+78,Phase 4 — Web research and information retrieval,Detect outdated information,Partial,Research instructions distinguish current facts from historical context; freshness scoring is not separately implemented.
+79,Phase 4 — Web research and information retrieval,Include citations and source links,Partial,Grounding source links are displayed in task results and appended to text downloads; browser smoke verifies safe clickable links.
+80,Phase 4 — Web research and information retrieval,Summarise research findings,Partial,Grounded answers are included in the multi-agent validation and final synthesis workflow.
+81,Phase 4 — Web research and information retrieval,Support deep research workflows,Partial,"Research tasks can combine search grounding, specialist perspectives, validation and a final deliverable; live provider support is required."
+82,Phase 4 — Web research and information retrieval,Research companies and organisations,Partial,Company and organisation research can use the grounded research workflow; no dedicated firmographic connector is configured.
+83,Phase 4 — Web research and information retrieval,Research people and professional profiles,Partial,People/professional research can use general grounded search; no dedicated profile data connector is configured.
+84,Phase 4 — Web research and information retrieval,Research products and services,Partial,Product/service research can use grounded search; dedicated product catalogue connectors remain separate.
+85,Phase 4 — Web research and information retrieval,Research academic publications,Partial,Academic publication searches can use grounded search; dedicated scholarly indexes are not configured.
 86,Phase 4 — Web research and information retrieval,Read and summarise PDFs,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 87,Phase 4 — Web research and information retrieval,Extract structured information from documents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-88,Phase 4 — Web research and information retrieval,Preserve source references in reports,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-89,Phase 4 — Web research and information retrieval,Distinguish current information from historical information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+88,Phase 4 — Web research and information retrieval,Preserve source references in reports,Partial,Research sources are preserved in the task result and plain-text download; generated document citations need broader validation.
+89,Phase 4 — Web research and information retrieval,Distinguish current information from historical information,Partial,The research prompt directs the model to separate current facts from historical context; no independent freshness validator exists.
 90,Phase 4 — Web research and information retrieval,Test research accuracy and source quality,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-91,Phase 5 — Autonomous execution and task management,Introduce an intelligent task planner,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-92,Phase 5 — Autonomous execution and task management,Convert requests into executable tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-93,Phase 5 — Autonomous execution and task management,Break tasks into subtasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+91,Phase 5 — Autonomous execution and task management,Introduce an intelligent task planner,Partial,"A structured JSON task planner returns a summary, delegated subtasks, risks and deliverables; backend acceptance passes."
+92,Phase 5 — Autonomous execution and task management,Convert requests into executable tasks,Partial,Complex requests are converted into role-owned specialist subtasks; external actions remain separate approved operations.
+93,Phase 5 — Autonomous execution and task management,Break tasks into subtasks,Partial,One independently executable subtask is assigned to each selected specialist; missing assignments are safely filled.
 94,Phase 5 — Autonomous execution and task management,Identify dependencies between subtasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-95,Phase 5 — Autonomous execution and task management,Create execution plans,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-96,Phase 5 — Autonomous execution and task management,Execute approved plans,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-97,Phase 5 — Autonomous execution and task management,Monitor task progress,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+95,Phase 5 — Autonomous execution and task management,Create execution plans,Partial,Execution plans include task objectives and acceptance criteria; dependency-ordered workflows are not implemented.
+96,Phase 5 — Autonomous execution and task management,Execute approved plans,Partial,Specialists execute assigned analytical contributions; plugin/MCP actions remain approval-gated and are not auto-executed.
+97,Phase 5 — Autonomous execution and task management,Monitor task progress,Partial,Completed task results include delegated plans and per-agent work logs; live per-step progress streaming remains pending.
 98,Phase 5 — Autonomous execution and task management,Resume interrupted tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-99,Phase 5 — Autonomous execution and task management,Recover from failed steps,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-100,Phase 5 — Autonomous execution and task management,Maintain task state,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+99,Phase 5 — Autonomous execution and task management,Recover from failed steps,Partial,A specialist is retried once and other specialists continue when one fails; resumable failed-step recovery remains pending.
+100,Phase 5 — Autonomous execution and task management,Maintain task state,Partial,Recent agent run state and assignments are persisted locally for review; cross-device/server-side task state is pending.
 101,Phase 5 — Autonomous execution and task management,Support multi-step browser workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 102,Phase 5 — Autonomous execution and task management,Support approved computer-use workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-103,Phase 5 — Autonomous execution and task management,Interact with supported applications,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-104,Phase 5 — Autonomous execution and task management,Fill forms with user-authorised information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-105,Phase 5 — Autonomous execution and task management,Download and organise files,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+103,Phase 5 — Autonomous execution and task management,Interact with supported applications,Partial,Supported external apps can be reached through registered MCP/plugin connectors after approval; broad native app automation is not implemented.
+104,Phase 5 — Autonomous execution and task management,Fill forms with user-authorised information,Partial,Approved plugin/MCP APIs can submit user-authorised form data; generic form automation is not certified.
+105,Phase 5 — Autonomous execution and task management,Download and organise files,Partial,NanaAI can generate and download supported artifacts; general external download organisation is not implemented.
 106,Phase 5 — Autonomous execution and task management,Upload files when authorised,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-107,Phase 5 — Autonomous execution and task management,Perform repetitive administrative tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-108,Phase 5 — Autonomous execution and task management,Introduce approval checkpoints,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-109,Phase 5 — Autonomous execution and task management,Prevent unauthorised external actions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-110,Phase 5 — Autonomous execution and task management,Provide task completion reports,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+107,Phase 5 — Autonomous execution and task management,Perform repetitive administrative tasks,Partial,Local scheduled reminders support one-time/daily/weekly routines while the workspace remains open; background execution is pending.
+108,Phase 5 — Autonomous execution and task management,Introduce approval checkpoints,Partial,Plugin/MCP actions require owner approval before execution; broader workflow checkpoints are pending.
+109,Phase 5 — Autonomous execution and task management,Prevent unauthorised external actions,Partial,"Owner authentication, endpoint validation and explicit approvals restrict unauthorised external actions; full threat-model review remains."
+110,Phase 5 — Autonomous execution and task management,Provide task completion reports,Partial,The local execution history records completed tasks and agent statuses; durable server-side audit records remain pending.
 111,Phase 5 — Autonomous execution and task management,Maintain an execution audit trail,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 112,Phase 5 — Autonomous execution and task management,Support scheduled task execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 113,Phase 5 — Autonomous execution and task management,Support background task monitoring,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
