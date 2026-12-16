@@ -186,7 +186,7 @@ const path = require('node:path');
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
 
     // Memory index recovery and relevance ranking. Seed only synthetic test data.
-    const memoryCheck = await page.evaluate(() => {
+    const memoryIndexRecoveryCheck = await page.evaluate(() => {
       const archive = [
         { id: 'm1', role: 'user', content: 'Please explain pharmacy medicine interaction warnings.', savedAt: new Date().toISOString() },
         { id: 'm2', role: 'user', content: 'I am planning a curriculum for an Excel class.', savedAt: new Date().toISOString() },
