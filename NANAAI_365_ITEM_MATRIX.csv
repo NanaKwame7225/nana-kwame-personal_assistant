@@ -22,14 +22,14 @@ number,phase,upgrade,status,evidence_or_limitation
 21,Phase 2 — Intelligent multi-agent orchestration,Build a central agent orchestrator,Partial,Core orchestration route exists; acceptance and failure-recovery tests pass with mocked provider.
 22,Phase 2 — Intelligent multi-agent orchestration,Classify incoming user requests,Partial,Simple/direct versus orchestration routing exists; task routing has acceptance coverage.
 23,Phase 2 — Intelligent multi-agent orchestration,Select the most suitable specialist agent,Partial,Domain and workspace specialist selection exists; routing tests pass with mocked provider.
-24,Phase 2 — Intelligent multi-agent orchestration,Allow multiple agents to collaborate,Partial,Specialists execute in parallel; workflow acceptance passes with mocked provider.
+24,Phase 2 — Intelligent multi-agent orchestration,Allow multiple agents to collaborate,Partial,Three base specialists overlap in the deterministic mock test; observed max concurrency is 3 (backend PR #11).
 25,Phase 2 — Intelligent multi-agent orchestration,Delegate subtasks between agents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 26,Phase 2 — Intelligent multi-agent orchestration,Share relevant context between agents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 27,Phase 2 — Intelligent multi-agent orchestration,Prevent duplicate agent execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 28,Phase 2 — Intelligent multi-agent orchestration,Prioritise the best agent for each task,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 29,Phase 2 — Intelligent multi-agent orchestration,Route tasks based on capability,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 30,Phase 2 — Intelligent multi-agent orchestration,Route tasks based on cost and speed,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-31,Phase 2 — Intelligent multi-agent orchestration,Introduce agent execution timeouts,Partial,Request cancellation and provider timeout signals exist; end-to-end orchestration timeout coverage remains incomplete.
+31,Phase 2 — Intelligent multi-agent orchestration,Introduce agent execution timeouts,Partial,"Client cancellation is verified to abort an in-flight specialist provider request; provider timeout signal exists, but timeout boundary tests remain."
 32,Phase 2 — Intelligent multi-agent orchestration,Add automatic retry and recovery,Partial,Transient specialist retry exists; mocked specialist-failure recovery passes.
 33,Phase 2 — Intelligent multi-agent orchestration,Detect agent failures,Partial,Specialist failures are detected and reported; mocked failure path passes.
 34,Phase 2 — Intelligent multi-agent orchestration,Switch to a suitable fallback agent,Partial,Other specialist reports continue when one specialist is unavailable; fallback coverage is partial.
@@ -38,7 +38,7 @@ number,phase,upgrade,status,evidence_or_limitation
 37,Phase 2 — Intelligent multi-agent orchestration,Track agent execution history,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 38,Phase 2 — Intelligent multi-agent orchestration,Display which agents are working,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 39,Phase 2 — Intelligent multi-agent orchestration,Allow manual agent selection,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-40,Phase 2 — Intelligent multi-agent orchestration,Measure orchestration accuracy and speed,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+40,Phase 2 — Intelligent multi-agent orchestration,Measure orchestration accuracy and speed,Pending / not individually verified,Mocked concurrent chat smoke and specialist fan-out tests exist; no real orchestration latency/quality benchmark is available.
 41,"Phase 3 — MCPs, plugins and skills",Build a central MCP manager,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 42,"Phase 3 — MCPs, plugins and skills",Support adding MCP servers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 43,"Phase 3 — MCPs, plugins and skills",Support removing MCP servers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
@@ -347,8 +347,8 @@ number,phase,upgrade,status,evidence_or_limitation
 346,"Phase 17 — Testing, quality assurance and certification",Test contextual understanding,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 347,"Phase 17 — Testing, quality assurance and certification",Test technical terminology recognition,Partial,System instructions and terminology-handling improvements exist; broad terminology benchmark remains.
 348,"Phase 17 — Testing, quality assurance and certification",Test reasoning quality,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-349,"Phase 17 — Testing, quality assurance and certification",Test agent selection,Partial,Domain/workspace specialist routing has passing targeted tests.
-350,"Phase 17 — Testing, quality assurance and certification",Test agent collaboration,Partial,Multi-specialist collaboration and workspace agent acceptance tests pass with mocked model.
+349,"Phase 17 — Testing, quality assurance and certification",Test agent selection,Partial,Domain and workspace specialist routing tests pass; multi-agent fan-out test confirms three base specialists run concurrently.
+350,"Phase 17 — Testing, quality assurance and certification",Test agent collaboration,Partial,Mocked collaboration and specialist failure-recovery tests pass; cancellation propagation also passes.
 351,"Phase 17 — Testing, quality assurance and certification",Test MCP connections,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 352,"Phase 17 — Testing, quality assurance and certification",Test plugin execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 353,"Phase 17 — Testing, quality assurance and certification",Test web research,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
@@ -361,6 +361,6 @@ number,phase,upgrade,status,evidence_or_limitation
 360,"Phase 17 — Testing, quality assurance and certification",Test voice functionality,Partial,Speech and transcription paths exist; full live voice acceptance remains incomplete.
 361,"Phase 17 — Testing, quality assurance and certification",Test UI responsiveness,Partial,Basic mobile-oriented browser smoke exists; full device matrix/accessibility review remains.
 362,"Phase 17 — Testing, quality assurance and certification",Test security and permissions,Partial,"Security headers, CORS, owner authentication and MCP URL checks have targeted acceptance coverage."
-363,"Phase 17 — Testing, quality assurance and certification",Run load and performance tests,Partial,Concurrent mocked-provider smoke passes; production load/latency benchmark remains blocked.
+363,"Phase 17 — Testing, quality assurance and certification",Run load and performance tests,Partial,Concurrent mocked chat smoke and specialist fan-out checks pass; production load and latency benchmark remain blocked by service unavailability.
 364,"Phase 17 — Testing, quality assurance and certification",Resolve critical defects and regressions,Partial,A memory quota defect was fixed and regression-tested; full critical-defect sweep remains.
 365,"Phase 17 — Testing, quality assurance and certification",Complete final NanaAI performance certification,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
