@@ -108,8 +108,16 @@ function add(event){
 }
 function toggleItem(id){
   const item=state.items.find(x=>x.id===id);if(!item)return;
-  item.enabled=!item.enabled;
-  if(item.enabled)item.nextRunAt=nextRun(item,new Date());
+  if(item.enabled){item.enabled=false;}
+  else{
+    if(item.type==='once'&&new Date(item.runAt).getTime()<=Date.now()){
+      setStatus('That one-time reminder has already passed. Create a new reminder to schedule it again.');
+      return;
+    }
+    item.nextRunAt=nextRun(item,new Date());
+    if(!item.nextRunAt){setStatus('This reminder schedule is invalid and cannot be enabled.');return;}
+    item.enabled=true;
+  }
   save();render();
 }
 function removeItem(id){state.items=state.items.filter(x=>x.id!==id);save();render();}
