@@ -471,6 +471,14 @@ const path = require('node:path');
     if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
       throw new Error('Extension Studio registration or skill runtime failed: ' + JSON.stringify(extensionState));
     }
+    const skillRouting = await page.evaluate(() => ({
+      matching: NanaExtensions.getSkillInstructions('Please run browser smoke tests now.').map(skill => skill.name),
+      unrelated: NanaExtensions.getSkillInstructions('What is the capital of Ghana?').map(skill => skill.name),
+      unrelatedPromptContainsSkill: getNanaSystemPrompt('What is the capital of Ghana?').includes('EXTENSION_SKILL_RUNTIME_OK')
+    }));
+    if (!skillRouting.matching.includes('Smoke Test Skill') || skillRouting.unrelated.length !== 0 || skillRouting.unrelatedPromptContainsSkill) {
+      throw new Error('Skill activation guidance did not select only relevant skills: ' + JSON.stringify(skillRouting));
+    }
     await page.locator('.tab[onclick="switchTab(\'chat\')"]').click();
     const input = page.locator('#chat-input');
 
@@ -597,7 +605,7 @@ const path = require('node:path');
     console.log('PASS: Grounded research sources are displayed as safe, clickable source references.');
     console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
-    console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
+    console.log('PASS: Extension Studio registered plugins and MCP tools with approval, and automatically activated only skills matching the current task.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
     console.log('PASS: @datamind and @pharmiq displayed paused notices without contacting either integration.');
     console.log('PASS: microphone recording and transcription UI completed.');
