@@ -593,6 +593,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
       </div>
       <div id="workspace-agent-status" role="status" style="margin-top:7px;color:#8fa8c3;font-size:10px"></div>
       <div id="workspace-agent-list" style="display:grid;gap:6px;margin-top:8px"></div>
+      <details id="nana-specialist-directory" style="margin-top:10px;padding:8px;border:1px solid var(--nana-line);border-radius:8px;background:rgba(5,17,30,.35)">
+        <summary style="cursor:pointer;color:#9fdcff;font-size:10px;font-weight:700">Universal and domain specialist directory · 11 specialists</summary>
+        <div id="nana-specialist-directory-list" style="display:grid;gap:5px;margin-top:8px"></div>
+      </details>
       <div id="workspace-agent-history" style="display:grid;gap:6px;margin-top:10px"></div>
     </details>
     <details id="nana-automation-manager" style="margin:0 18px 10px;padding:10px 13px;border:1px solid var(--nana-line);border-radius:11px;background:rgba(10,27,45,.88)">
@@ -1918,6 +1922,7 @@ function renderNanaWorkspaceAgents(){
     if(!isCore)row.append(remove);row.append(toggle,detail);list.appendChild(row);
   });
   renderNanaAgentRunHistory();
+  renderNanaSpecialistDirectory();
 }
 function renderNanaAgentRunHistory(){
   const root=document.getElementById('workspace-agent-history');if(!root)return;
@@ -1934,6 +1939,29 @@ function renderNanaAgentRunHistory(){
       const line=document.createElement('div');line.textContent=(item.status==='completed'?'✓ ':'! ')+String(item.role||'Specialist')+' — '+String(item.status||'unknown')+((item.assignedSubtasks||[]).length?' · '+item.assignedSubtasks.join('; '):'');line.style.cssText='padding:3px 0;color:'+(item.status==='completed'?'#9bd8b6':'#f0bd80')+';font-size:9px';details.appendChild(line);
     });
     root.appendChild(details);
+  });
+}
+function renderNanaSpecialistDirectory(){
+  const root=document.getElementById('nana-specialist-directory-list');if(!root)return;
+  const specialists=[
+    {name:'Research and Evidence Specialist',type:'Universal · joins every complex task'},
+    {name:'Execution and Technical Specialist',type:'Universal · joins every complex task'},
+    {name:'Risk and Quality Specialist',type:'Universal · joins every complex task'},
+    {name:'Legal & Regulatory Research Specialist',type:'Domain · auto-routed when relevant'},
+    {name:'Business Strategy & Market Intelligence Specialist',type:'Domain · auto-routed when relevant'},
+    {name:'Financial Planning & Modelling Specialist',type:'Domain · auto-routed when relevant'},
+    {name:'Software Engineering & Systems Architecture Specialist',type:'Domain · auto-routed when relevant'},
+    {name:'Education & Learning Design Specialist',type:'Domain · auto-routed when relevant'},
+    {name:'People & HR Operations Specialist',type:'Domain · auto-routed when relevant'},
+    {name:'Cybersecurity & Privacy Specialist',type:'Domain · auto-routed when relevant'},
+    {name:'Operations & Project Delivery Specialist',type:'Domain · auto-routed when relevant'}
+  ];
+  root.replaceChildren();
+  specialists.forEach(item=>{
+    const row=document.createElement('div');row.className='nana-specialist-entry';row.style.cssText='display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:6px;border:1px solid rgba(120,151,196,.12);border-radius:7px';
+    const name=document.createElement('strong');name.textContent=item.name;name.style.cssText='color:#dceaff;font-size:9px;line-height:1.4';
+    const state=document.createElement('small');state.textContent=item.type;state.style.cssText='color:#83d9b4;font-size:8px;text-align:right;max-width:48%';
+    row.append(name,state);root.appendChild(row);
   });
 }
 function recordNanaAgentExecution(task,data){
