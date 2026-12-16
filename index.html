@@ -593,6 +593,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
       </div>
       <div id="workspace-agent-status" role="status" style="margin-top:7px;color:#8fa8c3;font-size:10px"></div>
       <div id="workspace-agent-list" style="display:grid;gap:6px;margin-top:8px"></div>
+      <div id="workspace-agent-history" style="display:grid;gap:6px;margin-top:10px"></div>
     </details>
     <details id="nana-automation-manager" style="margin:0 18px 10px;padding:10px 13px;border:1px solid var(--nana-line);border-radius:11px;background:rgba(10,27,45,.88)">
       <summary style="cursor:pointer;color:#9fdcff;font-size:11px;font-weight:700">Automation centre · Reminders & routines</summary>
@@ -1916,6 +1917,42 @@ function renderNanaWorkspaceAgents(){
     remove.addEventListener('click',()=>{const next=getNanaWorkspaceAgents().filter(item=>item.id!==agent.id);localStorage.setItem('nanaWorkspaceAgentsV1',JSON.stringify(next));renderNanaWorkspaceAgents();});
     if(!isCore)row.append(remove);row.append(toggle,detail);list.appendChild(row);
   });
+  renderNanaAgentRunHistory();
+}
+function renderNanaAgentRunHistory(){
+  const root=document.getElementById('workspace-agent-history');if(!root)return;
+  root.replaceChildren();
+  let runs=[];try{const saved=JSON.parse(localStorage.getItem('nanaAgentRunHistoryV1')||'[]');if(Array.isArray(saved))runs=saved.slice(0,12);}catch(_){}
+  const title=document.createElement('strong');title.textContent='Recent agent execution history';title.style.cssText='display:block;color:#dceaff;font-size:10px;margin:3px 0';
+  root.appendChild(title);
+  if(!runs.length){const empty=document.createElement('small');empty.textContent='Agent runs will appear here after a task is completed.';empty.style.cssText='color:#819bb7;font-size:9px';root.appendChild(empty);return;}
+  runs.forEach(run=>{
+    const details=document.createElement('details');details.style.cssText='padding:7px;border:1px solid var(--nana-line);border-radius:8px;background:rgba(5,17,30,.45)';
+    const summary=document.createElement('summary');summary.textContent=String(run.task||'Agent task').slice(0,110)+' · '+new Date(run.createdAt).toLocaleString();summary.style.cssText='cursor:pointer;color:#9fdcff;font-size:10px';details.appendChild(summary);
+    const meta=document.createElement('small');meta.textContent=(Number(run.specialistCount)||0)+' specialist perspectives · '+Math.max(0,Number(run.durationMs)||0)+' ms · '+(Number(run.researchSourceCount)||0)+' research sources';meta.style.cssText='display:block;margin:6px 0;color:#819bb7;font-size:9px';details.appendChild(meta);
+    (Array.isArray(run.specialists)?run.specialists:[]).forEach(item=>{
+      const line=document.createElement('div');line.textContent=(item.status==='completed'?'✓ ':'! ')+String(item.role||'Specialist')+' — '+String(item.status||'unknown');line.style.cssText='padding:3px 0;color:'+(item.status==='completed'?'#9bd8b6':'#f0bd80')+';font-size:9px';details.appendChild(line);
+    });
+    root.appendChild(details);
+  });
+}
+function recordNanaAgentExecution(task,data){
+  if(!data||typeof data!=='object')return;
+  try{
+    const current=JSON.parse(localStorage.getItem('nanaAgentRunHistoryV1')||'[]');
+    const runs=Array.isArray(current)?current:[];
+    runs.unshift({
+      runId:String(data.runId||'').slice(0,100),
+      task:String(task||'').slice(0,500),
+      createdAt:new Date().toISOString(),
+      durationMs:Number(data.execution?.durationMs)||0,
+      specialistCount:Number(data.execution?.specialistCount)||0,
+      researchSourceCount:Number(data.execution?.researchSourceCount)||0,
+      specialists:(Array.isArray(data.specialists)?data.specialists:[]).slice(0,24).map(item=>({role:String(item.role||'Specialist').slice(0,120),status:item.status==='completed'?'completed':'unavailable'}))
+    });
+    localStorage.setItem('nanaAgentRunHistoryV1',JSON.stringify(runs.slice(0,12)));
+    renderNanaAgentRunHistory();
+  }catch(_){}
 }
 const NANA_WORKSPACE_AGENT_PRESETS={
   finance:{name:'Finance & Planning Manager',keywords:['budget','cash flow','financial model','forecast'],instructions:'Own financial planning support: prepare and review budgets, cash-flow assumptions, forecasts and management reports. Show formulas, reconcile totals, state assumptions and flag financial risks. Never invent financial data or execute transactions.'},
@@ -2114,6 +2151,7 @@ async function sendChat(){
             }
             taskBubble.appendChild(researchBox);
           }
+          recordNanaAgentExecution(text,td);
           if(td.artifact)addBinaryDownload(taskBubble,td.artifact);else addTextDownload(taskBubble,deliverable+(td.research?.sources?.length?'\\n\\nResearch sources:\\n'+td.research.sources.map((source,index)=>'['+(index+1)+'] '+source.title+' — '+source.url).join('\\n'):''),'NanaAI-task-output.txt');chatHist.push({role:'assistant',content:deliverable});persistNanaMemory();speakText(deliverable);return;
         }
       }catch(taskError){
