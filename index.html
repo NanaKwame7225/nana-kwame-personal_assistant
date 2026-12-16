@@ -1042,7 +1042,7 @@ function crossCtx(){
 async function nanaLocalCompletion(sys,msgs,maxTok,signal){
   if(!Array.isArray(msgs)||!msgs.every(m=>typeof m.content==='string'))return null;
   try{
-    const r=await fetch('http://127.0.0.1:3210/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({max_tokens:maxTok,messages:[{role:'system',content:sys+updText()+crossCtx()},...msgs]})});
+    const r=await fetch('http://127.0.0.1:3210/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({max_tokens:maxTok,messages:[{role:'system',content:sys},...msgs]})});
     if(!r.ok)return null;
     const d=await r.json();
     const answer=d.choices?.[0]?.message?.content;
@@ -1052,12 +1052,13 @@ async function nanaLocalCompletion(sys,msgs,maxTok,signal){
     return null;
   }
 }
-async function callClaude(sys,msgs,maxTok=800){
+async function callClaude(sys,msgs,maxTok=800,appendContext=true){
   // Do not probe localhost on every chat turn when NanaCore is not running.
-  const local=nanaLocalEngineAvailable?await nanaLocalCompletion(sys,msgs,maxTok):null;
+  const fullSystem=appendContext?sys+updText()+crossCtx():sys;
+  const local=nanaLocalEngineAvailable?await nanaLocalCompletion(fullSystem,msgs,maxTok):null;
   if(local)return local;
   if(!navigator.onLine)throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
-  const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys+updText()+crossCtx(),messages:msgs})});
+  const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:fullSystem,messages:msgs})});
   const d=await r.json();
   if(!r.ok)throw new Error(d?.error?.message||'Assistant API returned '+r.status);
   return strip((d.content||[]).map(b=>b.text||'').join(''));
@@ -1067,9 +1068,9 @@ async function streamClaude(sys,msgs,maxTok,onChunk,signal){
   const local=nanaLocalEngineAvailable?await nanaLocalCompletion(sys,msgs,maxTok,signal):null;
   if(local){onChunk(local,true);return local;}
   if(!navigator.onLine)throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
-  const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys+updText()+crossCtx(),messages:msgs,stream:true})});
+  const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys,messages:msgs,stream:true})});
   if(!r.ok){const body=await r.text();throw new Error('Assistant API '+r.status+': '+body.slice(0,300));}
-  if(!r.body||!r.body.getReader){const t=await callClaude(sys,msgs,maxTok);onChunk(t,true);return t;}
+  if(!r.body||!r.body.getReader){const t=await callClaude(sys,msgs,maxTok,false);onChunk(t,true);return t;}
   const reader=r.body.getReader();const dec=new TextDecoder();let buf='',ft='';
   try{
     while(true){
