@@ -93,13 +93,34 @@ const path = require('node:path');
     const isPdf = task.includes('PDF smoke test');
     const isCsv = task.includes('CSV smoke test');
     const isWorkspaceAgent = task.includes('Payroll review smoke');
-    if (!isPdf && !isCsv && !isWorkspaceAgent) return route.continue();
+    const isResearch = task.includes('Grounded research smoke test');
+    if (!isPdf && !isCsv && !isWorkspaceAgent && !isResearch) return route.continue();
+    if (isResearch) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          final: 'Grounded research smoke test completed with a cited source.',
+          artifact: null,
+          execution: { specialistCount: 3, durationMs: 120, selectedWorkspaceAgents: [], researchSourceCount: 1 },
+          research: { grounded: true, unavailable: false, sources: [{ title: 'NanaAI research source smoke test', url: 'https://research.example/nanaai-smoke' }] }
+        })
+      });
+    }
     if (isWorkspaceAgent) {
       const agents = request.context?.workspaceAgents || [];
       if (!agents.some(agent => agent.name === 'Payroll Manager' && agent.enabled !== false && agent.keywords?.includes('payroll'))) {
         return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Workspace agent configuration was not passed to the task runtime.' } }) });
       }
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, final: 'Workspace agent routing smoke test passed.', artifact: null }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        ok: true,
+        runId: 'workspace-agent-smoke-run',
+        final: 'Workspace agent routing smoke test passed.',
+        artifact: null,
+        execution: { durationMs: 140, specialistCount: 4, selectedWorkspaceAgents: ['Payroll Manager'], researchSourceCount: 0 },
+        specialists: [{ role: 'Workspace Agent: Payroll Manager', status: 'completed', report: 'Payroll reconciliation contribution completed.' }]
+      }) });
     }
     if (!request.context?.extensionSkills?.some(skill => String(skill.content || '').includes('EXTENSION_SKILL_RUNTIME_OK'))) {
       return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Installed skill was not passed into the task runtime.' } }) });
@@ -274,17 +295,30 @@ const path = require('node:path');
     if (!savedAgent || !savedAgent.keywords.includes('payroll') || savedAgent.enabled === false) {
       throw new Error('Workspace agent was not saved correctly: ' + JSON.stringify(savedAgent));
     }
-    await page.locator('#workspace-agent-template').selectOption('academics');
-    await page.getByRole('button', { name: 'Add preset' }).click();
-    const presetAgent = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]').find(agent => agent.id === 'preset-academics'));
-    if (!presetAgent || !presetAgent.keywords.includes('curriculum') || !presetAgent.name.includes('Academic')) {
-      throw new Error('Academic department preset was not installed correctly: ' + JSON.stringify(presetAgent));
-    }
-    await page.evaluate(() => {
-      const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]').filter(agent => agent.id !== 'preset-academics');
-      localStorage.setItem('nanaWorkspaceAgentsV1', JSON.stringify(agents));
-      renderNanaWorkspaceAgents();
+    const coreWorkforce = await page.evaluate(() => {
+      const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]');
+      const core = agents.filter(agent => String(agent.id || '').startsWith('preset-'));
+      return {
+        total: agents.length,
+        coreCount: core.length,
+        allCoreEnabled: core.length === 8 && core.every(agent => agent.enabled === true),
+        names: core.map(agent => agent.name)
+      };
     });
+    if (coreWorkforce.coreCount !== 8 || !coreWorkforce.allCoreEnabled) {
+      throw new Error('All eight core department agents must be installed and enabled by default: ' + JSON.stringify(coreWorkforce));
+    }
+    const coreControls = await page.locator('#workspace-agent-list input[type="checkbox"]:disabled').count();
+    if (coreControls !== 8) throw new Error('Core agent controls must show all eight agents as always-active: ' + coreControls);
+    const legacyCustomReactivated = await page.evaluate(() => {
+      const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]');
+      agents.push({ id: 'legacy-disabled-agent', name: 'Legacy Disabled Agent', instructions: 'Handle legacy tasks.', keywords: ['legacy task'], enabled: false });
+      localStorage.setItem('nanaWorkspaceAgentsV1', JSON.stringify(agents));
+      const merged = ensureNanaWorkspaceAgentDefaults();
+      renderNanaWorkspaceAgents();
+      return merged.find(agent => agent.id === 'legacy-disabled-agent')?.enabled === true;
+    });
+    if (!legacyCustomReactivated) throw new Error('Previously registered custom agents must be reactivated by the full-workforce setup.');
     // Automation centre: persist a one-time reminder, deliver it when due,
     // record the event, and prepare the task without auto-sending it.
     await page.locator('#nana-automation-manager summary').click();
@@ -338,6 +372,19 @@ const path = require('node:path');
     await page.locator('#chat-input').fill('Please run the Payroll review smoke now.');
     await page.locator('#send-btn').click();
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
+    const agentRunHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaAgentRunHistoryV1') || '[]'));
+    if (!agentRunHistory.length || !agentRunHistory[0].task.includes('Payroll review smoke') || agentRunHistory[0].specialists[0]?.status !== 'completed') {
+      throw new Error('Completed agent work was not saved to the local execution history: ' + JSON.stringify(agentRunHistory));
+    }
+    await page.locator('#workspace-agent-history').getByText(/Recent agent execution history/).waitFor({ timeout: 5000 });
+
+    await page.locator('#chat-input').fill('Grounded research smoke test: research a NanaAI test topic.');
+    await page.locator('#send-btn').click();
+    await page.getByText('Grounded research smoke test completed with a cited source.').waitFor({ timeout: 15000 });
+    const researchSource = page.locator('.nana-research-sources a[href="https://research.example/nanaai-smoke"]');
+    await researchSource.waitFor({ timeout: 5000 });
+    if (await researchSource.getAttribute('rel') !== 'noopener noreferrer') throw new Error('Research source links must use safe external-link attributes.');
     await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
 
 
@@ -545,7 +592,9 @@ const path = require('node:path');
     console.log('PASS: Memory index rebuilt after deletion and retrieved relevant synthetic memories.');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
-    console.log('PASS: Workspace agent manager saved and routed a custom specialist, and installed a reusable academic department preset.');
+    console.log('PASS: Workspace agent manager provisioned all eight always-active core specialists and saved a custom specialist.');
+    console.log('PASS: Agent execution history stores the task, duration and per-agent completion status.');
+    console.log('PASS: Grounded research sources are displayed as safe, clickable source references.');
     console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
