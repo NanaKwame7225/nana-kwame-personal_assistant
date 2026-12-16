@@ -2087,7 +2087,23 @@ async function sendChat(){
           if(tr.status===404||tr.status>=500){useChatFallback=true;}
           else throw new Error(td?.error?.message||'Task workflow failed ('+tr.status+')');
         }else{
-          rmTyping();const deliverable=td.final||'Task workflow completed.';const taskBubble=addMsg('bot',deliverable);if(td.execution){const meta=document.createElement('div');meta.className='nana-execution-summary';const title=document.createElement('strong');title.textContent='WORKSPACE EXECUTION';meta.appendChild(title);const detail=document.createElement('span');const agents=Array.isArray(td.execution.selectedWorkspaceAgents)?td.execution.selectedWorkspaceAgents:[];detail.textContent=(Number(td.execution.specialistCount)||0)+' specialist perspectives · '+Math.max(0,Number(td.execution.durationMs)||0)+' ms'+(agents.length?' · Agents: '+agents.join(', '):'')+(Number(td.execution.researchSourceCount)>0?' · '+Number(td.execution.researchSourceCount)+' grounded sources':'');meta.appendChild(detail);const paused=Array.isArray(td.execution.pausedCapabilities)?td.execution.pausedCapabilities:[];if(paused.length){const note=document.createElement('small');note.textContent=paused.join(' and ')+' integration(s) are paused and were not contacted.';meta.appendChild(note);}taskBubble.appendChild(meta);}if(td.research){
+          rmTyping();const deliverable=td.final||'Task workflow completed.';const taskBubble=addMsg('bot',deliverable);if(td.execution){const meta=document.createElement('div');meta.className='nana-execution-summary';const title=document.createElement('strong');title.textContent='WORKSPACE EXECUTION';meta.appendChild(title);const detail=document.createElement('span');const agents=Array.isArray(td.execution.selectedWorkspaceAgents)?td.execution.selectedWorkspaceAgents:[];detail.textContent=(Number(td.execution.specialistCount)||0)+' specialist perspectives · '+Math.max(0,Number(td.execution.durationMs)||0)+' ms'+(agents.length?' · Agents: '+agents.join(', '):'')+(Number(td.execution.researchSourceCount)>0?' · '+Number(td.execution.researchSourceCount)+' grounded sources':'');meta.appendChild(detail);
+            const specialistReports=Array.isArray(td.specialists)?td.specialists:[];
+            if(specialistReports.length){
+              const completed=specialistReports.filter(item=>item.status==='completed').length;
+              const unavailable=specialistReports.length-completed;
+              const workLog=document.createElement('details');workLog.style.cssText='margin-top:8px;padding:8px;border:1px solid var(--nana-line);border-radius:8px;background:rgba(5,17,30,.45)';
+              const workSummary=document.createElement('summary');workSummary.textContent='Agent work log · '+completed+' completed · '+unavailable+' unavailable';workSummary.style.cssText='cursor:pointer;color:#9fdcff;font-size:10px;font-weight:700';workLog.appendChild(workSummary);
+              specialistReports.forEach(item=>{
+                const entry=document.createElement('div');entry.style.cssText='padding:7px 0;border-top:1px solid rgba(120,151,196,.12)';
+                const heading=document.createElement('strong');heading.textContent=String(item.role||'Specialist');heading.style.cssText='display:block;color:#dceaff;font-size:10px';
+                const state=document.createElement('small');state.textContent=item.status==='completed'?'Completed':'Unavailable · fallback synthesis used';state.style.cssText='display:block;color:'+(item.status==='completed'?'#83d9b4':'#f0bd80')+';font-size:9px';
+                const report=document.createElement('p');report.textContent=String(item.report||'No report returned.').slice(0,900);report.style.cssText='margin:4px 0 0;color:#aabbd0;font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere';
+                entry.append(heading,state,report);workLog.appendChild(entry);
+              });
+              meta.appendChild(workLog);
+            }
+            const paused=Array.isArray(td.execution.pausedCapabilities)?td.execution.pausedCapabilities:[];if(paused.length){const note=document.createElement('small');note.textContent=paused.join(' and ')+' integration(s) are paused and were not contacted.';meta.appendChild(note);}taskBubble.appendChild(meta);}if(td.research){
             const sourceList=Array.isArray(td.research.sources)?td.research.sources.slice(0,12):[];
             const researchBox=document.createElement('section');researchBox.className='nana-research-sources';researchBox.style.cssText='margin:12px 0 4px;padding:10px;border:1px solid var(--nana-line);border-radius:9px;background:rgba(7,20,35,.55)';
             const researchTitle=document.createElement('strong');researchTitle.textContent=td.research.grounded?'GROUNDED RESEARCH SOURCES':'RESEARCH STATUS';researchTitle.style.cssText='display:block;margin-bottom:6px;color:#9fdcff;font-size:10px;letter-spacing:.06em';researchBox.appendChild(researchTitle);
