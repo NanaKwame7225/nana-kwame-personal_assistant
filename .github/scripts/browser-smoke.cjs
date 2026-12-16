@@ -377,8 +377,9 @@ const path = require('node:path');
     if (!(await page.locator('.nana-execution-summary').getByText(/Assigned: Reconcile payroll records/).count())) throw new Error('Specialist assigned subtask was not displayed in the work log.');
     await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
     const agentRunHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaAgentRunHistoryV1') || '[]'));
-    if (!agentRunHistory.length || !agentRunHistory[0].task.includes('Payroll review smoke') || agentRunHistory[0].specialists[0]?.status !== 'completed' || !agentRunHistory[0].specialists[0]?.assignedSubtasks?.includes('Reconcile payroll records')) {
-      throw new Error('Completed agent work was not saved to the local execution history: ' + JSON.stringify(agentRunHistory));
+    const payrollHistory = agentRunHistory[0]?.specialists?.find(item => item.role.includes('Payroll Manager'));
+    if (!agentRunHistory.length || !agentRunHistory[0].task.includes('Payroll review smoke') || payrollHistory?.status !== 'completed' || !payrollHistory?.assignedSubtasks?.includes('Reconcile payroll records')) {
+      throw new Error('Completed agent work and delegated assignment were not saved to the local execution history: ' + JSON.stringify(agentRunHistory));
     }
     await page.locator('#workspace-agent-history').getByText(/Recent agent execution history/).waitFor({ timeout: 5000 });
 
