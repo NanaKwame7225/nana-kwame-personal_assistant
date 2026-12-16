@@ -85,6 +85,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 #stop-btn{height:42px;padding:0 14px;border-radius:22px;background:#9ca3af;color:#fff;border:none;cursor:not-allowed;display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;font-size:13px;font-weight:600;opacity:.55}
 #stop-btn:not(:disabled){background:#b42318;cursor:pointer;opacity:1}
 #stop-btn:not(:disabled):hover{background:#8f1d15}
+#pause-btn{height:42px;padding:0 13px;border-radius:22px;background:#475569;color:#fff;border:none;cursor:pointer;display:none;align-items:center;justify-content:center;gap:6px;flex-shrink:0;font-size:13px;font-weight:600}
+#pause-btn:hover{background:#334155}
 .scroll-panel{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
 .section-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
 input[type=text],textarea,select{width:100%;padding:10px 14px;border-radius:10px;font-size:13px;font-family:inherit;border:1.5px solid var(--border);outline:none;transition:border-color .14s;background:#fff}
@@ -313,7 +315,7 @@ body{display:block}
 .icon-btn:hover{background:#1b3c5d;color:#fff;border-color:rgba(66,199,245,.4)}
 #send-btn{border-radius:11px;background:linear-gradient(135deg,#1688d5,#1763b1);box-shadow:0 5px 18px rgba(22,136,213,.24)}
 #send-btn:hover{background:linear-gradient(135deg,#2aa8ef,#2479ce)}
-#stop-btn{border-radius:11px}
+#stop-btn,#pause-btn{border-radius:11px}
 .scroll-panel{padding:28px clamp(18px,4vw,58px);color:#dce9f8;scrollbar-width:thin}
 .section-label{color:#8ea9c5;font-size:10px;letter-spacing:.12em}
 input[type=text],textarea,select{background:#0c1c2e;color:#eaf2ff;border-color:var(--nana-line)}
@@ -356,7 +358,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
  #chat-input{min-height:40px;padding:8px 10px;font-size:12px}
  .icon-btn{width:34px;height:34px}
  #send-btn{width:38px;height:38px}
- #stop-btn{height:38px;padding:0 9px;font-size:11px}
+ #stop-btn,#pause-btn{height:38px;padding:0 9px;font-size:11px}
  .scroll-panel{padding:17px 12px}
 }
 @media(max-width:390px){
@@ -391,7 +393,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
 #input-row{padding:14px clamp(18px,4vw,56px) 18px;gap:12px}
 #chat-input{font-size:15px;min-height:52px;max-height:180px;padding:13px 18px;line-height:1.65;border-radius:16px}
 #send-btn{width:48px;height:48px}
-#stop-btn{height:48px}
+#stop-btn,#pause-btn{height:48px}
 #quick-btns{padding:10px clamp(18px,4vw,56px)}
 #attach-preview{padding:0 clamp(18px,4vw,56px) 6px}
 #header{padding-left:clamp(18px,3vw,40px);padding-right:clamp(18px,3vw,40px)}
@@ -412,7 +414,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
  #input-row{padding:9px 10px 12px;margin:0;gap:7px}
  #chat-input{font-size:14px;min-height:44px;padding:10px 13px}
  #send-btn{width:42px;height:42px}
- #stop-btn{height:42px}
+ #stop-btn,#pause-btn{height:42px}
 }
 </style>
 </head>
@@ -492,6 +494,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#7189a5}
       <button class="icon-btn" id="voice-btn" onclick="toggleVoice()" title="Record voice message (auto-transcribed)"><i class="ti ti-microphone"></i></button>
       <textarea id="chat-input" placeholder="Ask anything about Nana Kwame..." rows="1" onkeydown="handleKey(event)"></textarea>
       <button id="send-btn" onclick="sendChat()" title="Send message"><i class="ti ti-send"></i></button>
+      <button id="pause-btn" onclick="toggleChatPause()" title="Pause generating" style="display:none"><i class="ti ti-player-pause-filled"></i> Pause</button>
       <button id="stop-btn" onclick="stopGeneration()" title="Stop generating" disabled><i class="ti ti-player-stop-filled"></i> Stop</button>
     </div>
   </div>
@@ -855,7 +858,7 @@ let profileUpdates=[];
 let panelHist={cv:[],cl:[],docs:[],iv:[],pr:[]};
 let pendingAtts={chat:[],cv:[],cl:[],docs:[],iv:[],pr:[]};
 let mediaRecorder=null, audioChunks=[], isRecording=false, speechRec=null, voiceTranscript='';
-let activeChatController=null;
+let activeChatController=null,activeChatPaused=false,activeChatResume=null;
 let voiceRepliesEnabled=true;
 try{voiceRepliesEnabled=localStorage.getItem('nanaVoiceReplies')!=='off';}catch(e){}
 const PSALM23_TEXT="The Lord is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters. He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake. Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me. Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over. Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the Lord for ever.";
@@ -1024,7 +1027,31 @@ setInterval(checkNoonPsalm23,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNoonPsalm23();});
 window.addEventListener('pageshow',checkNoonPsalm23);
 
-function stopGeneration(){if(activeChatController)activeChatController.abort();if(window.speechSynthesis)window.speechSynthesis.cancel();}
+function waitForChatResume(signal){
+  if(signal?.aborted)return Promise.reject(new DOMException('The operation was aborted','AbortError'));
+  if(!activeChatPaused)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const onAbort=()=>{activeChatResume=null;reject(new DOMException('The operation was aborted','AbortError'));};
+    activeChatResume=()=>{signal?.removeEventListener('abort',onAbort);if(signal?.aborted)reject(new DOMException('The operation was aborted','AbortError'));else resolve();};
+    signal?.addEventListener('abort',onAbort,{once:true});
+  });
+}
+function toggleChatPause(){
+  if(!activeChatController)return;
+  activeChatPaused=!activeChatPaused;
+  const button=document.getElementById('pause-btn');if(!button)return;
+  button.textContent=activeChatPaused?'Resume':'Pause';
+  button.title=activeChatPaused?'Resume generating':'Pause generating';
+  if(!activeChatPaused&&activeChatResume){const resume=activeChatResume;activeChatResume=null;resume();}
+}
+function stopGeneration(){
+  activeChatPaused=false;
+  const resume=activeChatResume;activeChatResume=null;
+  if(activeChatController)activeChatController.abort();
+  if(resume)resume();
+  const button=document.getElementById('pause-btn');if(button){button.textContent='Pause';button.title='Pause generating';}
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+}
 
 function updText(){
   if(!profileUpdates.length) return '';
@@ -1071,9 +1098,12 @@ async function streamClaude(sys,msgs,maxTok,onChunk,signal){
   const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys,messages:msgs,stream:true})});
   if(!r.ok){const body=await r.text();throw new Error('Assistant API '+r.status+': '+body.slice(0,300));}
   if(!r.body||!r.body.getReader){const t=await callClaude(sys,msgs,maxTok,false);onChunk(t,true);return t;}
+  const pauseButton=document.getElementById('pause-btn');
+  if(pauseButton){pauseButton.style.display='flex';pauseButton.disabled=false;pauseButton.textContent='Pause';}
   const reader=r.body.getReader();const dec=new TextDecoder();let buf='',ft='';
   try{
     while(true){
+      await waitForChatResume(signal);
       const{done,value}=await reader.read();if(done)break;
       buf+=dec.decode(value,{stream:true});
       const lines=buf.split('\n');buf=lines.pop();
@@ -1082,7 +1112,7 @@ async function streamClaude(sys,msgs,maxTok,onChunk,signal){
         const payload=line.slice(6).trim();if(!payload||payload==='[DONE]')continue;
         let event;try{event=JSON.parse(payload)}catch{continue;}
         if(event.type==='error')throw new Error(event.error?.message||'The AI response stream failed.');
-        if(event.type==='content_block_delta'&&event.delta?.text){ft+=event.delta.text;onChunk(strip(ft),false);}
+        if(event.type==='content_block_delta'&&event.delta?.text){await waitForChatResume(signal);ft+=event.delta.text;onChunk(strip(ft),false);}
       }
     }
   }catch(e){
@@ -1090,6 +1120,9 @@ async function streamClaude(sys,msgs,maxTok,onChunk,signal){
     // instead of saving partial output as a completed assistant answer.
     if(e&&e.name==='AbortError')throw e;
     throw e;
+  }finally{
+    activeChatPaused=false;activeChatResume=null;
+    if(pauseButton){pauseButton.style.display='none';pauseButton.textContent='Pause';pauseButton.title='Pause generating';}
   }
   const final=strip(ft);onChunk(final,true);return final;
 }
@@ -1591,6 +1624,8 @@ async function sendChat(){
   document.getElementById('send-btn').style.display='none';
   document.getElementById('stop-btn').style.display='flex';
   document.getElementById('stop-btn').disabled=false;
+  const pauseButton=document.getElementById('pause-btn');if(pauseButton){pauseButton.style.display='none';pauseButton.textContent='Pause';}
+  activeChatPaused=false;activeChatResume=null;
   activeChatController=new AbortController();
   addMsg('user',text,atts);
   const uc=buildContent(text,atts);chatHist.push({role:'user',content:uc});chatHist=trimH(chatHist);persistNanaMemory();
@@ -1664,6 +1699,8 @@ async function sendChat(){
     activeChatController=null;
     document.getElementById('stop-btn').style.display='flex';
     document.getElementById('stop-btn').disabled=true;
+    const pauseButton=document.getElementById('pause-btn');if(pauseButton){pauseButton.style.display='none';pauseButton.textContent='Pause';}
+    activeChatPaused=false;activeChatResume=null;
     document.getElementById('send-btn').style.display='flex';
     document.getElementById('send-btn').disabled=false;
   }

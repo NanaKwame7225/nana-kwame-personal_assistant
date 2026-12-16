@@ -33,10 +33,15 @@ const path = require('node:path');
             type: 'content_block_delta',
             delta: { text: 'First chunk from cancellable stream.' }
           }) + '\n\n'));
-          const timer = window.setTimeout(() => controller.close(), 15000);
+          const secondTimer = window.setTimeout(() => controller.enqueue(new TextEncoder().encode('data: ' + JSON.stringify({
+            type: 'content_block_delta',
+            delta: { text: 'Second chunk after resume.' }
+          }) + '\n\n')), 1000);
+          const closeTimer = window.setTimeout(() => controller.close(), 15000);
           if (signal) {
             const abort = () => {
-              window.clearTimeout(timer);
+              window.clearTimeout(secondTimer);
+              window.clearTimeout(closeTimer);
               try { controller.error(new DOMException('The operation was aborted', 'AbortError')); } catch (_) {}
             };
             if (signal.aborted) abort();
@@ -209,6 +214,14 @@ const path = require('node:path');
     await page.locator('#chat-input').fill('Cancellable stream smoke test');
     await page.locator('#chat-input').press('Enter');
     await page.getByText('First chunk from cancellable stream.').waitFor({ timeout: 10000 });
+    await page.locator('#pause-btn').click();
+    await page.getByRole('button', { name: 'Resume' }).waitFor({ timeout: 5000 });
+    await page.waitForTimeout(1300);
+    const pausedText = await page.locator('.msg.bot .bubble').last().innerText();
+    if (pausedText.includes('Second chunk after resume.')) throw new Error('Pause did not suspend delivery of the next stream chunk.');
+    await page.locator('#pause-btn').click();
+    await page.getByRole('button', { name: 'Pause' }).waitFor({ timeout: 5000 });
+    await page.getByText('Second chunk after resume.').waitFor({ timeout: 5000 });
     await page.locator('#stop-btn').click();
     await page.getByText('Task stopped. I cancelled the active request.').waitFor({ timeout: 10000 });
     await page.waitForFunction(() => {
@@ -357,7 +370,7 @@ const path = require('node:path');
 
     if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
-    console.log('PASS: Enter submitted immediately and Stop cancelled an active SSE stream.');
+    console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
     console.log('PASS: @datamind routed to the DataMind integration.');
