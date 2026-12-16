@@ -14,12 +14,12 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 | Priority | Roadmap coverage | Current evidence | Status / remaining gap |
 |---|---|---|---|
 | Agent orchestration and recovery | 21–40, 349–350 | Direct-response path avoids specialist fan-out for simple prompts; specialist calls run concurrently; transient failure retry and permanent-error classification fixes are merged; mocked failure-recovery and workspace-agent acceptance tests pass. | Partial. Add timeout/cancellation, retry-count, duplicate-delegation, and real provider latency/quality evidence. |
-| Persistent memory and recovery | 115–134, 355 | Memory retrieval ranking, archive/index rebuild, IndexedDB mirroring and restore are implemented. A quota edge case was corrected so failure to persist the derived index does not force truncation of the source archive. Browser smoke now simulates index-only quota failure. | Partial pending PR #12 CI/merge and broader IndexedDB-unavailable/corrupt-data/device-restart tests. |
+| Persistent memory and recovery | 115–134, 355 | Memory retrieval ranking, archive/index rebuild, IndexedDB mirroring and restore are implemented. A quota edge case was corrected so failure to persist the derived index does not force truncation of the source archive. Browser smoke now simulates index-only quota failure. | Partial pending final PR #12 CI/merge and broader IndexedDB-unavailable/corrupt-data/device-restart tests. |
 | Files and generated artifacts | 135–158, 356–357 | Startup artifact self-test checks DOCX, XLSX, PDF, PPTX and CSV signatures; API acceptance checks generated XLSX bytes; browser smoke checks CSV/PDF download flows. | Partial. Large files, malformed uploads, download integrity across all formats and real-device handling remain to be tested. |
 | Streaming and interruption | 231–245, 263–264, 360 | Browser smoke exercises Enter-to-send, pause/resume and Stop cancellation against a controlled SSE stream; backend streaming test checks content and terminal event. | Partial. Real provider disconnects, long streams, mobile backgrounding and voice interruption remain unverified. |
 | Security and input validation | 291–320, 362 | Owner authentication, security headers, origin allow-list, request rate limits and MCP endpoint validation exist. New acceptance tests cover untrusted origins, missing/oversized tasks, unauthenticated task access, and credential-bearing/local/non-standard MCP URLs. | Partial pending latest backend CI, deeper upload/download and log review, and a full threat-model audit. |
 | Performance and load | 30, 40, 202–203, 212, 221, 230, 315, 363 | A concurrent mocked-provider chat smoke test has been added. Direct-response routing limits unnecessary specialist calls for straightforward requests. | Not certified. Mock timing is not a production benchmark. Live latency, p95/p99, throughput, memory/CPU, cold/warm local model and failure-load tests are blocked until the service is available. |
-| 365-item evidence audit and certification | 341–365 | This register records phase-level evidence and explicit limitations; prior CI runs and PRs provide reproducible acceptance evidence. | In progress. The full 365-row implementation/test/evidence matrix and final certification are not complete. |
+| 365-item evidence audit and certification | 341–365 | This register records phase-level evidence and explicit limitations; prior CI runs and PRs provide reproducible acceptance evidence. | In progress. The complete 365-row status matrix has been created; item-level implementation references, test procedures, results, dates and limitations still need fuller evidence capture before certification. |
 
 ## Phase-level status (not a completion percentage)
 
@@ -30,7 +30,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 | 3. MCPs, plugins and skills | 41–70 | Partial | Registries, discovery, approval and execution paths exist; real end-to-end provider coverage is incomplete. |
 | 4. Web research and information retrieval | 71–90 | Unverified | No complete acceptance evidence in this audit. |
 | 5. Autonomous execution and task management | 91–114 | Partial | Task planning and approved extension execution exist; safe resume, audit trail and broad workflow tests remain. |
-| 6. Persistent memory and personalisation | 115–134 | Partial | Local archive/index and IndexedDB persistence/recovery exist; quota correction is under PR validation. |
+| 6. Persistent memory and personalisation | 115–134 | Partial | Local archive/index and IndexedDB persistence/recovery exist; quota correction has passed browser smoke and is awaiting final PR merge. |
 | 7. Files, documents and productivity | 135–158 | Partial | Multiple generation formats and basic downloads are tested; upload, extraction and large-file coverage remain. |
 | 8. DataMind integration | 159–180 | Out of scope this sprint | No DataMind service, code, deployment or live integration was changed or tested in this work. Historical code-level route coverage is not live service verification. |
 | 9. PharmIQ integration | 181–195 | Out of scope this sprint | No PharmIQ service, code, deployment or live integration was changed or tested in this work. Historical code-level route coverage is not live service verification. |
@@ -43,8 +43,13 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 | 16. Software engineering and development intelligence | 321–340 | Partial | Git branches, PRs and CI checks exist; monolithic frontend architecture and documentation/refactoring remain. |
 | 17. Testing, QA and certification | 341–365 | Partial / In progress | Browser and backend acceptance suites exist; the full item-level matrix, production tests and final certification remain. |
 
+## 365-item matrix
+
+- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register: 59 Partial, 269 Pending / not individually verified, 37 Out of scope this sprint, and 0 Verified. Partial means code/test evidence exists but full production acceptance is not yet certified.
+
 ## Current PR evidence
 
+- Full 365-item matrix: `NANAAI_365_ITEM_MATRIX.csv`.
 - Frontend PR #12 — memory archive quota recovery and browser regression test: https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/12
 - Backend PR #10 — security, input-validation and concurrency smoke coverage: https://github.com/NanaKwame7225/nk-personal-assistant-proxy/pull/10
 
