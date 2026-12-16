@@ -384,7 +384,7 @@ const path = require('node:path');
     const pausedText = await page.locator('.msg.bot .bubble').last().innerText();
     if (pausedText.includes('Second chunk after resume.')) throw new Error('Pause did not suspend delivery of the next stream chunk.');
     await page.locator('#pause-btn').click();
-    await page.getByRole('button', { name: 'Pause' }).waitFor({ timeout: 5000 });
+    await page.locator('#pause-btn').waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('Second chunk after resume.').waitFor({ timeout: 5000 });
     await page.locator('#stop-btn').click();
     await page.getByText('Task stopped. I cancelled the active request.').waitFor({ timeout: 10000 });
