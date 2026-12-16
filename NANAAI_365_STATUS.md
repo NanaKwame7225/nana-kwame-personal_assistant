@@ -37,7 +37,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 | 10. Local AI and offline capabilities | 196–212 | Partial | Local-engine bridge and mocked Ollama checks exist; real local model installation, device resource use and offline capability need verification. |
 | 11. AI models and providers | 213–230 | Partial | Gemini path and provider fallback foundations exist; live provider health, cost routing and comparative quality remain. |
 | 12. Voice and real-time interaction | 231–245 | Partial | Browser speech and transcription paths exist; full live voice conversation and interruption testing remain. |
-| 13. User interface and experience | 246–275 | Partial | Existing NanaAI UI is preserved; browser smoke covers core chat controls, but device/accessibility review remains. |
+| 13. User interface and experience | 246–275 | Partial | Enterprise command-centre redesign is merged; post-merge browser smoke and live deployment/device/accessibility review remain. |
 | 14. Automation and proactive assistance | 276–290 | Pending | No complete automation-manager acceptance evidence recorded. |
 | 15. Security, infrastructure and reliability | 291–320 | Partial / Blocked | Security foundations and tests exist; production health, backups, restore, resource monitoring and infrastructure certification are blocked by unavailable hosting. |
 | 16. Software engineering and development intelligence | 321–340 | Partial | Git branches, PRs and CI checks exist; monolithic frontend architecture and documentation/refactoring remain. |
@@ -49,7 +49,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## Current PR evidence
 
-- Frontend PR #13 — proposed enterprise command-centre layout and live integration diagnostics: https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/13 (CI validation in progress; not merged or deployed).
+- Frontend PR #13 — enterprise command-centre layout and live integration diagnostics: https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/13 (merged as commit `5c30c7801acccf5b1efc83362b41e894e06265a9`; pull-request validation workflows passed. Post-merge syntax validation passed; post-merge browser smoke is still running).
 - The diagnostics screen performs live checks of NanaCore, the configured AI provider, linked workspace service health and enabled MCP handshakes. Plugin API requests remain explicit/confirmation-only because they can mutate external data.
 
 
@@ -60,7 +60,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## Explicit blockers and scope boundaries
 
-- The redesign and diagnostics PR does not force connection success or bypass authentication. Real provider keys, MCP bearer credentials, plugin permissions and upstream availability are required. Failed checks are reported as failures, not green statuses.
+- The merged redesign and diagnostics panel do not force connection success or bypass authentication. Real provider keys, MCP bearer credentials, plugin permissions and upstream availability are required. Failed checks are reported as failures, not green statuses.
 
 
 - NanaAI's Render service was previously observed returning HTTP 503 while suspended. This audit did not change Render, billing, settings, environment variables, or deployments.
@@ -71,7 +71,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## Next acceptance gates
 
-1. Merge only after both PR workflows pass.
+1. Post-merge browser smoke must pass; frontend syntax validation has passed.
 2. Extend orchestration tests for cancellation, timeout, permanent versus transient failures and bounded fan-out.
 3. Add corrupt archive/index and IndexedDB failure recovery cases.
 4. Verify all generated artifact formats and malformed/large upload-download cases.
