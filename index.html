@@ -593,6 +593,32 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
       <div id="workspace-agent-status" role="status" style="margin-top:7px;color:#8fa8c3;font-size:10px"></div>
       <div id="workspace-agent-list" style="display:grid;gap:6px;margin-top:8px"></div>
     </details>
+    <details id="nana-automation-manager" style="margin:0 18px 10px;padding:10px 13px;border:1px solid var(--nana-line);border-radius:11px;background:rgba(10,27,45,.88)">
+      <summary style="cursor:pointer;color:#9fdcff;font-size:11px;font-weight:700">Automation centre · Reminders & routines</summary>
+      <p style="margin:8px 0;color:#8fa8c3;font-size:10px;line-height:1.5">Create one-time, daily or weekly reminders. NanaAI checks them while this workspace is open; reminders do not run in the background when the browser is closed, and tasks are never executed without your action.</p>
+      <form id="nana-automation-form" onsubmit="return nanaAddAutomation(event)" style="display:grid;gap:7px">
+        <input id="nana-automation-title" maxlength="80" required placeholder="Reminder title (e.g. Weekly operations review)" aria-label="Automation title"/>
+        <textarea id="nana-automation-task" rows="2" maxlength="1200" required placeholder="What should Nana remind you to do?" aria-label="Automation task" style="width:100%;padding:9px;border:1px solid var(--nana-line);border-radius:8px;background:#091827;color:#eaf2ff;font:inherit;font-size:11px"></textarea>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">
+          <select id="nana-automation-type" aria-label="Automation schedule" onchange="nanaAutomationScheduleChanged()">
+            <option value="once">One-time</option><option value="daily">Daily</option><option value="weekly">Weekly</option>
+          </select>
+          <input id="nana-automation-at" type="datetime-local" aria-label="Reminder date and time" required/>
+          <input id="nana-automation-time" type="time" aria-label="Reminder time" style="display:none"/>
+          <select id="nana-automation-day" aria-label="Reminder weekday" style="display:none">
+            <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option>
+          </select>
+        </div>
+        <button type="submit" style="padding:8px;border:0;border-radius:8px;background:#1378bc;color:white;font-weight:700;cursor:pointer">Save reminder</button>
+      </form>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin:8px 0">
+        <button type="button" onclick="nanaEnableAutomationNotifications()" style="padding:6px 9px;border:1px solid var(--nana-line);border-radius:7px;background:#142b43;color:#dceaff;font-size:10px">Enable notifications</button>
+        <button type="button" onclick="nanaAutomationTick()" style="padding:6px 9px;border:1px solid var(--nana-line);border-radius:7px;background:#142b43;color:#dceaff;font-size:10px">Check due reminders</button>
+      </div>
+      <div id="nana-automation-alert" role="status" aria-live="polite" style="margin:7px 0;color:#d5e4ff;font-size:10px"></div>
+      <div id="nana-automation-list" style="display:grid;gap:6px"></div>
+      <div id="nana-automation-history" style="margin-top:9px;color:#8fa8c3;font-size:10px"></div>
+    </details>
     <div id="attach-preview"></div>
     <div id="input-row">
       <button class="icon-btn" onclick="triggerFile('chat-file','chat')" title="Attach file"><i class="ti ti-paperclip"></i></button>
@@ -929,6 +955,7 @@ async function nanaLogin(event){
     sessionStorage.setItem(NANAAI_TOKEN_KEY,d.token);
     input.value='';nanaSetAuthenticated(true);
     if(typeof restoreNanaMemory==='function')restoreNanaMemory();
+    window.NanaAutomation?.start();
     checkNoonPsalm23();
   }catch(e){err.textContent=e.message||'Unable to sign in. Please try again.';}
   finally{btn.disabled=false;btn.textContent='Sign in securely';}
@@ -952,7 +979,7 @@ async function checkNanaSession(){
   if(!token){nanaSetAuthenticated(false);return;}
   try{
     const r=await nanaFetch(NANAAI_API_ROOT+'/auth/me',{method:'GET'});
-    if(r.ok){nanaSetAuthenticated(true);if(typeof restoreNanaMemory==='function')restoreNanaMemory();if(typeof renderNanaWorkspaceAgents==='function')renderNanaWorkspaceAgents();checkNoonPsalm23();}
+    if(r.ok){nanaSetAuthenticated(true);if(typeof restoreNanaMemory==='function')restoreNanaMemory();if(typeof renderNanaWorkspaceAgents==='function')renderNanaWorkspaceAgents();window.NanaAutomation?.start();checkNoonPsalm23();}
     else nanaEndSession('Please sign in to continue.');
   }catch(e){nanaEndSession('Cannot reach NanaAI. Check your connection and try again.');}
 }
