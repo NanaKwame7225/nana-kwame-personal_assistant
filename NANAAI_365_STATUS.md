@@ -38,16 +38,18 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 | 11. AI models and providers | 213–230 | Partial | Gemini path and provider fallback foundations exist; live provider health, cost routing and comparative quality remain. |
 | 12. Voice and real-time interaction | 231–245 | Partial | Browser speech and transcription paths exist; full live voice conversation and interruption testing remain. |
 | 13. User interface and experience | 246–275 | Partial | Enterprise command-centre redesign is merged; post-merge browser smoke and live deployment/device/accessibility review remain. |
-| 14. Automation and proactive assistance | 276–290 | Pending | No complete automation-manager acceptance evidence recorded. |
+| 14. Automation and proactive assistance | 276–290 | Partial | Local-first automation centre supports one-time, daily and weekly reminders, optional browser notifications, manual task preparation and bounded local reminder history. It runs only while NanaAI is open; background delivery, calendar/email workflows, conditional triggers and automated external actions remain pending. |
 | 15. Security, infrastructure and reliability | 291–320 | Partial / Blocked | Security foundations and tests exist; production health, backups, restore, resource monitoring and infrastructure certification are blocked by unavailable hosting. |
 | 16. Software engineering and development intelligence | 321–340 | Partial | Git branches, PRs and CI checks exist; monolithic frontend architecture and documentation/refactoring remain. |
 | 17. Testing, QA and certification | 341–365 | Partial / In progress | Browser and backend acceptance suites exist; the full item-level matrix, production tests and final certification remain. |
 
 ## 365-item matrix
 
-- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register after this change: 59 Partial, 305 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means implementation evidence exists but full production acceptance is not yet certified.
+- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register after this change: 66 Partial, 298 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means implementation evidence exists but full production acceptance is not yet certified.
 
 ## Current PR evidence
+
+- Frontend PR #16 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/16`. Adds the local-first automation centre, one-time/daily/weekly reminders, notification controls, reminder history, safe manual task preparation, service-worker precache updates and expanded syntax/browser acceptance. A prior browser smoke run passed the reminder delivery and manual-preparation tests; final branch-head browser smoke is pending.
 
 - Backend PR #13 — merged as `cb8d5e80276e434f6cb230aa853ab4174b30252c`: deterministic orchestration policy, execution metadata, specialist status, and regression coverage preventing automatic DataMind/PharmIQ calls while paused. Backend CI, dependency audit, and API acceptance suite passed.
 - Frontend PR #15 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/15`. Adds the execution summary, whole-phrase workspace-agent matching, and explicit paused responses for `@datamind` / `@pharmiq`. Browser smoke is pending before merge.
