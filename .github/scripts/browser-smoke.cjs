@@ -284,7 +284,7 @@ const path = require('node:path');
 
     // Workspace agent manager: save a local specialist and verify a matching
     // natural-language task carries its configuration to the task endpoint.
-    await page.locator('#workspace-agent-manager summary').click();
+    await page.locator('#workspace-agent-manager > summary').click();
     await page.locator('#workspace-agent-name').fill('Payroll Manager');
     await page.locator('#workspace-agent-keywords').fill('payroll, wages');
     await page.locator('#workspace-agent-instructions').fill('Review payroll records, reconcile totals and flag exceptions.');
