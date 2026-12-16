@@ -1931,7 +1931,7 @@ function renderNanaAgentRunHistory(){
     const summary=document.createElement('summary');summary.textContent=String(run.task||'Agent task').slice(0,110)+' · '+new Date(run.createdAt).toLocaleString();summary.style.cssText='cursor:pointer;color:#9fdcff;font-size:10px';details.appendChild(summary);
     const meta=document.createElement('small');meta.textContent=(Number(run.specialistCount)||0)+' specialist perspectives · '+Math.max(0,Number(run.durationMs)||0)+' ms · '+(Number(run.researchSourceCount)||0)+' research sources';meta.style.cssText='display:block;margin:6px 0;color:#819bb7;font-size:9px';details.appendChild(meta);
     (Array.isArray(run.specialists)?run.specialists:[]).forEach(item=>{
-      const line=document.createElement('div');line.textContent=(item.status==='completed'?'✓ ':'! ')+String(item.role||'Specialist')+' — '+String(item.status||'unknown');line.style.cssText='padding:3px 0;color:'+(item.status==='completed'?'#9bd8b6':'#f0bd80')+';font-size:9px';details.appendChild(line);
+      const line=document.createElement('div');line.textContent=(item.status==='completed'?'✓ ':'! ')+String(item.role||'Specialist')+' — '+String(item.status||'unknown')+((item.assignedSubtasks||[]).length?' · '+item.assignedSubtasks.join('; '):'');line.style.cssText='padding:3px 0;color:'+(item.status==='completed'?'#9bd8b6':'#f0bd80')+';font-size:9px';details.appendChild(line);
     });
     root.appendChild(details);
   });
@@ -1948,7 +1948,7 @@ function recordNanaAgentExecution(task,data){
       durationMs:Number(data.execution?.durationMs)||0,
       specialistCount:Number(data.execution?.specialistCount)||0,
       researchSourceCount:Number(data.execution?.researchSourceCount)||0,
-      specialists:(Array.isArray(data.specialists)?data.specialists:[]).slice(0,24).map(item=>({role:String(item.role||'Specialist').slice(0,120),status:item.status==='completed'?'completed':'unavailable'}))
+      specialists:(Array.isArray(data.specialists)?data.specialists:[]).slice(0,24).map(item=>({role:String(item.role||'Specialist').slice(0,120),status:item.status==='completed'?'completed':'unavailable',assignedSubtasks:(Array.isArray(item.assignedSubtasks)?item.assignedSubtasks:[]).slice(0,6).map(step=>String(step.title||'').slice(0,140))}))
     });
     localStorage.setItem('nanaAgentRunHistoryV1',JSON.stringify(runs.slice(0,12)));
     renderNanaAgentRunHistory();
@@ -2124,7 +2124,20 @@ async function sendChat(){
           if(tr.status===404||tr.status>=500){useChatFallback=true;}
           else throw new Error(td?.error?.message||'Task workflow failed ('+tr.status+')');
         }else{
-          rmTyping();const deliverable=td.final||'Task workflow completed.';const taskBubble=addMsg('bot',deliverable);if(td.execution){const meta=document.createElement('div');meta.className='nana-execution-summary';const title=document.createElement('strong');title.textContent='WORKSPACE EXECUTION';meta.appendChild(title);const detail=document.createElement('span');const agents=Array.isArray(td.execution.selectedWorkspaceAgents)?td.execution.selectedWorkspaceAgents:[];detail.textContent=(Number(td.execution.specialistCount)||0)+' specialist perspectives · '+Math.max(0,Number(td.execution.durationMs)||0)+' ms'+(agents.length?' · Agents: '+agents.join(', '):'')+(Number(td.execution.researchSourceCount)>0?' · '+Number(td.execution.researchSourceCount)+' grounded sources':'');meta.appendChild(detail);
+          rmTyping();const deliverable=td.final||'Task workflow completed.';const taskBubble=addMsg('bot',deliverable);if(td.execution){const meta=document.createElement('div');meta.className='nana-execution-summary';const title=document.createElement('strong');title.textContent='WORKSPACE EXECUTION';meta.appendChild(title);const detail=document.createElement('span');const agents=Array.isArray(td.execution.selectedWorkspaceAgents)?td.execution.selectedWorkspaceAgents:[];detail.textContent=(Number(td.execution.specialistCount)||0)+' specialist perspectives · '+Math.max(0,Number(td.execution.durationMs)||0)+' ms'+(agents.length?' · Agents: '+agents.join(', '):'')+(Number(td.execution.delegatedSubtaskCount)>0?' · '+Number(td.execution.delegatedSubtaskCount)+' delegated subtasks':'')+(Number(td.execution.researchSourceCount)>0?' · '+Number(td.execution.researchSourceCount)+' grounded sources':'');meta.appendChild(detail);
+            const planSteps=Array.isArray(td.planSteps)?td.planSteps.slice(0,32):[];
+            if(planSteps.length){
+              const planLog=document.createElement('details');planLog.className='nana-delegated-plan';planLog.style.cssText='margin-top:8px;padding:8px;border:1px solid var(--nana-line);border-radius:8px;background:rgba(5,17,30,.35)';
+              const planSummary=document.createElement('summary');planSummary.textContent='Delegated execution plan · '+planSteps.length+' subtasks';planSummary.style.cssText='cursor:pointer;color:#9fdcff;font-size:10px;font-weight:700';planLog.appendChild(planSummary);
+              planSteps.forEach(step=>{
+                const item=document.createElement('div');item.style.cssText='padding:6px 0;border-top:1px solid rgba(120,151,196,.12)';
+                const heading=document.createElement('strong');heading.textContent=String(step.title||'Assigned subtask');heading.style.cssText='display:block;color:#dceaff;font-size:10px';
+                const owner=document.createElement('small');owner.textContent='Owner: '+String(step.ownerRole||'Unassigned');owner.style.cssText='display:block;color:#83c9ed;font-size:9px';
+                const objective=document.createElement('p');objective.textContent=String(step.objective||'').slice(0,500);objective.style.cssText='margin:3px 0 0;color:#aabbd0;font-size:10px;overflow-wrap:anywhere';
+                item.append(heading,owner,objective);planLog.appendChild(item);
+              });
+              meta.appendChild(planLog);
+            }
             const specialistReports=Array.isArray(td.specialists)?td.specialists:[];
             if(specialistReports.length){
               const completed=specialistReports.filter(item=>item.status==='completed').length;
@@ -2135,6 +2148,8 @@ async function sendChat(){
                 const entry=document.createElement('div');entry.style.cssText='padding:7px 0;border-top:1px solid rgba(120,151,196,.12)';
                 const heading=document.createElement('strong');heading.textContent=String(item.role||'Specialist');heading.style.cssText='display:block;color:#dceaff;font-size:10px';
                 const state=document.createElement('small');state.textContent=item.status==='completed'?'Completed':'Unavailable · fallback synthesis used';state.style.cssText='display:block;color:'+(item.status==='completed'?'#83d9b4':'#f0bd80')+';font-size:9px';
+                const assignments=Array.isArray(item.assignedSubtasks)?item.assignedSubtasks:[];
+                if(assignments.length){const assigned=document.createElement('small');assigned.textContent='Assigned: '+assignments.map(step=>step.title).join('; ');assigned.style.cssText='display:block;margin-top:3px;color:#83c9ed;font-size:9px';entry.appendChild(assigned);}
                 const report=document.createElement('p');report.textContent=String(item.report||'No report returned.').slice(0,900);report.style.cssText='margin:4px 0 0;color:#aabbd0;font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere';
                 entry.append(heading,state,report);workLog.appendChild(entry);
               });
