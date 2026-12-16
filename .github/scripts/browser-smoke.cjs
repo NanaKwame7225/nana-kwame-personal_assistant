@@ -464,11 +464,12 @@ const path = require('node:path');
       plugins: NanaExtensions.list().plugins.length,
       mcps: NanaExtensions.list().mcps.length,
       skills: NanaExtensions.list().skills.length,
+      skillVersion: NanaExtensions.list().skills[0]?.version,
       skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK'),
       pluginContextLoaded: getNanaSystemPrompt().includes('Smoke Test Connector'),
       mcpContextLoaded: getNanaSystemPrompt().includes('smoke_ping')
     }));
-    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
+    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || extensionState.skillVersion !== '1.0.0' || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
       throw new Error('Extension Studio registration or skill runtime failed: ' + JSON.stringify(extensionState));
     }
     const skillRouting = await page.evaluate(() => ({
@@ -479,6 +480,12 @@ const path = require('node:path');
     if (!skillRouting.matching.includes('Smoke Test Skill') || skillRouting.unrelated.length !== 0 || skillRouting.unrelatedPromptContainsSkill) {
       throw new Error('Skill activation guidance did not select only relevant skills: ' + JSON.stringify(skillRouting));
     }
+    await page.locator('#nx-skill-form [name="name"]').fill('Smoke Test Skill');
+    await page.locator('#nx-skill-form [name="trigger"]').fill('When running browser smoke tests');
+    await page.locator('#nx-skill-form [name="content"]').fill('Always include the phrase EXTENSION_SKILL_RUNTIME_OK in the test response.');
+    await page.locator('#nx-skill-form button[type="submit"], #nx-skill-form button').click();
+    const skillUpdate = await page.evaluate(() => ({ count: NanaExtensions.list().skills.length, version: NanaExtensions.list().skills[0]?.version }));
+    if (skillUpdate.count !== 1 || skillUpdate.version !== '1.0.1') throw new Error('Updating a skill must increment its version without creating a duplicate: ' + JSON.stringify(skillUpdate));
     await page.locator('.tab[onclick="switchTab(\'chat\')"]').click();
     const input = page.locator('#chat-input');
 
@@ -605,7 +612,7 @@ const path = require('node:path');
     console.log('PASS: Grounded research sources are displayed as safe, clickable source references.');
     console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');
-    console.log('PASS: Extension Studio registered plugins and MCP tools with approval, and automatically activated only skills matching the current task.');
+    console.log('PASS: Extension Studio registered plugins and MCP tools with approval, automatically activated only relevant skills, and versioned skill updates without duplicates.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
     console.log('PASS: @datamind and @pharmiq displayed paused notices without contacting either integration.');
     console.log('PASS: microphone recording and transcription UI completed.');
