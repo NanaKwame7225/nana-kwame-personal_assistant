@@ -470,13 +470,28 @@ const path = require('node:path');
       plugins: NanaExtensions.list().plugins.length,
       mcps: NanaExtensions.list().mcps.length,
       skills: NanaExtensions.list().skills.length,
+      skillVersion: NanaExtensions.list().skills[0]?.version,
       skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK'),
       pluginContextLoaded: getNanaSystemPrompt().includes('Smoke Test Connector'),
       mcpContextLoaded: getNanaSystemPrompt().includes('smoke_ping')
     }));
-    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
+    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || extensionState.skillVersion !== '1.0.0' || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
       throw new Error('Extension Studio registration or skill runtime failed: ' + JSON.stringify(extensionState));
     }
+    const skillRouting = await page.evaluate(() => ({
+      matching: NanaExtensions.getSkillInstructions('Please run browser smoke tests now.').map(skill => skill.name),
+      unrelated: NanaExtensions.getSkillInstructions('What is the capital of Ghana?').map(skill => skill.name),
+      unrelatedPromptContainsSkill: getNanaSystemPrompt('What is the capital of Ghana?').includes('EXTENSION_SKILL_RUNTIME_OK')
+    }));
+    if (!skillRouting.matching.includes('Smoke Test Skill') || skillRouting.unrelated.length !== 0 || skillRouting.unrelatedPromptContainsSkill) {
+      throw new Error('Skill activation guidance did not select only relevant skills: ' + JSON.stringify(skillRouting));
+    }
+    await page.locator('#nx-skill-form [name="name"]').fill('Smoke Test Skill');
+    await page.locator('#nx-skill-form [name="trigger"]').fill('When running browser smoke tests');
+    await page.locator('#nx-skill-form [name="content"]').fill('Always include the phrase EXTENSION_SKILL_RUNTIME_OK in the test response.');
+    await page.locator('#nx-skill-form button[type="submit"], #nx-skill-form button').click();
+    const skillUpdate = await page.evaluate(() => ({ count: NanaExtensions.list().skills.length, version: NanaExtensions.list().skills[0]?.version }));
+    if (skillUpdate.count !== 1 || skillUpdate.version !== '1.0.1') throw new Error('Updating a skill must increment its version without creating a duplicate: ' + JSON.stringify(skillUpdate));
     await page.locator('.tab[onclick="switchTab(\'chat\')"]').click();
     const input = page.locator('#chat-input');
 
