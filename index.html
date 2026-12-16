@@ -1468,8 +1468,16 @@ function persistNanaMemory(){
   // Recover gracefully from browser storage quotas by retaining the newest memories.
   while(archive.length){
     const index=buildNanaMemoryIndex(archive);
-    if(write('nanaMemoryArchiveV1',archive)&&write('nanaMemoryIndexV1',index))break;
-    archive=archive.slice(Math.max(1,Math.ceil(archive.length/5)));
+    // The archive is the source of truth. If it fits but the derived index
+    // does not, keep every saved memory and rebuild the index on next read.
+    if(!write('nanaMemoryArchiveV1',archive)){
+      archive=archive.slice(Math.max(1,Math.ceil(archive.length/5)));
+      continue;
+    }
+    if(!write('nanaMemoryIndexV1',index)){
+      try{localStorage.removeItem('nanaMemoryIndexV1');}catch(e){}
+    }
+    break;
   }
   // Keep the durable IndexedDB mirror in sync with every saved conversation.
   try{if(typeof nanaMirrorLocalState==='function')nanaMirrorLocalState();}catch(e){console.warn('NanaCore memory mirror skipped:',e);}
