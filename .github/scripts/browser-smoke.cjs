@@ -224,6 +224,36 @@ const path = require('node:path');
     });
     if (!indexedDbArchiveRestoreCheck) throw new Error('Memory archive was not restored from IndexedDB after browser storage loss.');
 
+    const memoryQuotaRecoveryCheck = await page.evaluate(async () => {
+      const originalSetItem = Storage.prototype.setItem;
+      const fixture = Array.from({ length: 12 }, (_, i) => ({
+        id: 'quota-memory-' + i,
+        role: 'user',
+        content: 'Preserve quota recovery memory record ' + i,
+        savedAt: new Date(Date.now() - i * 1000).toISOString()
+      }));
+      localStorage.setItem('nanaMemoryArchiveV1', JSON.stringify(fixture));
+      localStorage.setItem('nanaMemoryIndexV1', JSON.stringify({ stale: ['old'] }));
+      chatHist = [{ role: 'user', content: 'Newest quota recovery memory record.' }];
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'nanaMemoryIndexV1') {
+          const error = new DOMException('Synthetic storage quota exceeded', 'QuotaExceededError');
+          throw error;
+        }
+        return originalSetItem.call(this, key, value);
+      };
+      try {
+        persistNanaMemory();
+        const saved = JSON.parse(localStorage.getItem('nanaMemoryArchiveV1') || '[]');
+        return { count: saved.length, hasNewest: saved.some(item => item.content.includes('Newest quota recovery memory record.')) };
+      } finally {
+        Storage.prototype.setItem = originalSetItem;
+      }
+    });
+    if (memoryQuotaRecoveryCheck.count < 10 || !memoryQuotaRecoveryCheck.hasNewest) {
+      throw new Error('Memory archive was truncated when only the derived index exceeded quota: ' + JSON.stringify(memoryQuotaRecoveryCheck));
+    }
+
 
 
 

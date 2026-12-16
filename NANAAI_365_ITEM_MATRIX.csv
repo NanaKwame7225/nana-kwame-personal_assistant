@@ -1,0 +1,366 @@
+number,phase,upgrade,status,evidence_or_limitation
+1,"Phase 1 — Intelligence, reasoning and understanding",Improve general reasoning accuracy,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+2,"Phase 1 — Intelligence, reasoning and understanding",Improve multi-step problem solving,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+3,"Phase 1 — Intelligence, reasoning and understanding",Understand technical terminology,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+4,"Phase 1 — Intelligence, reasoning and understanding",Interpret acronyms and abbreviations,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+5,"Phase 1 — Intelligence, reasoning and understanding",Understand industry-specific language,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+6,"Phase 1 — Intelligence, reasoning and understanding",Resolve ambiguous questions intelligently,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+7,"Phase 1 — Intelligence, reasoning and understanding",Identify the user's actual objective,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+8,"Phase 1 — Intelligence, reasoning and understanding",Ask for clarification only when necessary,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+9,"Phase 1 — Intelligence, reasoning and understanding",Distinguish facts from assumptions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+10,"Phase 1 — Intelligence, reasoning and understanding",Avoid inventing information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+11,"Phase 1 — Intelligence, reasoning and understanding",Improve mathematical reasoning,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+12,"Phase 1 — Intelligence, reasoning and understanding",Improve logical reasoning,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+13,"Phase 1 — Intelligence, reasoning and understanding",Improve contextual understanding,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+14,"Phase 1 — Intelligence, reasoning and understanding",Understand follow-up questions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+15,"Phase 1 — Intelligence, reasoning and understanding",Maintain context across long conversations,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+16,"Phase 1 — Intelligence, reasoning and understanding",Break complex tasks into manageable steps,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+17,"Phase 1 — Intelligence, reasoning and understanding",Select the appropriate reasoning depth,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+18,"Phase 1 — Intelligence, reasoning and understanding",Verify important conclusions before responding,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+19,"Phase 1 — Intelligence, reasoning and understanding",Explain difficult concepts clearly,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+20,"Phase 1 — Intelligence, reasoning and understanding",Improve professional communication and answer quality,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+21,Phase 2 — Intelligent multi-agent orchestration,Build a central agent orchestrator,Partial,Core orchestration route exists; acceptance and failure-recovery tests pass with mocked provider.
+22,Phase 2 — Intelligent multi-agent orchestration,Classify incoming user requests,Partial,Simple/direct versus orchestration routing exists; task routing has acceptance coverage.
+23,Phase 2 — Intelligent multi-agent orchestration,Select the most suitable specialist agent,Partial,Domain and workspace specialist selection exists; routing tests pass with mocked provider.
+24,Phase 2 — Intelligent multi-agent orchestration,Allow multiple agents to collaborate,Partial,Specialists execute in parallel; workflow acceptance passes with mocked provider.
+25,Phase 2 — Intelligent multi-agent orchestration,Delegate subtasks between agents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+26,Phase 2 — Intelligent multi-agent orchestration,Share relevant context between agents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+27,Phase 2 — Intelligent multi-agent orchestration,Prevent duplicate agent execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+28,Phase 2 — Intelligent multi-agent orchestration,Prioritise the best agent for each task,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+29,Phase 2 — Intelligent multi-agent orchestration,Route tasks based on capability,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+30,Phase 2 — Intelligent multi-agent orchestration,Route tasks based on cost and speed,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+31,Phase 2 — Intelligent multi-agent orchestration,Introduce agent execution timeouts,Partial,Request cancellation and provider timeout signals exist; end-to-end orchestration timeout coverage remains incomplete.
+32,Phase 2 — Intelligent multi-agent orchestration,Add automatic retry and recovery,Partial,Transient specialist retry exists; mocked specialist-failure recovery passes.
+33,Phase 2 — Intelligent multi-agent orchestration,Detect agent failures,Partial,Specialist failures are detected and reported; mocked failure path passes.
+34,Phase 2 — Intelligent multi-agent orchestration,Switch to a suitable fallback agent,Partial,Other specialist reports continue when one specialist is unavailable; fallback coverage is partial.
+35,Phase 2 — Intelligent multi-agent orchestration,Combine outputs from multiple agents,Partial,Specialist reports are combined in final synthesis; mocked workflow passes.
+36,Phase 2 — Intelligent multi-agent orchestration,Validate specialist-agent responses,Partial,Validation stage reviews specialist outputs; mocked workflow passes.
+37,Phase 2 — Intelligent multi-agent orchestration,Track agent execution history,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+38,Phase 2 — Intelligent multi-agent orchestration,Display which agents are working,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+39,Phase 2 — Intelligent multi-agent orchestration,Allow manual agent selection,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+40,Phase 2 — Intelligent multi-agent orchestration,Measure orchestration accuracy and speed,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+41,"Phase 3 — MCPs, plugins and skills",Build a central MCP manager,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+42,"Phase 3 — MCPs, plugins and skills",Support adding MCP servers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+43,"Phase 3 — MCPs, plugins and skills",Support removing MCP servers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+44,"Phase 3 — MCPs, plugins and skills",Support editing MCP configurations,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+45,"Phase 3 — MCPs, plugins and skills",Discover available MCP tools automatically,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+46,"Phase 3 — MCPs, plugins and skills",Read MCP tool descriptions and schemas,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+47,"Phase 3 — MCPs, plugins and skills",Invoke the correct MCP tool automatically,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+48,"Phase 3 — MCPs, plugins and skills",Support Streamable HTTP MCP,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+49,"Phase 3 — MCPs, plugins and skills",Support other compatible MCP transports,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+50,"Phase 3 — MCPs, plugins and skills",Handle MCP authentication securely,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+51,"Phase 3 — MCPs, plugins and skills",Monitor MCP connection health,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+52,"Phase 3 — MCPs, plugins and skills",Recover failed MCP connections,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+53,"Phase 3 — MCPs, plugins and skills",Introduce a plugin registry,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+54,"Phase 3 — MCPs, plugins and skills",Install compatible plugins,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+55,"Phase 3 — MCPs, plugins and skills",Enable and disable plugins,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+56,"Phase 3 — MCPs, plugins and skills",Manage plugin permissions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+57,"Phase 3 — MCPs, plugins and skills",Introduce a skills registry,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+58,"Phase 3 — MCPs, plugins and skills",Create custom skills,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+59,"Phase 3 — MCPs, plugins and skills",Import external skills,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+60,"Phase 3 — MCPs, plugins and skills",Activate skills based on user intent,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+61,"Phase 3 — MCPs, plugins and skills",Allow skills to invoke other skills,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+62,"Phase 3 — MCPs, plugins and skills",Prevent conflicting skills,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+63,"Phase 3 — MCPs, plugins and skills",Track skill versions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+64,"Phase 3 — MCPs, plugins and skills",Validate skill instructions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+65,"Phase 3 — MCPs, plugins and skills",Introduce reusable workflow templates,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+66,"Phase 3 — MCPs, plugins and skills",Provide a plugin and MCP management interface,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+67,"Phase 3 — MCPs, plugins and skills",Display plugin execution status,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+68,"Phase 3 — MCPs, plugins and skills",Record plugin errors,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+69,"Phase 3 — MCPs, plugins and skills",Add user approval for sensitive actions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+70,"Phase 3 — MCPs, plugins and skills",Test real MCP and plugin execution end to end,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+71,Phase 4 — Web research and information retrieval,Add intelligent web search,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+72,Phase 4 — Web research and information retrieval,Search multiple sources when appropriate,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+73,Phase 4 — Web research and information retrieval,Retrieve and read webpages,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+74,Phase 4 — Web research and information retrieval,Extract relevant information from pages,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+75,Phase 4 — Web research and information retrieval,Compare information across sources,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+76,Phase 4 — Web research and information retrieval,Identify unreliable sources,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+77,Phase 4 — Web research and information retrieval,Prioritise authoritative sources,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+78,Phase 4 — Web research and information retrieval,Detect outdated information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+79,Phase 4 — Web research and information retrieval,Include citations and source links,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+80,Phase 4 — Web research and information retrieval,Summarise research findings,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+81,Phase 4 — Web research and information retrieval,Support deep research workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+82,Phase 4 — Web research and information retrieval,Research companies and organisations,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+83,Phase 4 — Web research and information retrieval,Research people and professional profiles,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+84,Phase 4 — Web research and information retrieval,Research products and services,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+85,Phase 4 — Web research and information retrieval,Research academic publications,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+86,Phase 4 — Web research and information retrieval,Read and summarise PDFs,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+87,Phase 4 — Web research and information retrieval,Extract structured information from documents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+88,Phase 4 — Web research and information retrieval,Preserve source references in reports,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+89,Phase 4 — Web research and information retrieval,Distinguish current information from historical information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+90,Phase 4 — Web research and information retrieval,Test research accuracy and source quality,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+91,Phase 5 — Autonomous execution and task management,Introduce an intelligent task planner,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+92,Phase 5 — Autonomous execution and task management,Convert requests into executable tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+93,Phase 5 — Autonomous execution and task management,Break tasks into subtasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+94,Phase 5 — Autonomous execution and task management,Identify dependencies between subtasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+95,Phase 5 — Autonomous execution and task management,Create execution plans,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+96,Phase 5 — Autonomous execution and task management,Execute approved plans,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+97,Phase 5 — Autonomous execution and task management,Monitor task progress,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+98,Phase 5 — Autonomous execution and task management,Resume interrupted tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+99,Phase 5 — Autonomous execution and task management,Recover from failed steps,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+100,Phase 5 — Autonomous execution and task management,Maintain task state,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+101,Phase 5 — Autonomous execution and task management,Support multi-step browser workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+102,Phase 5 — Autonomous execution and task management,Support approved computer-use workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+103,Phase 5 — Autonomous execution and task management,Interact with supported applications,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+104,Phase 5 — Autonomous execution and task management,Fill forms with user-authorised information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+105,Phase 5 — Autonomous execution and task management,Download and organise files,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+106,Phase 5 — Autonomous execution and task management,Upload files when authorised,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+107,Phase 5 — Autonomous execution and task management,Perform repetitive administrative tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+108,Phase 5 — Autonomous execution and task management,Introduce approval checkpoints,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+109,Phase 5 — Autonomous execution and task management,Prevent unauthorised external actions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+110,Phase 5 — Autonomous execution and task management,Provide task completion reports,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+111,Phase 5 — Autonomous execution and task management,Maintain an execution audit trail,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+112,Phase 5 — Autonomous execution and task management,Support scheduled task execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+113,Phase 5 — Autonomous execution and task management,Support background task monitoring,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+114,Phase 5 — Autonomous execution and task management,Test autonomous workflows safely,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+115,Phase 6 — Persistent memory and personalisation,Build a persistent memory architecture,Partial,Local persistent memory architecture exists with localStorage and IndexedDB mirror.
+116,Phase 6 — Persistent memory and personalisation,Store useful user preferences,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+117,Phase 6 — Persistent memory and personalisation,Store approved project context,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+118,Phase 6 — Persistent memory and personalisation,Store ongoing task information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+119,Phase 6 — Persistent memory and personalisation,Retrieve relevant memories automatically,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+120,Phase 6 — Persistent memory and personalisation,Search memory semantically,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+121,Phase 6 — Persistent memory and personalisation,Improve memory indexing,Partial,Memory index rebuild and quota-failure recovery are covered by browser smoke tests.
+122,Phase 6 — Persistent memory and personalisation,Prevent duplicate memories,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+123,Phase 6 — Persistent memory and personalisation,Rank memories by relevance,Partial,Memory retrieval ranking uses relevance signals; ranking quality needs a broader evaluation set.
+124,Phase 6 — Persistent memory and personalisation,Track memory timestamps,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+125,Phase 6 — Persistent memory and personalisation,Distinguish temporary from long-term context,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+126,Phase 6 — Persistent memory and personalisation,Update outdated memories,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+127,Phase 6 — Persistent memory and personalisation,Resolve conflicting memories,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+128,Phase 6 — Persistent memory and personalisation,Allow users to inspect remembered information,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+129,Phase 6 — Persistent memory and personalisation,Allow users to correct memory,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+130,Phase 6 — Persistent memory and personalisation,Support user-requested memory deletion,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+131,Phase 6 — Persistent memory and personalisation,Respect privacy and sensitive-data restrictions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+132,Phase 6 — Persistent memory and personalisation,Retrieve project-specific memory,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+133,Phase 6 — Persistent memory and personalisation,Improve cross-session continuity,Partial,Memory archive and IndexedDB restore support cross-session continuity; broader device testing remains.
+134,Phase 6 — Persistent memory and personalisation,Test memory retrieval accuracy,Partial,Memory retrieval and recovery have targeted browser acceptance tests; full accuracy evaluation remains.
+135,"Phase 7 — Files, documents and productivity",Improve file upload reliability,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+136,"Phase 7 — Files, documents and productivity",Support common document formats,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+137,"Phase 7 — Files, documents and productivity",Support PDF extraction,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+138,"Phase 7 — Files, documents and productivity",Support Word document extraction,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+139,"Phase 7 — Files, documents and productivity",Support Excel workbook extraction,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+140,"Phase 7 — Files, documents and productivity",Support PowerPoint extraction,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+141,"Phase 7 — Files, documents and productivity",Support CSV processing,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+142,"Phase 7 — Files, documents and productivity",Support image analysis,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+143,"Phase 7 — Files, documents and productivity",Support multiple-file uploads,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+144,"Phase 7 — Files, documents and productivity",Support large-file handling,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+145,"Phase 7 — Files, documents and productivity",Introduce intelligent file classification,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+146,"Phase 7 — Files, documents and productivity",Search uploaded documents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+147,"Phase 7 — Files, documents and productivity",Search across multiple documents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+148,"Phase 7 — Files, documents and productivity",Summarise documents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+149,"Phase 7 — Files, documents and productivity",Compare document versions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+150,"Phase 7 — Files, documents and productivity",Extract tables from documents,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+151,"Phase 7 — Files, documents and productivity",Generate Word documents,Partial,DOCX generation is implemented and covered by startup artifact signature self-test.
+152,"Phase 7 — Files, documents and productivity",Generate Excel workbooks,Partial,XLSX generation is implemented and covered by startup artifact self-test plus API byte validation.
+153,"Phase 7 — Files, documents and productivity",Generate PowerPoint presentations,Partial,PPTX generation is implemented and covered by startup artifact signature self-test.
+154,"Phase 7 — Files, documents and productivity",Generate PDF reports,Partial,PDF generation is implemented and covered by startup artifact signature self-test and browser download smoke.
+155,"Phase 7 — Files, documents and productivity",Generate CSV files,Partial,CSV generation is implemented and covered by startup artifact signature self-test and browser download smoke.
+156,"Phase 7 — Files, documents and productivity",Improve document formatting,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+157,"Phase 7 — Files, documents and productivity",Provide reliable file downloads,Partial,Browser smoke exercises generated-file download; broader formats/devices remain.
+158,"Phase 7 — Files, documents and productivity",Test file generation and retrieval end to end,Partial,Basic artifact self-tests and API/browser checks pass; large/malformed file cases remain.
+159,Phase 8 — DataMind integration,Establish reliable DataMind connectivity,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+160,Phase 8 — DataMind integration,Integrate DataMind as a callable agent,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+161,Phase 8 — DataMind integration,Route analytics requests to DataMind,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+162,Phase 8 — DataMind integration,Route business intelligence requests to DataMind,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+163,Phase 8 — DataMind integration,Route data-analysis tasks to DataMind,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+164,Phase 8 — DataMind integration,Support natural-language data questions,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+165,Phase 8 — DataMind integration,Support structured data queries,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+166,Phase 8 — DataMind integration,Support spreadsheet analysis,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+167,Phase 8 — DataMind integration,Support database analysis,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+168,Phase 8 — DataMind integration,Support data cleaning workflows,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+169,Phase 8 — DataMind integration,Support data transformation,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+170,Phase 8 — DataMind integration,Support statistical analysis,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+171,Phase 8 — DataMind integration,Generate analytical charts,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+172,Phase 8 — DataMind integration,Generate dashboards,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+173,Phase 8 — DataMind integration,Generate business reports,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+174,Phase 8 — DataMind integration,Explain analytical findings,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+175,Phase 8 — DataMind integration,Validate analytical calculations,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+176,Phase 8 — DataMind integration,Preserve analytical source references,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+177,Phase 8 — DataMind integration,Display DataMind execution status,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+178,Phase 8 — DataMind integration,Open DataMind in its standalone page,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+179,Phase 8 — DataMind integration,Return DataMind results to NanaAI,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+180,Phase 8 — DataMind integration,Test the complete NanaAI–DataMind workflow,Out of scope this sprint,DataMind implementation and integration testing are excluded from this sprint.
+181,Phase 9 — PharmIQ integration,Restore reliable PharmIQ availability,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+182,Phase 9 — PharmIQ integration,Establish secure PharmIQ connectivity,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+183,Phase 9 — PharmIQ integration,Integrate PharmIQ as a callable agent,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+184,Phase 9 — PharmIQ integration,Route relevant pharmacy requests to PharmIQ,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+185,Phase 9 — PharmIQ integration,Support medicine-information queries,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+186,Phase 9 — PharmIQ integration,Support medicine terminology,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+187,Phase 9 — PharmIQ integration,Support medicine classification,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+188,Phase 9 — PharmIQ integration,Support drug-interaction information,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+189,Phase 9 — PharmIQ integration,Support pharmacy knowledge retrieval,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+190,Phase 9 — PharmIQ integration,Preserve clinical and pharmaceutical safety boundaries,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+191,Phase 9 — PharmIQ integration,Provide appropriate source references,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+192,Phase 9 — PharmIQ integration,Display PharmIQ execution status,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+193,Phase 9 — PharmIQ integration,Open PharmIQ in its standalone page,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+194,Phase 9 — PharmIQ integration,Return PharmIQ results to NanaAI,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+195,Phase 9 — PharmIQ integration,Test the complete NanaAI–PharmIQ workflow,Out of scope this sprint,PharmIQ implementation and integration testing are excluded from this sprint.
+196,Phase 10 — Local AI and offline capabilities,Establish a reliable local AI engine,Partial,Local engine bridge exists; live local model availability and performance remain unverified.
+197,Phase 10 — Local AI and offline capabilities,Detect local model availability,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+198,Phase 10 — Local AI and offline capabilities,Support Ollama integration,Partial,Ollama bridge is covered with a mocked local engine; real local installation remains unverified.
+199,Phase 10 — Local AI and offline capabilities,Support compatible local models,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+200,Phase 10 — Local AI and offline capabilities,Improve local model selection,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+201,Phase 10 — Local AI and offline capabilities,Configure model resource limits,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+202,Phase 10 — Local AI and offline capabilities,Improve cold-start performance,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+203,Phase 10 — Local AI and offline capabilities,Improve warm-start performance,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+204,Phase 10 — Local AI and offline capabilities,Support local embeddings,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+205,Phase 10 — Local AI and offline capabilities,Build a local knowledge index,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+206,Phase 10 — Local AI and offline capabilities,Support local document retrieval,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+207,Phase 10 — Local AI and offline capabilities,Enable offline conversations where feasible,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+208,Phase 10 — Local AI and offline capabilities,Provide cloud-to-local fallback,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+209,Phase 10 — Local AI and offline capabilities,Provide local-to-cloud fallback,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+210,Phase 10 — Local AI and offline capabilities,Protect local data,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+211,Phase 10 — Local AI and offline capabilities,Monitor local engine health,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+212,Phase 10 — Local AI and offline capabilities,Benchmark local and cloud performance,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+213,Phase 11 — AI models and providers,Build a central model-provider manager,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+214,Phase 11 — AI models and providers,Support Gemini,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+215,Phase 11 — AI models and providers,Support OpenAI-compatible providers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+216,Phase 11 — AI models and providers,Support Claude where configured,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+217,Phase 11 — AI models and providers,Support additional compatible models,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+218,Phase 11 — AI models and providers,Implement intelligent model routing,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+219,Phase 11 — AI models and providers,Select models by task complexity,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+220,Phase 11 — AI models and providers,Select models by cost,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+221,Phase 11 — AI models and providers,Select models by speed,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+222,Phase 11 — AI models and providers,Support fallback model providers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+223,Phase 11 — AI models and providers,Detect provider outages,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+224,Phase 11 — AI models and providers,Handle API rate limits,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+225,Phase 11 — AI models and providers,Handle expired credentials,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+226,Phase 11 — AI models and providers,Monitor token usage,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+227,Phase 11 — AI models and providers,Reduce unnecessary model calls,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+228,Phase 11 — AI models and providers,Compare model output quality,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+229,Phase 11 — AI models and providers,Allow administrator model configuration,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+230,Phase 11 — AI models and providers,Benchmark model selection accuracy,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+231,Phase 12 — Voice and real-time interaction,Improve voice input,Partial,Browser voice input path exists; full live voice interaction remains unverified.
+232,Phase 12 — Voice and real-time interaction,Improve speech recognition,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+233,Phase 12 — Voice and real-time interaction,Support natural voice conversations,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+234,Phase 12 — Voice and real-time interaction,Improve text-to-speech,Partial,Speech synthesis path exists; voice/device compatibility requires further testing.
+235,Phase 12 — Voice and real-time interaction,Support voice selection,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+236,Phase 12 — Voice and real-time interaction,Allow interruption during speech,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+237,Phase 12 — Voice and real-time interaction,Allow interruption during AI responses,Partial,Stop cancellation is tested against a controlled stream; real provider interruption remains.
+238,Phase 12 — Voice and real-time interaction,Improve streaming reliability,Partial,SSE streaming path passes controlled backend and browser smoke tests.
+239,Phase 12 — Voice and real-time interaction,Add pause and resume controls,Partial,Pause/resume passes controlled browser smoke test; long-running/background cases remain.
+240,Phase 12 — Voice and real-time interaction,Add stop-generation controls,Partial,Stop-generation passes controlled browser smoke test; real provider disconnect cases remain.
+241,Phase 12 — Voice and real-time interaction,Display live transcription,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+242,Phase 12 — Voice and real-time interaction,Support voice-command task execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+243,Phase 12 — Voice and real-time interaction,Improve microphone permission handling,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+244,Phase 12 — Voice and real-time interaction,Support appropriate voice fallback,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+245,Phase 12 — Voice and real-time interaction,Test voice interaction end to end,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+246,Phase 13 — User interface and experience,Improve the overall NanaAI interface,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+247,Phase 13 — User interface and experience,Preserve NanaAI's identity and branding,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+248,Phase 13 — User interface and experience,Create a professional dashboard,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+249,Phase 13 — User interface and experience,Improve navigation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+250,Phase 13 — User interface and experience,Improve the left sidebar,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+251,Phase 13 — User interface and experience,Improve reading-space width,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+252,Phase 13 — User interface and experience,Ensure responses begin at the top,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+253,Phase 13 — User interface and experience,Improve typography,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+254,Phase 13 — User interface and experience,Improve text contrast,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+255,Phase 13 — User interface and experience,Improve spacing and alignment,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+256,Phase 13 — User interface and experience,Improve message presentation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+257,Phase 13 — User interface and experience,Improve code formatting,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+258,Phase 13 — User interface and experience,Improve table formatting,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+259,Phase 13 — User interface and experience,Improve citation presentation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+260,Phase 13 — User interface and experience,Improve file attachment presentation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+261,Phase 13 — User interface and experience,Improve the chat composer,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+262,Phase 13 — User interface and experience,Make Enter send messages,Partial,Enter-to-send is covered by browser smoke test.
+263,Phase 13 — User interface and experience,Add a reliable Stop button,Partial,Stop control passes controlled browser smoke test.
+264,Phase 13 — User interface and experience,Add a reliable Pause button,Partial,Pause/resume control passes controlled browser smoke test.
+265,Phase 13 — User interface and experience,Improve mobile responsiveness,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+266,Phase 13 — User interface and experience,Improve tablet responsiveness,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+267,Phase 13 — User interface and experience,Improve desktop responsiveness,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+268,Phase 13 — User interface and experience,Improve accessibility,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+269,Phase 13 — User interface and experience,Add Fast Response mode,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+270,Phase 13 — User interface and experience,Add Deep Analysis mode,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+271,Phase 13 — User interface and experience,Add Professional response style,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+272,Phase 13 — User interface and experience,Improve agent visibility,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+273,Phase 13 — User interface and experience,Improve settings and controls,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+274,Phase 13 — User interface and experience,Add meaningful loading and progress indicators,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+275,Phase 13 — User interface and experience,Test the interface across devices,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+276,Phase 14 — Automation and proactive assistance,Introduce a central automation manager,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+277,Phase 14 — Automation and proactive assistance,Support scheduled tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+278,Phase 14 — Automation and proactive assistance,Support recurring tasks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+279,Phase 14 — Automation and proactive assistance,Support reminders,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+280,Phase 14 — Automation and proactive assistance,Support daily routines,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+281,Phase 14 — Automation and proactive assistance,Support calendar-based workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+282,Phase 14 — Automation and proactive assistance,Support approved email workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+283,Phase 14 — Automation and proactive assistance,Support notification delivery,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+284,Phase 14 — Automation and proactive assistance,Support task monitoring,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+285,Phase 14 — Automation and proactive assistance,Support conditional automation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+286,Phase 14 — Automation and proactive assistance,Support workflow templates,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+287,Phase 14 — Automation and proactive assistance,Support user-defined triggers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+288,Phase 14 — Automation and proactive assistance,Add automation approval controls,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+289,Phase 14 — Automation and proactive assistance,Maintain automation execution history,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+290,Phase 14 — Automation and proactive assistance,Test scheduled and recurring workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+291,"Phase 15 — Security, infrastructure and reliability",Audit the complete application architecture,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+292,"Phase 15 — Security, infrastructure and reliability",Secure API endpoints,Partial,Protected API routes and owner-auth middleware exist; full endpoint threat audit remains.
+293,"Phase 15 — Security, infrastructure and reliability",Secure user authentication,Partial,Owner login and protected-route acceptance tests pass in isolated test environment; production config is blocked.
+294,"Phase 15 — Security, infrastructure and reliability",Improve session management,Partial,Signed owner session and expiry validation exist; broader session abuse tests remain.
+295,"Phase 15 — Security, infrastructure and reliability",Protect API credentials,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+296,"Phase 15 — Security, infrastructure and reliability",Use secure environment variables,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+297,"Phase 15 — Security, infrastructure and reliability",Improve authorisation controls,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+298,"Phase 15 — Security, infrastructure and reliability",Implement role-based permissions,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+299,"Phase 15 — Security, infrastructure and reliability",Improve rate limiting,Partial,Per-route rate limiting exists; sustained and distributed load tests remain.
+300,"Phase 15 — Security, infrastructure and reliability",Improve input validation,Partial,Agent task length validation is tested; full payload schema and fuzz testing remain.
+301,"Phase 15 — Security, infrastructure and reliability",Prevent common injection attacks,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+302,"Phase 15 — Security, infrastructure and reliability",Improve cross-origin security,Partial,CORS allow-list is tested against an untrusted origin; browser preflight matrix remains.
+303,"Phase 15 — Security, infrastructure and reliability",Improve security headers,Partial,Security headers are asserted in backend acceptance tests.
+304,"Phase 15 — Security, infrastructure and reliability",Secure file uploads,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+305,"Phase 15 — Security, infrastructure and reliability",Secure file downloads,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+306,"Phase 15 — Security, infrastructure and reliability",Protect sensitive logs,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+307,"Phase 15 — Security, infrastructure and reliability",Improve error handling,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+308,"Phase 15 — Security, infrastructure and reliability",Improve server health monitoring,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+309,"Phase 15 — Security, infrastructure and reliability",Improve uptime monitoring,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+310,"Phase 15 — Security, infrastructure and reliability",Improve deployment reliability,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+311,"Phase 15 — Security, infrastructure and reliability",Improve Render configuration,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+312,"Phase 15 — Security, infrastructure and reliability",Improve database connection management,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+313,"Phase 15 — Security, infrastructure and reliability",Implement reliable backup procedures,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+314,"Phase 15 — Security, infrastructure and reliability",Test restoration and recovery,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+315,"Phase 15 — Security, infrastructure and reliability",Monitor resource consumption,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+316,"Phase 15 — Security, infrastructure and reliability",Improve service restart handling,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+317,"Phase 15 — Security, infrastructure and reliability",Improve application logging,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+318,"Phase 15 — Security, infrastructure and reliability",Add security incident monitoring,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+319,"Phase 15 — Security, infrastructure and reliability",Perform a full security audit,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+320,"Phase 15 — Security, infrastructure and reliability",Complete infrastructure reliability testing,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+321,Phase 16 — Software engineering and development intelligence,Establish a clean application architecture,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+322,Phase 16 — Software engineering and development intelligence,Improve frontend code organisation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+323,Phase 16 — Software engineering and development intelligence,Improve backend code organisation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+324,Phase 16 — Software engineering and development intelligence,Remove duplicated code,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+325,Phase 16 — Software engineering and development intelligence,Improve reusable components,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+326,Phase 16 — Software engineering and development intelligence,Improve API documentation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+327,Phase 16 — Software engineering and development intelligence,Introduce consistent coding standards,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+328,Phase 16 — Software engineering and development intelligence,Improve dependency management,Partial,Dependencies are pinned/overridden and dependency audit passes; update policy remains.
+329,Phase 16 — Software engineering and development intelligence,Detect outdated dependencies,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+330,Phase 16 — Software engineering and development intelligence,Improve error diagnostics,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+331,Phase 16 — Software engineering and development intelligence,Introduce automated code checks,Partial,Inline JS syntax and backend syntax checks run in CI.
+332,Phase 16 — Software engineering and development intelligence,Introduce automated build checks,Partial,Frontend/backend validation workflows run in CI.
+333,Phase 16 — Software engineering and development intelligence,Improve Git branch management,Partial,Feature branches and PR workflows are in use; branch protection is not enabled.
+334,Phase 16 — Software engineering and development intelligence,Improve pull-request review,Partial,Changes are reviewed through PR diffs and CI; formal review gates remain.
+335,Phase 16 — Software engineering and development intelligence,Introduce safe deployment procedures,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+336,Phase 16 — Software engineering and development intelligence,Support controlled feature releases,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+337,Phase 16 — Software engineering and development intelligence,Introduce feature flags,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+338,Phase 16 — Software engineering and development intelligence,Improve developer diagnostics,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+339,Phase 16 — Software engineering and development intelligence,Maintain technical documentation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+340,Phase 16 — Software engineering and development intelligence,Establish a repeatable development workflow,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+341,"Phase 17 — Testing, quality assurance and certification",Create a complete feature inventory,Partial,Phase-level readiness register exists; full feature inventory still needs completion.
+342,"Phase 17 — Testing, quality assurance and certification",Create acceptance criteria for all upgrades,Partial,Roadmap completion criteria are defined; per-item acceptance criteria remain incomplete.
+343,"Phase 17 — Testing, quality assurance and certification",Test user authentication,Partial,Owner authentication acceptance passes in isolated test environment; production auth remains unverified.
+344,"Phase 17 — Testing, quality assurance and certification",Test conversation creation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+345,"Phase 17 — Testing, quality assurance and certification",Test conversation history,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+346,"Phase 17 — Testing, quality assurance and certification",Test contextual understanding,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+347,"Phase 17 — Testing, quality assurance and certification",Test technical terminology recognition,Partial,System instructions and terminology-handling improvements exist; broad terminology benchmark remains.
+348,"Phase 17 — Testing, quality assurance and certification",Test reasoning quality,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+349,"Phase 17 — Testing, quality assurance and certification",Test agent selection,Partial,Domain/workspace specialist routing has passing targeted tests.
+350,"Phase 17 — Testing, quality assurance and certification",Test agent collaboration,Partial,Multi-specialist collaboration and workspace agent acceptance tests pass with mocked model.
+351,"Phase 17 — Testing, quality assurance and certification",Test MCP connections,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+352,"Phase 17 — Testing, quality assurance and certification",Test plugin execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+353,"Phase 17 — Testing, quality assurance and certification",Test web research,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+354,"Phase 17 — Testing, quality assurance and certification",Test autonomous task execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+355,"Phase 17 — Testing, quality assurance and certification",Test memory persistence,Partial,"Memory archive persistence, IndexedDB mirror and restore pass browser smoke tests."
+356,"Phase 17 — Testing, quality assurance and certification",Test file uploads and downloads,Partial,Basic browser file handling and generated downloads are tested; broad upload/extraction coverage remains.
+357,"Phase 17 — Testing, quality assurance and certification",Test document generation,Partial,DOCX/XLSX/PDF/PPTX/CSV generation self-tests pass; broad end-to-end download validation remains.
+358,"Phase 17 — Testing, quality assurance and certification",Test DataMind integration,Out of scope this sprint,DataMind testing is excluded from this sprint.
+359,"Phase 17 — Testing, quality assurance and certification",Test PharmIQ integration,Out of scope this sprint,PharmIQ testing is excluded from this sprint.
+360,"Phase 17 — Testing, quality assurance and certification",Test voice functionality,Partial,Speech and transcription paths exist; full live voice acceptance remains incomplete.
+361,"Phase 17 — Testing, quality assurance and certification",Test UI responsiveness,Partial,Basic mobile-oriented browser smoke exists; full device matrix/accessibility review remains.
+362,"Phase 17 — Testing, quality assurance and certification",Test security and permissions,Partial,"Security headers, CORS, owner authentication and MCP URL checks have targeted acceptance coverage."
+363,"Phase 17 — Testing, quality assurance and certification",Run load and performance tests,Partial,Concurrent mocked-provider smoke passes; production load/latency benchmark remains blocked.
+364,"Phase 17 — Testing, quality assurance and certification",Resolve critical defects and regressions,Partial,A memory quota defect was fixed and regression-tested; full critical-defect sweep remains.
+365,"Phase 17 — Testing, quality assurance and certification",Complete final NanaAI performance certification,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
