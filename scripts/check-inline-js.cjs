@@ -12,4 +12,10 @@ if (!scripts.length) throw new Error('No inline JavaScript blocks were found in 
 scripts.forEach((script, index) => {
   new vm.Script(script.code, { filename: 'index.html:inline-script-' + (index + 1) });
 });
-console.log('PASS: syntax checked ' + scripts.length + ' inline JavaScript block(s) in index.html.');
+const externalScripts = ['automation-manager.js', 'extensions/manager.js', 'sw.js'];
+externalScripts.forEach(relativePath => {
+  const filePath = path.join(__dirname, '..', relativePath);
+  if (!fs.existsSync(filePath)) throw new Error('Required JavaScript module is missing: ' + relativePath);
+  new vm.Script(fs.readFileSync(filePath, 'utf8'), { filename: relativePath });
+});
+console.log('PASS: syntax checked ' + scripts.length + ' inline block(s) and ' + externalScripts.length + ' external JavaScript module(s).');
