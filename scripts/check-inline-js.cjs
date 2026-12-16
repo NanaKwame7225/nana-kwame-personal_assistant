@@ -4,7 +4,7 @@ const vm = require('node:vm');
 
 const htmlPath = path.join(__dirname, '..', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
-const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .map(match => ({ attrs: match[1], code: match[2].trim() }))
   .filter(script => script.code.length > 0);
 
