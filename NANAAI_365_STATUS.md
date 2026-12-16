@@ -49,7 +49,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## Current PR evidence
 
-- Frontend PR #16 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/16`. Adds the local-first automation centre, one-time/daily/weekly reminders, notification controls, reminder history, safe manual task preparation, service-worker precache updates and expanded syntax/browser acceptance. A prior browser smoke run passed the reminder delivery and manual-preparation tests; final branch-head browser smoke is pending.
+- Frontend PR #16 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/16`. Adds the local-first automation centre, one-time/daily/weekly reminders, notification controls, reminder history, safe manual task preparation, service-worker precache updates and expanded syntax/browser acceptance. Latest branch-head frontend syntax validation and full browser smoke passed, including one-time delivery, daily/weekly scheduling, manual task preparation, memory recovery, streaming controls, extension approvals and paused-agent guards.
 
 - Backend PR #13 — merged as `cb8d5e80276e434f6cb230aa853ab4174b30252c`: deterministic orchestration policy, execution metadata, specialist status, and regression coverage preventing automatic DataMind/PharmIQ calls while paused. Backend CI, dependency audit, and API acceptance suite passed.
 - Frontend PR #15 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/15`. Adds the execution summary, whole-phrase workspace-agent matching, and explicit paused responses for `@datamind` / `@pharmiq`. Browser smoke is pending before merge.
