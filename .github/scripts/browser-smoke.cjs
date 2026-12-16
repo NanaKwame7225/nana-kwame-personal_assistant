@@ -32,7 +32,7 @@ const path = require('node:path');
           controller.enqueue(new TextEncoder().encode('data: ' + JSON.stringify({
             type: 'content_block_delta',
             delta: { text: 'First chunk from cancellable stream.' }
-          }) + '\\n\\n'));
+          }) + '\n\n'));
           const timer = window.setTimeout(() => controller.close(), 15000);
           if (signal) {
             const abort = () => {
