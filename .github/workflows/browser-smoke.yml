@@ -9,6 +9,15 @@ on:
       - '.github/workflows/browser-smoke.yml'
       - '.github/scripts/browser-smoke.cjs'
       - 'local-engine/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'extensions/**'
+      - '.github/workflows/browser-smoke.yml'
+      - '.github/scripts/browser-smoke.cjs'
+      - 'local-engine/**'
   workflow_dispatch:
 
 permissions:
