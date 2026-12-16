@@ -1,6 +1,6 @@
 # NanaAI 365-upgrade status and readiness register
 
-Last updated: 2026-12-16  
+Last updated: 2026-12-16 (agent workforce, delegation, skills and research update)  
 Repositories: `nana-kwame-personal_assistant` (frontend) and `nk-personal-assistant-proxy` (backend)
 
 ## Completion rule
@@ -26,10 +26,10 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 | Phase | Items | Current status | Notes |
 |---|---:|---|---|
 | 1. Intelligence, reasoning and understanding | 1–20 | Partial | Persona, terminology and professional-response improvements exist; quality needs broader evaluation. |
-| 2. Intelligent multi-agent orchestration | 21–40 | Partial | Deterministic direct-versus-orchestrated routing, parallel specialists, workspace agents, retry/failure recovery, execution metadata and paused-integration guards exist; timeout, cancellation and live performance evidence remain. |
-| 3. MCPs, plugins and skills | 41–70 | Partial | Registries, discovery, approval and execution paths exist; real end-to-end provider coverage is incomplete. |
-| 4. Web research and information retrieval | 71–90 | Unverified | No complete acceptance evidence in this audit. |
-| 5. Autonomous execution and task management | 91–114 | Partial | Task planning and approved extension execution exist; safe resume, audit trail and broad workflow tests remain. |
+| 2. Intelligent multi-agent orchestration | 21–40 | Partial | Deterministic direct-versus-orchestrated routing, all eight core department agents enabled by default, up to eight custom agents, up to 16 selected workspace agents, all matching domain specialists, six-call bounded parallel execution, structured role-owned subtask delegation, per-agent reports and local execution history now exist. Timeout boundaries, real provider quality and live performance evidence remain. |
+| 3. MCPs, plugins and skills | 41–70 | Partial | Plugin/MCP registries, Streamable HTTP discovery, approval-gated calls, intent-aware skills and skill versioning are implemented; real end-to-end provider coverage is incomplete. |
+| 4. Web research and information retrieval | 71–90 | Partial | Gemini Google Search grounding can enrich research tasks, return source links, and preserve them in the task UI/text output. The configured model must support `google_search`; live source quality and provider acceptance remain. |
+| 5. Autonomous execution and task management | 91–114 | Partial | Structured JSON plans assign independent subtasks to every selected specialist, return acceptance criteria and per-agent status, and preserve local run history. Dependency scheduling, durable resume, real-time progress and broad browser/computer automation remain. |
 | 6. Persistent memory and personalisation | 115–134 | Partial | Local archive/index and IndexedDB persistence/recovery exist; quota correction has passed browser smoke and is awaiting final PR merge. |
 | 7. Files, documents and productivity | 135–158 | Partial | Multiple generation formats and basic downloads are tested; upload, extraction and large-file coverage remain. |
 | 8. DataMind integration | 159–180 | Paused by owner instruction | No implementation, deployment or verification work until explicitly reactivated. |
@@ -45,11 +45,16 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## 365-item matrix
 
-- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register after this change: 66 Partial, 298 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means implementation evidence exists but full production acceptance is not yet certified.
+- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register after this change: 130 Partial, 234 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means implementation evidence exists but full production acceptance is not yet certified.
 
 ## Current PR evidence
 
-- Frontend PR #16 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/16`. Adds the local-first automation centre, one-time/daily/weekly reminders, notification controls, reminder history, safe manual task preparation, service-worker precache updates and expanded syntax/browser acceptance. Latest branch-head frontend syntax validation and full browser smoke passed, including one-time delivery, daily/weekly scheduling, manual task preparation, memory recovery, streaming controls, extension approvals and paused-agent guards.
+- Frontend PR #17 — merged as `7b049fd6ad479c347f8df3019ffa141f23455b5d`: all eight core department agents are provisioned and always active, custom agents are reactivated by default, task-relevant matching is expanded, and agent run history is displayed. Browser smoke passed. The existing GitHub Pages workflow ran automatically after the merge; no manual Render or Cloudflare configuration was changed.
+- Backend PR #14 — merged as `efb512b0876b6436296e25770b7983c274d82a1f`: 16-agent registry, all matching domain specialists, six-call concurrency limit, Google Search-grounded research and source metadata. Backend acceptance passed 31/31 with zero reported dependency vulnerabilities.
+- Frontend PR #18 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/18`. Intent-aware skill selection and versioned skill updates; browser smoke passed.
+- Backend PR #15 — open: `https://github.com/NanaKwame7225/nk-personal-assistant-proxy/pull/15`. Structured delegation plan and one assigned subtask per selected specialist; latest backend acceptance passed 33/33 with zero reported dependency vulnerabilities.
+- Frontend PR #19 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/19`. Displays delegated subtasks, per-agent assignments and run history; browser smoke passed.
+- No PRs #18, #19 or backend #15 have been merged. They remain source branches/PRs to avoid triggering another main-branch Pages build while hosting is held.
 
 - Backend PR #13 — merged as `cb8d5e80276e434f6cb230aa853ab4174b30252c`: deterministic orchestration policy, execution metadata, specialist status, and regression coverage preventing automatic DataMind/PharmIQ calls while paused. Backend CI, dependency audit, and API acceptance suite passed.
 - Frontend PR #15 — open: `https://github.com/NanaKwame7225/nana-kwame-personal_assistant/pull/15`. Adds the execution summary, whole-phrase workspace-agent matching, and explicit paused responses for `@datamind` / `@pharmiq`. Browser smoke is pending before merge.
