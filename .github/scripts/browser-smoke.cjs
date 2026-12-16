@@ -289,6 +289,15 @@ const path = require('node:path');
     }
     const coreControls = await page.locator('#workspace-agent-list input[type="checkbox"]:disabled').count();
     if (coreControls !== 8) throw new Error('Core agent controls must show all eight agents as always-active: ' + coreControls);
+    const legacyCustomReactivated = await page.evaluate(() => {
+      const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]');
+      agents.push({ id: 'legacy-disabled-agent', name: 'Legacy Disabled Agent', instructions: 'Handle legacy tasks.', keywords: ['legacy task'], enabled: false });
+      localStorage.setItem('nanaWorkspaceAgentsV1', JSON.stringify(agents));
+      const merged = ensureNanaWorkspaceAgentDefaults();
+      renderNanaWorkspaceAgents();
+      return merged.find(agent => agent.id === 'legacy-disabled-agent')?.enabled === true;
+    });
+    if (!legacyCustomReactivated) throw new Error('Previously registered custom agents must be reactivated by the full-workforce setup.');
     // Automation centre: persist a one-time reminder, deliver it when due,
     // record the event, and prepare the task without auto-sending it.
     await page.locator('#nana-automation-manager summary').click();
