@@ -14,6 +14,40 @@ const path = require('node:path');
   const dialogMessages = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
+  // Simulate a genuinely open SSE stream so the Stop button exercises the
+  // AbortController + reader cancellation path rather than a completed response.
+  await page.addInitScript(() => {
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async (input, init = {}) => {
+      const url = String(input);
+      let payload = {};
+      try { payload = JSON.parse(init.body || '{}'); } catch (_) {}
+      const isCancellationTest = url.includes('/v1/messages') && payload.stream === true &&
+        (payload.messages || []).some(message => String(message.content || '').includes('Cancellable stream smoke test'));
+      if (!isCancellationTest) return originalFetch(input, init);
+
+      const signal = init.signal;
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('data: ' + JSON.stringify({
+            type: 'content_block_delta',
+            delta: { text: 'First chunk from cancellable stream.' }
+          }) + '\\n\\n'));
+          const timer = window.setTimeout(() => controller.close(), 15000);
+          if (signal) {
+            const abort = () => {
+              window.clearTimeout(timer);
+              try { controller.error(new DOMException('The operation was aborted', 'AbortError')); } catch (_) {}
+            };
+            if (signal.aborted) abort();
+            else signal.addEventListener('abort', abort, { once: true });
+          }
+        }
+      });
+      return new Response(stream, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    };
+  });
+
 
   await page.route('**/auth/login', route => route.fulfill({
     status: 200,
@@ -137,6 +171,18 @@ const path = require('node:path');
     await page.locator('#nana-owner-password').fill('browser-smoke-password');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
+
+    // Enter must submit immediately; Stop must abort an active SSE reader and
+    // surface the cancellation state instead of saving partial output as done.
+    await page.locator('#chat-input').fill('Cancellable stream smoke test');
+    await page.locator('#chat-input').press('Enter');
+    await page.getByText('First chunk from cancellable stream.').waitFor({ timeout: 10000 });
+    await page.locator('#stop-btn').click();
+    await page.getByText('Task stopped. I cancelled the active request.').waitFor({ timeout: 10000 });
+    await page.waitForFunction(() => {
+      const send = document.querySelector('#send-btn');
+      return send && !send.disabled && getComputedStyle(send).display !== 'none';
+    }, null, { timeout: 10000 });
 
     // Extension Studio: register a plugin, an MCP endpoint and an executable skill.
     await page.getByRole('button', { name: /Extensions/ }).click();
@@ -279,6 +325,7 @@ const path = require('node:path');
 
     if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS: NanaAI page loaded without JavaScript errors.');
+    console.log('PASS: Enter submitted immediately and Stop cancelled an active SSE stream.');
     console.log('PASS: Extension Studio registered a plugin, discovered an MCP tool, executed both manually and through automatic natural-language selection after approval, and loaded installed skill instructions into NanaAI.');
     console.log('PASS: task workflow rendered and downloaded a valid PDF-signature file.');
     console.log('PASS: @datamind routed to the DataMind integration.');
