@@ -1961,7 +1961,8 @@ async function sendChat(){
   try{
     if(/^@(pharmiq|datamind)\b/i.test(text)&&!atts.length){
       const pausedName=/^@pharmiq\b/i.test(text)?'PharmIQ':'DataMind';
-      rmTyping();addMsg('bot',pausedName+' is currently paused. I have not contacted its service. You can continue with the relevant general task in NanaAI.');return;
+      const pausedMessage=pausedName+' is currently paused. I have not contacted its service. You can continue with the relevant general task in NanaAI.';
+      rmTyping();addMsg('bot',pausedMessage);chatHist.push({role:'assistant',content:pausedMessage});persistNanaMemory();return;
     }
     const activeExtensions=window.NanaExtensions?.enabled?.()||{plugins:[],mcps:[],skills:[]};
     if(text&&(activeExtensions.mcps?.length||activeExtensions.plugins?.length)){
