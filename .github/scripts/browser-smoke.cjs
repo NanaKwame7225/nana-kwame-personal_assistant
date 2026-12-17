@@ -29,17 +29,29 @@ const path = require('node:path');
       getVoices() { return [{ lang: 'en-GH', name: 'Synthetic Ghana English' }]; }
     }});
     const originalFetch = window.fetch.bind(window);
+    window.__localEngineSmokeCalls = 0;
+    window.__cloudFallbackSmokeCalls = 0;
     window.fetch = async (input, init = {}) => {
       const url = String(input);
-      // Keep the browser UI smoke deterministic: the separate NanaCore bridge
-      // workflow tests local inference. This suite specifically validates cloud SSE.
+      // Keep local inference deterministic while explicitly exercising the
+      // cloud-to-local recovery path in a later acceptance step.
       if (url.startsWith('http://127.0.0.1:3210/health')) {
-        return new Response(JSON.stringify({ ok: false, service: 'local-engine-disabled-for-browser-smoke' }), {
+        return new Response(JSON.stringify({ ok: window.__enableLocalFallbackSmoke === true, service: 'local-engine-smoke' }), {
           status: 200, headers: { 'content-type': 'application/json' }
         });
       }
       let payload = {};
       try { payload = JSON.parse(init.body || '{}'); } catch (_) {}
+      if (url.startsWith('http://127.0.0.1:3210/v1/chat/completions') && window.__enableLocalFallbackSmoke === true) {
+        window.__localEngineSmokeCalls += 1;
+        return new Response(JSON.stringify({ choices: [{ message: { content: 'Local fallback response passed.' } }] }), {
+          status: 200, headers: { 'content-type': 'application/json' }
+        });
+      }
+      if (url.includes('/v1/messages') && (payload.messages || []).some(message => String(message.content || '').includes('Cloud-to-local fallback smoke test'))) {
+        window.__cloudFallbackSmokeCalls += 1;
+        return new Response('simulated cloud provider outage', { status: 503, headers: { 'content-type': 'text/plain' } });
+      }
       const isCancellationTest = url.includes('/v1/messages') && payload.stream === true &&
         (payload.messages || []).some(message => String(message.content || '').includes('Cancellable stream smoke test'));
       if (!isCancellationTest) return originalFetch(input, init);
@@ -622,6 +634,47 @@ const path = require('node:path');
       delete window.__memoryConfirmBackup;
       switchTab('chat');
     });
+
+    // Verify offline conversations and cloud-to-local recovery with a deterministic local-engine stub.
+    const localFallbackCheck = await page.evaluate(async () => {
+      const previousLocalAvailability = nanaLocalEngineAvailable;
+      const hadOwnOnline = Object.prototype.hasOwnProperty.call(navigator, 'onLine');
+      const previousOnline = navigator.onLine;
+      window.__enableLocalFallbackSmoke = true;
+      window.__localEngineSmokeCalls = 0;
+      window.__cloudFallbackSmokeCalls = 0;
+      nanaLocalEngineAvailable = false;
+      const cloudFallback = await callClaude('Local fallback acceptance', [{ role: 'user', content: 'Cloud-to-local fallback smoke test' }], 64, false);
+      nanaLocalEngineAvailable = false;
+      const cloudStreamChunks = [];
+      const cloudStreamFallback = await streamClaude('Local stream fallback acceptance', [{ role: 'user', content: 'Cloud-to-local fallback smoke test' }], 64, (text, final) => cloudStreamChunks.push({ text, final }), new AbortController().signal);
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+      const offlineAnswer = await callClaude('Offline acceptance', [{ role: 'user', content: 'Offline conversation smoke test' }], 64, false);
+      const streamChunks = [];
+      const offlineStream = await streamClaude('Offline stream acceptance', [{ role: 'user', content: 'Offline stream smoke test' }], 64, (text, final) => streamChunks.push({ text, final }), new AbortController().signal);
+      if (hadOwnOnline) Object.defineProperty(navigator, 'onLine', { configurable: true, value: previousOnline }); else delete navigator.onLine;
+      window.__enableLocalFallbackSmoke = false;
+      nanaLocalEngineAvailable = previousLocalAvailability;
+      return {
+        cloudFallback,
+        cloudStreamFallback,
+        offlineAnswer,
+        offlineStream,
+        cloudCalls: window.__cloudFallbackSmokeCalls,
+        localCalls: window.__localEngineSmokeCalls,
+        cloudStreamFinal: cloudStreamChunks.some(chunk => chunk.final && chunk.text === 'Local fallback response passed.'),
+        streamFinal: streamChunks.some(chunk => chunk.final && chunk.text === 'Local fallback response passed.')
+      };
+    });
+    if (localFallbackCheck.cloudFallback !== 'Local fallback response passed.' ||
+        localFallbackCheck.cloudStreamFallback !== 'Local fallback response passed.' ||
+        localFallbackCheck.offlineAnswer !== 'Local fallback response passed.' ||
+        localFallbackCheck.offlineStream !== 'Local fallback response passed.' ||
+        localFallbackCheck.cloudCalls !== 2 || localFallbackCheck.localCalls !== 4 ||
+        !localFallbackCheck.cloudStreamFinal || !localFallbackCheck.streamFinal) {
+      throw new Error('Offline/cloud-to-local fallback failed: ' + JSON.stringify(localFallbackCheck));
+    }
+    console.log('PASS: Offline chat, offline streaming and cloud-to-local recovery use NanaCore when the cloud route fails.');
 
     // Enter must submit immediately; Stop must abort an active SSE reader and
     // surface the cancellation state instead of saving partial output as done.

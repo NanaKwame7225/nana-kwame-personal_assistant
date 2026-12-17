@@ -1381,24 +1381,54 @@ async function nanaLocalCompletion(sys,msgs,maxTok,signal){
     return null;
   }
 }
+async function nanaLocalFallback(sys,msgs,maxTok,signal){
+  try{
+    if(signal?.aborted)throw new DOMException('The operation was aborted','AbortError');
+    if(!nanaLocalEngineAvailable){
+      const health=await fetch('http://127.0.0.1:3210/health',{method:'GET',cache:'no-store',signal});
+      if(!health.ok)return null;
+      const status=await health.json();if(!status?.ok)return null;
+      nanaLocalEngineAvailable=true;
+    }
+    return await nanaLocalCompletion(sys,msgs,maxTok,signal);
+  }catch(e){if(e&&e.name==='AbortError')throw e;return null;}
+}
 async function callClaude(sys,msgs,maxTok=800,appendContext=true){
-  // Do not probe localhost on every chat turn when NanaCore is not running.
+  // Prefer the local engine when healthy; probe it again after cloud failure so
+  // a newly-started local engine can recover an otherwise unavailable session.
   const fullSystem=appendContext?sys+updText()+crossCtx():sys;
   const local=nanaLocalEngineAvailable?await nanaLocalCompletion(fullSystem,msgs,maxTok):null;
   if(local)return local;
-  if(!navigator.onLine)throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
-  const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:fullSystem,messages:msgs})});
-  const d=await r.json();
-  if(!r.ok)throw new Error(d?.error?.message||'Assistant API returned '+r.status);
-  return strip((d.content||[]).map(b=>b.text||'').join(''));
+  if(!navigator.onLine){
+    const fallback=await nanaLocalFallback(fullSystem,msgs,maxTok);
+    if(fallback)return fallback;
+    throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
+  }
+  try{
+    const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:fullSystem,messages:msgs})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d?.error?.message||'Assistant API returned '+r.status);
+    return strip((d.content||[]).map(b=>b.text||'').join(''));
+  }catch(e){
+    if(e&&e.name==='AbortError')throw e;
+    const fallback=await nanaLocalFallback(fullSystem,msgs,maxTok);
+    if(fallback)return fallback;
+    throw e;
+  }
 }
 async function streamClaude(sys,msgs,maxTok,onChunk,signal){
-  // Skip the local-engine round trip unless startup health check confirmed it is available.
+  // Prefer local streaming when healthy, and fall back locally if the cloud route fails.
   const local=nanaLocalEngineAvailable?await nanaLocalCompletion(sys,msgs,maxTok,signal):null;
   if(local){onChunk(local,true);return local;}
-  if(!navigator.onLine)throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
-  const r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys,messages:msgs,stream:true})});
-  if(!r.ok){const body=await r.text();throw new Error('Assistant API '+r.status+': '+body.slice(0,300));}
+  if(!navigator.onLine){
+    const fallback=await nanaLocalFallback(sys,msgs,maxTok,signal);
+    if(fallback){onChunk(fallback,true);return fallback;}
+    throw new Error('You are offline and the NanaCore local AI engine is not running yet. Your chat history is saved on this device; start the local engine to use AI offline.');
+  }
+  let r;
+  try{r=await nanaFetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:'gemini-2.5-flash',max_tokens:maxTok,system:sys,messages:msgs,stream:true})});}
+  catch(e){if(e&&e.name==='AbortError')throw e;const fallback=await nanaLocalFallback(sys,msgs,maxTok,signal);if(fallback){onChunk(fallback,true);return fallback;}throw e;}
+  if(!r.ok){const body=await r.text();const fallback=await nanaLocalFallback(sys,msgs,maxTok,signal);if(fallback){onChunk(fallback,true);return fallback;}throw new Error('Assistant API '+r.status+': '+body.slice(0,300));}
   if(!r.body||!r.body.getReader){const t=await callClaude(sys,msgs,maxTok,false);onChunk(t,true);return t;}
   const pauseButton=document.getElementById('pause-btn');
   if(pauseButton){pauseButton.style.display='flex';pauseButton.disabled=false;pauseButton.textContent='Pause';}
@@ -1418,9 +1448,14 @@ async function streamClaude(sys,msgs,maxTok,onChunk,signal){
       }
     }
   }catch(e){
-    // Preserve cancellation semantics so sendChat can report a stopped task
-    // instead of saving partial output as a completed assistant answer.
+    // Preserve cancellation semantics; only retry locally when the cloud stream
+    // failed before producing any user-visible text.
     if(e&&e.name==='AbortError')throw e;
+    if(!ft.trim()){
+      try{await reader.cancel();}catch(_){}
+      const fallback=await nanaLocalFallback(sys,msgs,maxTok,signal);
+      if(fallback){onChunk(fallback,true);return fallback;}
+    }
     throw e;
   }finally{
     activeChatPaused=false;activeChatResume=null;
