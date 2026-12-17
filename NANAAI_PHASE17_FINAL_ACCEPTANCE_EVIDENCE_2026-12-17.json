@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T10:30:07.304915+00:00",
+  "matrix": {
+    "objectives": 365,
+    "title_mismatches": 0,
+    "repository_acceptance": {
+      "verified": 1,
+      "partial": 156,
+      "pending": 208
+    },
+    "local_implementation": {
+      "verified": 130,
+      "partial": 218,
+      "blocked": 17
+    }
+  },
+  "test_evidence": {
+    "full_local_regression": "158/158 passed",
+    "frontend_browser_smoke": "passed, run 50030975574",
+    "frontend_syntax": "passed, run 50030975006",
+    "backend_proxy_pr15_ci": "34/34 passed, run 50022443935",
+    "backend_proxy_main_local": "21/21 passed",
+    "mcp_plugin_integration": "37/37 passed in local gateway suite",
+    "research": "13/13 passed",
+    "task_execution": "71/71 passed",
+    "memory": "14/14 passed",
+    "files": "9/9 passed",
+    "model_provider": "5/5 passed",
+    "security": "9/9 passed",
+    "voice": "controlled browser acceptance passed"
+  },
+  "not_certified": [
+    "Live external MCP/plugin endpoints and alternate transport",
+    "Live web search/provider factual accuracy",
+    "Live speech recognition and voice quality",
+    "Production p95/p99, throughput and failure load",
+    "Authenticated multi-device browser/computer-use E2E",
+    "DataMind and PharmIQ live integrations (paused)",
+    "Production deployment and hosting configuration"
+  ]
+}
