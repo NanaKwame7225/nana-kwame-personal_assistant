@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T09:51:41.793925+00:00",
+  "scope": "Phase 3 objectives 41-60: MCP manager/transports, plugin registry/permissions and skills registry/intent activation.",
+  "focused_local_tests": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0,
+    "suite_breakdown": {
+      "test_agent_integrations.py": 4,
+      "test_integration_gateway.py": 10,
+      "test_enterprise_ecosystem.py": 11,
+      "test_workspace_orchestrator.py": 1,
+      "test_nana_cloud_bridge.py": 6
+    }
+  },
+  "browser_smoke": {
+    "status": "passed",
+    "github_ci_runs": [
+      50022476463,
+      50022489536
+    ],
+    "coverage": [
+      "plugin registration and mocked API call",
+      "MCP registration, discovery and mocked tool call",
+      "skill creation and runtime injection",
+      "skill version update without duplicate",
+      "relevant skill activation and unrelated-skill exclusion",
+      "automatic MCP tool selection based on natural-language request"
+    ]
+  },
+  "specific_transport_evidence": {
+    "stdio": "JSON-RPC initialize and tools/list test passed locally",
+    "streamable_http": "mocked Extension Studio registration/discovery/call passed in browser smoke",
+    "sse": "not certified"
+  },
+  "limitations": [
+    "Local Python MCP/plugin test source remains in the separate NANA-AI workspace and is not in the GitHub frontend repository.",
+    "No real third-party MCP endpoint or plugin credentials were configured; browser smoke uses controlled mocks.",
+    "Automatic MCP reconnect/recovery is not implemented; failed discovery can be retried manually.",
+    "SSE and other non-stdio/non-Streamable HTTP transports are not certified.",
+    "External skill import and broad third-party skill compatibility are not certified.",
+    "DataMind and PharmIQ tests are security/sanitization tests only; no live integration was activated.",
+    "Official repository acceptance remains Partial for objectives 41-48 and 50-60; objective 49 remains Pending."
+  ]
+}
