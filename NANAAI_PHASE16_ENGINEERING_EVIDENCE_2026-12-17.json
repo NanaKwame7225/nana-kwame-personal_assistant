@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T10:29:04.656325+00:00",
+  "full_local_regression": {
+    "tests_run": 158,
+    "passed": 158,
+    "failed": 0,
+    "duration_seconds": 33.437
+  },
+  "checks": {
+    "frontend_inline_and_external_js": "passed",
+    "extension_manager_smoke": "passed",
+    "365_matrix_audit": "365 rows; 0 title mismatches",
+    "python_compileall": "passed",
+    "pip_check": "no broken requirements",
+    "backend_proxy_npm_tests": {
+      "passed": 21,
+      "total": 21
+    },
+    "backend_pr15_ci": {
+      "passed": 34,
+      "total": 34
+    },
+    "npm_audit_production_dependencies": "0 vulnerabilities"
+  },
+  "limitations": [
+    "No full architecture/duplication audit, formatter/linter/type-check suite or API schema reference.",
+    "No outdated dependency inventory/update cadence or branch protection/reviewer gates.",
+    "No controlled deployment/release automation or feature flag system.",
+    "Production deployment intentionally not performed; hosting configuration left unchanged."
+  ]
+}

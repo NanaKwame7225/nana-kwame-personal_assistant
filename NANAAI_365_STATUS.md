@@ -48,7 +48,8 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 - Phase 14: scheduled and recurring workflow browser evidence recorded in NANAAI_PHASE14_AUTOMATION_EVIDENCE_2026-12-17.md.
 | 15. Security, infrastructure and reliability | 291?320 | Partial | Focused local security suite 9/9 passed; backend PR #15 acceptance 34/34 passed. Coverage includes tenant isolation, untrusted reference material, upload/archive path traversal, owner approval, permission scoping, controlled failures and privacy-limited telemetry. | No independent penetration test/full threat model, secret rotation, distributed rate-limit/fuzzing, malware scanning, full log redaction, uptime alerting, resource-pressure or disaster-recovery drill. Render left untouched. |
 - Phase 15: 9/9 focused security tests passed; backend PR #15 remains 34/34. See NANAAI_PHASE15_SECURITY_EVIDENCE_2026-12-17.md.
-| 16. Software engineering and development intelligence | 321–340 | Partial | Git branches, PRs and CI checks exist; monolithic frontend architecture and documentation/refactoring remain. |
+| 16. Software engineering and development intelligence | 321?340 | Partial | Full local regression 158/158; frontend syntax/extension tests, 365-row audit, Python compileall, pip check, backend npm 21/21, backend PR #15 CI 34/34 and npm audit 0 vulnerabilities. | Architecture/duplication review, full API docs, lint/type checks, outdated dependency policy, branch protection, controlled release and feature flags remain open. |
+- Phase 16: engineering checks passed; evidence and limitations recorded in NANAAI_PHASE16_ENGINEERING_EVIDENCE_2026-12-17.md.
 | 17. Testing, QA and certification | 341–365 | Partial / In progress | Browser and backend acceptance suites exist; the full item-level matrix, production tests and final certification remain. |
 
 ## 365-item matrix
