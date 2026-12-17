@@ -268,6 +268,56 @@ const path = require('node:path');
     }
     await page.setViewportSize({ width: 1280, height: 720 });
 
+    // Verify preference capture, project-scoped context, conversation-memory timestamps
+    // and automatic retrieval without retaining synthetic acceptance data.
+    const memoryWorkspace = await page.evaluate(async () => {
+      const preferenceMarker = 'NANA_ACCEPTANCE_PREFERENCE_' + Date.now();
+      const originalUpdates = profileUpdates.slice();
+      profileUpdates.push({ type: 'skill', text: preferenceMarker, date: new Date().toISOString().slice(0, 10) });
+      renderUpdList();
+      const preferenceSaved = JSON.parse(localStorage.getItem('nanaProfileUpdates') || '[]').some(item => item.text === preferenceMarker);
+      const preferencePrompted = getNanaSystemPrompt('preference').includes(preferenceMarker);
+      profileUpdates = originalUpdates;
+      renderUpdList();
+      const preferenceRemoved = !JSON.parse(localStorage.getItem('nanaProfileUpdates') || '[]').some(item => item.text === preferenceMarker);
+
+      const memoryMarker = 'NanaAI acceptance memory timestamp marker ' + Date.now();
+      const originalHistory = chatHist.slice();
+      chatHist.push({ role: 'user', content: memoryMarker });
+      persistNanaMemory();
+      const archive = JSON.parse(localStorage.getItem('nanaMemoryArchiveV1') || '[]');
+      const stored = archive.find(item => item.content === memoryMarker);
+      const timestamped = !!(stored && stored.savedAt && !Number.isNaN(Date.parse(stored.savedAt)));
+      const automaticallyRecalled = retrieveNanaMemory('acceptance memory timestamp marker').includes(memoryMarker);
+      const memoryPrompted = getNanaSystemPrompt('acceptance memory timestamp marker').includes(memoryMarker);
+      chatHist = originalHistory;
+      const cleanArchive = archive.filter(item => item.content !== memoryMarker);
+      localStorage.setItem('nanaMemoryArchiveV1', JSON.stringify(cleanArchive));
+      localStorage.setItem('nanaMemoryIndexV1', JSON.stringify(buildNanaMemoryIndex(cleanArchive)));
+      localStorage.setItem('nanaChatHistory', JSON.stringify(originalHistory.slice(-40).map(m => ({ role: m.role, content: memoryText(m.content).slice(0, 7000) }))));
+
+      createNanaProject();
+      const projectId = activeNanaProjectId;
+      const projectMarker = 'NANA_ACCEPTANCE_PROJECT_CONTEXT_' + Date.now();
+      document.getElementById('nana-project-name').value = 'NanaAI Acceptance Project';
+      document.getElementById('nana-project-notes').value = projectMarker + ' — approved context for this project only.';
+      saveNanaProject(false);
+      const projectSaved = JSON.parse(localStorage.getItem('nanaProjectsV1') || '[]').some(project => project.id === projectId && project.notes.includes(projectMarker));
+      const projectPrompted = getNanaSystemPrompt('project architecture').includes(projectMarker);
+      switchNanaProject('general');
+      const projectIsolated = !getNanaSystemPrompt('general request').includes(projectMarker);
+      nanaProjects = nanaProjects.filter(project => project.id !== projectId);
+      localStorage.setItem('nanaProjectsV1', JSON.stringify(nanaProjects));
+      activeNanaProjectId = 'general';
+      localStorage.setItem('nanaActiveProjectV1', 'general');
+      renderNanaProjects();
+      if (typeof nanaMirrorLocalState === 'function') await nanaMirrorLocalState();
+      return { preferenceSaved, preferencePrompted, preferenceRemoved, timestamped, automaticallyRecalled, memoryPrompted, projectSaved, projectPrompted, projectIsolated };
+    });
+    if (Object.values(memoryWorkspace).some(value => value !== true)) {
+      throw new Error('Preference/project memory acceptance failed: ' + JSON.stringify(memoryWorkspace));
+    }
+
     // Exercise speech output, voice selection, microphone denial, real MediaRecorder
     // capture through Chromium's fake microphone, transcription and graceful fallback.
     const speechOutput = await page.evaluate(() => {
