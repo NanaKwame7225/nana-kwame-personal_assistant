@@ -17,3 +17,8 @@
 - Explicit temporary-versus-long-term lifecycle and conflicting-memory resolution are not certified.
 - Signed-in edit/delete UI, cross-device sync and multi-device restore remain unverified.
 - Strict GitHub acceptance remains Partial for 115, 121, 123, 133 and 134; objectives 116?120, 122 and 124?132 remain Pending until item-specific GitHub/CI evidence is available.
+
+
+## Preference and project-memory browser acceptance ? Phase 21
+
+GitHub PR #20 browser-smoke run 50038157086 and syntax run 50038157751 passed. Synthetic browser checks verify preference persistence and prompt injection, owner-approved project-context persistence and isolation, automatic memory retrieval, valid savedAt timestamps and project-specific retrieval. Objectives 116, 117, 119, 124 and 132 are Partial. Real-user, cross-device, conflict-resolution and multi-session accuracy checks remain open.

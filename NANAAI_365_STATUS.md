@@ -54,7 +54,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## 365-item matrix
 
-- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register after this change: 251 Partial, 113 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means implementation evidence exists but full production acceptance is not yet certified.
+- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register after this change: 256 Partial, 108 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means implementation evidence exists but full production acceptance is not yet certified.
 
 ## Current PR evidence
 
