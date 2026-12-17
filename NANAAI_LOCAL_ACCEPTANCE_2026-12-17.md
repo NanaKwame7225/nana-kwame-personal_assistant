@@ -4,7 +4,7 @@
 
 | Area | Result | Evidence |
 |---|---:|---|
-| Local Python regression suite | 132/132 passed | `python -m unittest discover -s tests -p 'test_*.py' -v`; 72.366 seconds |
+| Local Python regression suite | 133/133 passed | `python -m unittest discover -s tests -p 'test_*.py' -v`; 44.622 seconds |
 | Local release acceptance harness | 21/21 passed | `tools/final_acceptance.py`; see local `logs/final_acceptance.json` |
 | Python dependency consistency | Passed | `pip check` reported no broken requirements |
 | Frontend inline JavaScript | Passed | `node scripts/check-inline-js.cjs` |

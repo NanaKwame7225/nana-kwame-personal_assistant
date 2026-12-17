@@ -101,7 +101,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## 17 December 2026 — connected-device acceptance and evidence reconciliation
 
-- Local desktop regression suite: **132/132 passed**; local release acceptance harness: **21/21 passed**. Python dependency consistency passed. Backend proxy tests: **21/21 passed** and production dependency audit reported zero vulnerabilities.
+- Local desktop regression suite: **133/133 passed**; local release acceptance harness: **21/21 passed**. Python dependency consistency passed. Backend proxy tests: **21/21 passed** and production dependency audit reported zero vulnerabilities.
 - Frontend PR #20 browser smoke and syntax checks passed (GitHub runs 50002810426 and 50002810403). Backend PR #15 acceptance passed (recorded PR run 49912691739).
 - Local NanaAI homepage returned HTTP 200. The connected browser displayed the Command Centre and owner-session sign-out control. The release harness still treats authenticated chat turn/stream acceptance as a separate gate; this audit did not submit a user chat prompt.
 - The local implementation register has 365 rows: 195 Verified, 154 Partial and 16 Blocked. The strict GitHub acceptance register remains 1 Verified, 130 Partial and 234 Pending / not individually verified. These are different standards: a local implementation-domain status is not automatically item-specific acceptance proof.
