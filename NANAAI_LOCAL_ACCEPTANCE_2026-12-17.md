@@ -38,6 +38,8 @@
 
 The 140 unit tests, 7 numeric-integrity tests and 20/20 Phase 1 objective screens establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually: Phase 1 remains Partial pending multi-prompt adversarial tests, semantic human review and authenticated end-to-end acceptance. The repository acceptance register therefore remains conservative. See `NANAAI_365_EVIDENCE_CROSSWALK.csv` for the row-by-row comparison between the strict GitHub acceptance register and the local implementation register.
 
+Source-sync note: the Python core changes (`backend/main.py`, `tests/test_numeric_integrity.py` and `tools/reasoning_benchmark.py`) remain in the separate local NANA-AI workspace. Commit b94ff41 publishes the benchmark evidence and 365-row crosswalk to frontend PR #20; it does not include those Python source files because no matching GitHub repository is currently connected.
+
 
 ## Backend PR #15 follow-up — 17 December 2026
 
