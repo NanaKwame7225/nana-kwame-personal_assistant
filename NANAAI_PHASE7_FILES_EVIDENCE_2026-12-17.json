@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T10:13:06.675259+00:00",
+  "source_workspace": "Separate local NANA-AI workspace; frontend artifact generation/download smoke is in the GitHub frontend repository.",
+  "focused_suite": {
+    "tests_run": 9,
+    "passed": 9,
+    "failed": 0,
+    "files": [
+      "tests/test_data_intelligence.py",
+      "tests/test_capability_acceptance.py",
+      "tests/test_enterprise_ecosystem.py"
+    ]
+  },
+  "full_local_regression": {
+    "tests_run": 155,
+    "passed": 155,
+    "failed": 0,
+    "duration_seconds": 34.78
+  },
+  "coverage": [
+    "PDF generation and structural validation",
+    "DOCX extraction, generation and formatting round-trip",
+    "XLSX extraction, formulas, charts and formatting round-trip",
+    "PPTX generation, charts, diagrams and speaker notes",
+    "CSV processing/export and browser download smoke",
+    "knowledge/company document upload and semantic indexing",
+    "office archive validation against unsafe paths",
+    "tenant/workspace isolation for uploaded documents",
+    "encrypted backup restore to isolated workspace"
+  ],
+  "limitations": [
+    "Image analysis has no dedicated upload/vision acceptance test.",
+    "Multiple-file and large-file uploads/downloads are not certified.",
+    "PowerPoint source extraction, semantic file classification, multi-document summarization and version comparison remain unverified.",
+    "Scanned PDF OCR and complex-layout fidelity are not certified.",
+    "Browser downloads have basic smoke coverage; cross-browser, interrupted and large-file behavior remain open."
+  ]
+}

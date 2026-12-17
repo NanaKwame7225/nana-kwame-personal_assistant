@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T10:12:04.235283+00:00",
+  "source_workspace": "Separate local NANA-AI workspace; frontend memory archive changes and browser smoke are tracked in merged frontend PR #12.",
+  "focused_suite": {
+    "tests_run": 14,
+    "passed": 14,
+    "failed": 0,
+    "files": [
+      "tests/test_memory_engine.py",
+      "tests/test_memory_progress.py",
+      "tests/test_backup_restore.py"
+    ]
+  },
+  "full_local_regression": {
+    "tests_run": 155,
+    "passed": 155,
+    "failed": 0,
+    "duration_seconds": 34.78
+  },
+  "coverage": [
+    "semantic/paraphrase retrieval with provenance",
+    "lexical fallback without embeddings",
+    "query embedding cache",
+    "source-specific embedding invalidation",
+    "unchanged-source reindex idempotency",
+    "changed-source reindex",
+    "old-source batching",
+    "concurrent reindex prevention",
+    "live progress and failure accounting",
+    "startup backfill until queue empty",
+    "graceful stop when embedding model unavailable",
+    "encrypted backup restore to isolated workspace"
+  ],
+  "limitations": [
+    "Retrieval tests use controlled fixtures; no human relevance benchmark or real owner-memory recall study was run.",
+    "No explicit temporary-versus-long-term lifecycle or conflicting-memory resolution test is present.",
+    "Signed-in edit/delete UI, cross-device sync and multi-device restore remain unverified."
+  ]
+}

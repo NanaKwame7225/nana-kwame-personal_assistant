@@ -1,0 +1,19 @@
+# NanaAI Phase 6 memory and continuity evidence ? 17 December 2026
+
+**Focused acceptance:** 14/14 tests passed across tests/test_memory_engine.py, tests/test_memory_progress.py and tests/test_backup_restore.py. All are included in the 155/155 full local regression suite.
+
+## Coverage
+
+- Semantic/paraphrase retrieval with source provenance and lexical fallback.
+- Query-embedding cache, source-specific invalidation and unchanged-source reindex idempotency.
+- Changed-source reindex, older-source batching and concurrent reindex prevention.
+- Live indexing progress, failed-source accounting and startup backfill until no pending sources remain.
+- Graceful stop when the embedding model is unavailable.
+- Encrypted backup restore into an isolated workspace.
+
+## Limitations
+
+- Retrieval tests use controlled fixtures; no human relevance benchmark or real owner-memory recall study was run.
+- Explicit temporary-versus-long-term lifecycle and conflicting-memory resolution are not certified.
+- Signed-in edit/delete UI, cross-device sync and multi-device restore remain unverified.
+- Strict GitHub acceptance remains Partial for 115, 121, 123, 133 and 134; objectives 116?120, 122 and 124?132 remain Pending until item-specific GitHub/CI evidence is available.
