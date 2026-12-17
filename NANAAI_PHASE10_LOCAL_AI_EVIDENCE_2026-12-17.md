@@ -25,3 +25,8 @@ qwen2.5-coder:7b was installed but not exercised in this batch. Live cloud compa
 ## Live local model routing ? Phase 19 follow-up
 
 The actual backend ollama_chat function selected qwen2.5-coder:7b for a coding prompt (34.962s) and qwen2.5:3b for a general prompt (11.343s). Direct Ollama generation samples completed for both chat models; nomic-embed-text returned a 768-dimensional vector in 242ms. This supports Partial acceptance for objectives 199, 200 and 212. Single CPU samples only; no p95/sustained load or cloud comparison. See NANAAI_PHASE19_LIVE_MODEL_ROUTING_EVIDENCE_2026-12-17.md.
+
+
+## Resource limits and local-to-cloud fallback ? Phase 20 follow-up
+
+Full local regression passed 160/160. A targeted test confirms the Ollama request defaults to num_ctx=4096, num_predict=512, num_thread=6 and a 90-second timeout. Three provider fallback tests confirm local failure triggers cloud fallback only after explicit opt-in and that the cloud provider chain recovers from mocked expired credentials/rate limits. This supports Partial for objectives 201, 209 and 213; external providers are mocked and host-level adaptive resource scheduling remains open. See NANAAI_PHASE20_PROVIDER_RESOURCE_EVIDENCE_2026-12-17.md.
