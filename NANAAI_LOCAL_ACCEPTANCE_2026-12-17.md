@@ -7,16 +7,16 @@
 | Local Python regression suite | 140/140 passed | `python -m unittest discover -s tests -v`; 33.874 seconds |
 | Phase 1 reasoning benchmark | 20/20 passed | 20 objective-specific screens; targeted retests; median measured latency 17.309 seconds; see `NANAAI_PHASE1_REASONING_BENCHMARK_2026-12-17.json` |
 | Phase 2 orchestration benchmark | 5/5 runs passed | 8 core agents/run; 40/40 assigned subtasks; unique IDs; max concurrency 6; p50 436ms/p95 447ms using deterministic mock provider |
-| Manual agent selection browser smoke | Passed | Custom Payroll Manager agent pause/re-enable persisted; PR #20 browser-smoke CI runs 50022476463 and 50022489536 passed |
+| Manual agent selection browser smoke | Passed | Custom Payroll Manager agent pause/re-enable persisted; PR #20 browser-smoke runs 50022476463, 50022489536 and latest 50025382126 passed |
 | Phase 3 MCP/plugins/skills focused tests | 32/32 passed | agent integrations 4/4; integration gateway 10/10; enterprise ecosystem 11/11; workspace orchestrator 1/1; cloud bridge 6/6 |
-| Phase 3 browser smoke | Passed | Extension Studio plugin/MCP registration and calls; custom skill creation/versioning; relevant-only activation; automatic MCP selection; PR #20 runs 50022476463 and 50022489536 |
+| Phase 3 browser smoke | Passed | Extension Studio plugin/MCP registration and calls; custom skill creation/versioning; relevant-only activation; automatic MCP selection; runs 50022476463, 50022489536 and latest 50025382126 |
 | Numeric-integrity tests | 7/7 passed | Exact Decimal arithmetic and normal/streaming deterministic fast-path tests |
 | Local release acceptance harness | 21/21 passed | `tools/final_acceptance.py`; previous recorded run; see local `logs/final_acceptance.json` |
 | Python dependency consistency | Passed | `pip check` reported no broken requirements |
 | Frontend inline JavaScript | Passed | `node scripts/check-inline-js.cjs` |
 | NanaCore bridge smoke | Passed | `node local-engine/smoke-test.cjs` |
-| Frontend PR #20 browser smoke | Passed | GitHub runs 50022476463 and 50022489536; manual agent pause/re-enable persistence covered |
-| Frontend PR #20 syntax validation | Passed | GitHub run 50022489423 |
+| Frontend PR #20 browser smoke | Passed | Latest GitHub run 50025382126; covers manual agent selection, Extension Studio, MCP/plugin calls and skill intent routing |
+| Frontend PR #20 syntax validation | Passed | Latest GitHub run 50025382421 |
 | Backend PR #15 acceptance | Passed | GitHub run 50022443935; 34/34 tests including five-run orchestration benchmark |
 | Backend proxy unit tests | 34/34 passed | npm test on PR #15 worktree; orchestration benchmark: 5 runs, 8 agents/run, 40/40 assignments, max concurrency 6, p50 436ms/p95 447ms (mock provider) |
 | Backend production dependency audit | 0 vulnerabilities | `npm audit --omit=dev` |
