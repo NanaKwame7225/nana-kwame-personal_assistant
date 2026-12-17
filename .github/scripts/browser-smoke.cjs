@@ -17,6 +17,17 @@ const path = require('node:path');
   // Simulate a genuinely open SSE stream so the Stop button exercises the
   // AbortController + reader cancellation path rather than a completed response.
   await page.addInitScript(() => {
+    const speechState = { cancelCount: 0, resumeCount: 0, spoken: [], lastUtterance: null };
+    window.__speechTest = speechState;
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) { this.text = text; speechState.lastUtterance = this; }
+    };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      cancel() { speechState.cancelCount += 1; },
+      resume() { speechState.resumeCount += 1; },
+      speak(utterance) { speechState.spoken.push(utterance.text); speechState.lastUtterance = utterance; },
+      getVoices() { return [{ lang: 'en-GH', name: 'Synthetic Ghana English' }]; }
+    }});
     const originalFetch = window.fetch.bind(window);
     window.fetch = async (input, init = {}) => {
       const url = String(input);
@@ -200,11 +211,15 @@ const path = require('node:path');
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: [{ type: 'text', text: 'No extension action required.' }] }) });
   });
 
-  await page.route('**/transcribe', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ text: 'Voice input smoke test' })
-  }));
+  let transcriptionCalls = 0;
+  await page.route('**/transcribe', route => {
+    transcriptionCalls += 1;
+    if (transcriptionCalls === 1) return route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ text: 'Voice input smoke test' })
+    });
+    return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Synthetic transcription outage' }) });
+  });
 
   try {
     await page.goto('file://' + path.resolve('index.html'), {
@@ -214,6 +229,53 @@ const path = require('node:path');
     await page.locator('#nana-owner-password').fill('browser-smoke-password');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
+
+    // Exercise speech output, voice selection, microphone denial, real MediaRecorder
+    // capture through Chromium's fake microphone, transcription and graceful fallback.
+    const speechOutput = await page.evaluate(() => {
+      voiceRepliesEnabled = true;
+      const ok = speakText('Voice output smoke test.');
+      const state = window.__speechTest;
+      return { ok, spoken: state.spoken[0], lang: state.lastUtterance && state.lastUtterance.lang,
+        voiceLang: state.lastUtterance && state.lastUtterance.voice && state.lastUtterance.voice.lang };
+    });
+    if (!speechOutput.ok || speechOutput.spoken !== 'Voice output smoke test.' ||
+        speechOutput.lang !== 'en-GH' || speechOutput.voiceLang !== 'en-GH') {
+      throw new Error('Text-to-speech or voice selection failed: ' + JSON.stringify(speechOutput));
+    }
+
+    const originalGetUserMedia = await page.evaluate(() => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('MediaDevices API unavailable in browser smoke.');
+      window.__originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Synthetic microphone denial', 'NotAllowedError'); };
+      return true;
+    });
+    await page.locator('#voice-btn').click();
+    await page.waitForTimeout(100);
+    if (!dialogMessages.some(message => /microphone access is needed/i.test(message))) {
+      throw new Error('Microphone permission denial was not handled with a clear user message.');
+    }
+    await page.evaluate(() => { navigator.mediaDevices.getUserMedia = window.__originalGetUserMedia; });
+
+    await page.locator('#voice-btn').click();
+    await page.waitForFunction(() => typeof isRecording !== 'undefined' && isRecording === true, null, { timeout: 5000 });
+    const speechCancelledOnBargeIn = await page.evaluate(() => window.__speechTest.cancelCount > 0);
+    if (!speechCancelledOnBargeIn) throw new Error('Starting microphone capture did not interrupt spoken playback.');
+    await page.locator('#voice-btn').click();
+    await page.waitForFunction(() => document.getElementById('chat-input').value.includes('Voice input smoke test'), null, { timeout: 10000 });
+    const successfulVoiceCapture = await page.evaluate(() => pendingAtts.chat.some(item => item.kind === 'audio' && item.transcript === 'Voice input smoke test'));
+    if (!successfulVoiceCapture) throw new Error('Recorded audio was not attached with the returned transcription.');
+
+    await page.locator('#chat-input').fill('');
+    await page.locator('#voice-btn').click();
+    await page.waitForFunction(() => isRecording === true, null, { timeout: 5000 });
+    await page.locator('#voice-btn').click();
+    await page.waitForFunction(() => {
+      const banner = document.querySelector('#voice-banner .vb-text');
+      return banner && banner.textContent.includes('Transcription unavailable');
+    }, null, { timeout: 5000 });
+    const voiceFallback = await page.evaluate(() => pendingAtts.chat.some(item => item.kind === 'audio' && !item.transcript));
+    if (!voiceFallback) throw new Error('Transcription outage did not preserve the audio attachment for manual follow-up.');
 
     // Memory index recovery and relevance ranking. Seed only synthetic test data.
     const memoryIndexRecoveryCheck = await page.evaluate(() => {
