@@ -4,7 +4,7 @@
 
 | Area | Result | Evidence |
 |---|---:|---|
-| Local Python regression suite | 160/160 passed | python -m unittest discover -s tests -v; 37.394 seconds |
+| Local Python regression suite | 161/161 passed | python -m unittest discover -s tests -v; 32.412 seconds |
 | Phase 1 reasoning benchmark | 20/20 passed | 20 objective-specific screens; targeted retests; median measured latency 17.309 seconds; see `NANAAI_PHASE1_REASONING_BENCHMARK_2026-12-17.json` |
 | Phase 2 orchestration benchmark | 5/5 runs passed | 8 core agents/run; 40/40 assigned subtasks; unique IDs; max concurrency 6; p50 436ms/p95 447ms using deterministic mock provider |
 | Manual agent selection browser smoke | Passed | Custom Payroll Manager agent pause/re-enable persisted; PR #20 browser-smoke runs 50022476463, 50022489536 and latest 50025382126 passed |
@@ -63,13 +63,13 @@ Source-sync note: the Python core changes (`backend/main.py`, `tests/test_numeri
 
 Phase 12 voice browser acceptance passed on PR #20 run 50030975574: fake-device MediaRecorder capture, transcription insertion, en-GH TTS, microphone permission denial, barge-in and transcription-outage fallback. The tests use fake audio and mocked transcription; no live Whisper or device-quality certification is claimed.
 
-## Release acceptance rerun - 17 December 2026, 12:19 UTC
+## Release acceptance rerun - 17 December 2026, 12:38 UTC
 
-| Full Python regression | 160/160 passed | python -m unittest discover -s tests -v; 37.394 seconds |
+| Full Python regression | 161/161 passed | python -m unittest discover -s tests -v; 32.412 seconds |
 | Release harness | 21/21 passed | tools/final_acceptance.py; 0 failed |
 | Inline JavaScript parsing | 3/3 scripts passed | Fixed false-positive parser; validates each executable inline script separately |
 | Python dependency consistency | Passed | pip check: no broken requirements |
-| Frontend PR #20 CI | Passed | Browser smoke 50043884985; frontend syntax 50043885137 |
+| Frontend PR #20 CI | Passed | Browser smoke 50053461663; frontend syntax 50053461813 |
 | Backend PR #15 CI | Passed | Acceptance run 50022443935; 34/34 tests |
 
 The release harness initially exposed a false positive: it parsed the HTML span between the first and last script tags as one JavaScript program. The harness now enumerates executable inline script tags and parses each separately. The rerun passed all 21 checks. Authenticated user chat/stream and real external provider delivery remain explicitly untested.
@@ -78,3 +78,7 @@ The release harness initially exposed a false positive: it parsed the HTML span 
 | Reading-first responsive layout | Passed | PR #20 browser run 50052733783; desktop chat/message widths and top alignment checked; mobile 390px viewport did not overflow |
 
 These are partial objective proofs only: image analysis accuracy, large-file upload/soak, batch server indexing, full responsive/accessibility and all attachment types remain unverified.
+
+| Claude provider adapter contract | 1/1 passed | Mocked Anthropic Messages API, encrypted-key lookup contract, model override, system/message mapping and input/output token telemetry; no live API key or request |
+
+Latest local regression rerun after Claude adapter change: 161/161 passed in 32.412 seconds; release acceptance 21/21 passed; pip check reported no broken requirements.
