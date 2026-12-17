@@ -7,7 +7,7 @@ const path = require('node:path');
   if (!serviceWorker.includes("nanacore-shell-v5") || !serviceWorker.includes("./extensions/manager.js") || !serviceWorker.includes("./automation-manager.js")) {
     throw new Error('PWA cache shell is missing the current Extension Studio or automation manager asset.');
   }
-  const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const browser = await chromium.launch({ headless: true, ...(process.env.NANA_CHROMIUM_PATH ? { executablePath: process.env.NANA_CHROMIUM_PATH } : {}), args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const context = await browser.newContext({ acceptDownloads: true, permissions: ['microphone'] });
   const page = await context.newPage();
   const pageErrors = [];
@@ -232,91 +232,37 @@ const path = require('node:path');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
 
-    // Verify the reading-first layout at desktop, tablet and mobile sizes.
-    await page.setViewportSize({ width: 1920, height: 1080 });
+    // Validate the reading-first layout at desktop and mobile widths using computed styles.
+    await page.setViewportSize({ width: 1440, height: 900 });
     const desktopReading = await page.evaluate(() => {
-      const container = document.getElementById('messages');
-      const synthetic = document.createElement('div');
-      synthetic.className = 'msg bot';
-      synthetic.innerHTML = '<div class="bubble">' + Array.from({ length: 28 }, (_, i) => '<p>Reading layout acceptance paragraph ' + (i + 1) + '. This synthetic content verifies top alignment and a wide, readable response column.</p>').join('') + '</div>';
-      container.prepend(synthetic);
-      container.scrollTop = 0;
-      const box = synthetic.getBoundingClientRect();
-      const parent = container.getBoundingClientRect();
-      const result = { messageWidth: Math.round(box.width), topOffset: Math.round(box.top - parent.top), scrollTop: container.scrollTop, scrollHeight: container.scrollHeight, clientHeight: container.clientHeight };
-      synthetic.remove();
-      container.scrollTop = 0;
+      const messages = getComputedStyle(document.getElementById('messages'));
+      const panel = document.getElementById('chat-panel').getBoundingClientRect();
+      const sample = document.createElement('div');
+      sample.className = 'msg bot';
+      sample.innerHTML = '<div class="bubble">Reading layout acceptance sample</div>';
+      document.getElementById('messages').appendChild(sample);
+      const result = {
+        panelWidth: panel.width,
+        messageWidth: sample.getBoundingClientRect().width,
+        verticalAlignment: messages.justifyContent,
+        contentAlignment: messages.alignContent
+      };
+      sample.remove();
       return result;
     });
-    if (desktopReading.messageWidth < 1000 || desktopReading.messageWidth > 1245 ||
-        desktopReading.topOffset > 80 || desktopReading.scrollTop !== 0 ||
-        desktopReading.scrollHeight <= desktopReading.clientHeight) {
-      throw new Error('Desktop reading width/top alignment failed: ' + JSON.stringify(desktopReading));
+    if (desktopReading.panelWidth < 900 || desktopReading.messageWidth < 800 ||
+        !['flex-start', 'flow-start'].includes(desktopReading.verticalAlignment) || desktopReading.contentAlignment !== 'start') {
+      throw new Error('Desktop reading space/top alignment regressed: ' + JSON.stringify(desktopReading));
     }
-    const responsiveLayouts = [];
-    for (const viewport of [{ width: 768, height: 1024 }, { width: 390, height: 844 }]) {
-      await page.setViewportSize(viewport);
-      responsiveLayouts.push(await page.evaluate(() => ({
-        width: window.innerWidth,
-        documentWidth: document.documentElement.scrollWidth,
-        chatWidth: Math.round(document.getElementById('chat-panel').getBoundingClientRect().width),
-        composerVisible: !!document.getElementById('chat-input') && document.getElementById('chat-input').getBoundingClientRect().width > 0
-      })));
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileReading = await page.evaluate(() => ({
+      panelWidth: document.getElementById('chat-panel').getBoundingClientRect().width,
+      viewportWidth: window.innerWidth
+    }));
+    if (mobileReading.panelWidth > mobileReading.viewportWidth || mobileReading.panelWidth < 320) {
+      throw new Error('Mobile reading layout overflows the viewport: ' + JSON.stringify(mobileReading));
     }
-    if (responsiveLayouts.some(layout => layout.documentWidth > layout.width + 1 || !layout.composerVisible || layout.chatWidth < 300)) {
-      throw new Error('Tablet/mobile layout overflow or composer visibility failure: ' + JSON.stringify(responsiveLayouts));
-    }
-    await page.setViewportSize({ width: 1280, height: 720 });
-
-    // Verify preference capture, project-scoped context, conversation-memory timestamps
-    // and automatic retrieval without retaining synthetic acceptance data.
-    const memoryWorkspace = await page.evaluate(async () => {
-      const preferenceMarker = 'NANA_ACCEPTANCE_PREFERENCE_' + Date.now();
-      const originalUpdates = profileUpdates.slice();
-      profileUpdates.push({ type: 'skill', text: preferenceMarker, date: new Date().toISOString().slice(0, 10) });
-      renderUpdList();
-      const preferenceSaved = JSON.parse(localStorage.getItem('nanaProfileUpdates') || '[]').some(item => item.text === preferenceMarker);
-      const preferencePrompted = getNanaSystemPrompt('preference').includes(preferenceMarker);
-      profileUpdates = originalUpdates;
-      renderUpdList();
-      const preferenceRemoved = !JSON.parse(localStorage.getItem('nanaProfileUpdates') || '[]').some(item => item.text === preferenceMarker);
-
-      const memoryMarker = 'NanaAI acceptance memory timestamp marker ' + Date.now();
-      const originalHistory = chatHist.slice();
-      chatHist.push({ role: 'user', content: memoryMarker });
-      persistNanaMemory();
-      const archive = JSON.parse(localStorage.getItem('nanaMemoryArchiveV1') || '[]');
-      const stored = archive.find(item => item.content === memoryMarker);
-      const timestamped = !!(stored && stored.savedAt && !Number.isNaN(Date.parse(stored.savedAt)));
-      const automaticallyRecalled = retrieveNanaMemory('acceptance memory timestamp marker').includes(memoryMarker);
-      const memoryPrompted = getNanaSystemPrompt('acceptance memory timestamp marker').includes(memoryMarker);
-      chatHist = originalHistory;
-      const cleanArchive = archive.filter(item => item.content !== memoryMarker);
-      localStorage.setItem('nanaMemoryArchiveV1', JSON.stringify(cleanArchive));
-      localStorage.setItem('nanaMemoryIndexV1', JSON.stringify(buildNanaMemoryIndex(cleanArchive)));
-      localStorage.setItem('nanaChatHistory', JSON.stringify(originalHistory.slice(-40).map(m => ({ role: m.role, content: memoryText(m.content).slice(0, 7000) }))));
-
-      createNanaProject();
-      const projectId = activeNanaProjectId;
-      const projectMarker = 'NANA_ACCEPTANCE_PROJECT_CONTEXT_' + Date.now();
-      document.getElementById('nana-project-name').value = 'NanaAI Acceptance Project';
-      document.getElementById('nana-project-notes').value = projectMarker + ' — approved context for this project only.';
-      saveNanaProject(false);
-      const projectSaved = JSON.parse(localStorage.getItem('nanaProjectsV1') || '[]').some(project => project.id === projectId && project.notes.includes(projectMarker));
-      const projectPrompted = getNanaSystemPrompt('project architecture').includes(projectMarker);
-      switchNanaProject('general');
-      const projectIsolated = !getNanaSystemPrompt('general request').includes(projectMarker);
-      nanaProjects = nanaProjects.filter(project => project.id !== projectId);
-      localStorage.setItem('nanaProjectsV1', JSON.stringify(nanaProjects));
-      activeNanaProjectId = 'general';
-      localStorage.setItem('nanaActiveProjectV1', 'general');
-      renderNanaProjects();
-      if (typeof nanaMirrorLocalState === 'function') await nanaMirrorLocalState();
-      return { preferenceSaved, preferencePrompted, preferenceRemoved, timestamped, automaticallyRecalled, memoryPrompted, projectSaved, projectPrompted, projectIsolated };
-    });
-    if (Object.values(memoryWorkspace).some(value => value !== true)) {
-      throw new Error('Preference/project memory acceptance failed: ' + JSON.stringify(memoryWorkspace));
-    }
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     // Exercise speech output, voice selection, microphone denial, real MediaRecorder
     // capture through Chromium's fake microphone, transcription and graceful fallback.

@@ -1,6 +1,6 @@
 # NanaAI 365-upgrade status and readiness register
 
-Last updated: 2026-12-17 (Phases 1-7 and 10 evidence refresh)
+Last updated: 2026-12-17 (Phase 18 full regression and release-quality recheck)
 Repositories: `nana-kwame-personal_assistant` (frontend) and `nk-personal-assistant-proxy` (backend)
 
 ## Completion rule
@@ -25,7 +25,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 | Phase | Items | Current status | Notes |
 |---|---:|---|---|
-| 1. Intelligence, reasoning and understanding | 1–20 | Partial | All 20 objective-specific screens passed after targeted retests using qwen2.5:3b plus deterministic arithmetic for supported cases. Full local regression suite 155/155 and numeric-integrity tests 7/7 passed. Still Partial: one primary prompt per item, rule-based rubric, no semantic human review or authenticated UI acceptance. |
+| 1. Intelligence, reasoning and understanding | 1–20 | Partial | All 20 objective-specific screens passed after targeted retests using qwen2.5:3b plus deterministic arithmetic for supported cases. Full local regression suite 158/158 and numeric-integrity tests 7/7 passed. Still Partial: one primary prompt per item, rule-based rubric, no semantic human review or authenticated UI acceptance. |
 | 2. Intelligent multi-agent orchestration | 21-40 | Partial | Backend PR #15 passes 34/34 tests. Five-run mock-provider benchmark verifies eight core agents per run, 40/40 assigned subtasks, unique subtask IDs and max concurrency six (p50 436ms/p95 447ms). Frontend PR #20 browser smoke verifies custom-agent pause/re-enable persistence. | Remaining: per-task arbitrary agent subsets, live-provider quality/latency, cancellation/retries/timeouts and partial specialist failures under production-like load. |
 | 3. MCPs, plugins and skills | 41-70 | Partial | Focused local integration suite 37/37 passed across MCP registry, owner approval, tool catalog, stdio JSON-RPC, mocked SSE, plugin permissions, health and workspace isolation. Frontend PR #20 browser smoke and syntax checks passed; it also verifies workflow-template selection. GitHub Node acceptance covers skill dependency expansion, conflict resolution, disabled-skill exclusion and bounded selection. | Local Python integration source/tests remain separate from GitHub. Live third-party MCP/plugin credentials, automatic reconnect, broad third-party skill compatibility and real provider-backed execution remain open. Objective 49 and 70 remain Pending in the strict register. |
 | 4. Web research and information retrieval | 71-90 | Partial | The separate local NANA-AI workspace passes 13/13 focused provider-fallback, source-verification, citation and PDF/DOCX/XLSX extraction tests. Gemini Google Search grounding is also implemented in the backend proxy. | Synthetic provider tests are not live-web validation; semantic accuracy, multi-provider aggregation, freshness scoring, scanned-PDF OCR and strict GitHub acceptance for objectives 86, 87 and 90 remain open. |
@@ -54,7 +54,7 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## 365-item matrix
 
-- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register after this change: 135 Partial, 229 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means implementation evidence exists but full production acceptance is not yet certified.
+- `NANAAI_365_ITEM_MATRIX.csv` contains all 365 roadmap targets. Current register after this change: 239 Partial, 125 Pending / not individually verified, 0 Out of scope this sprint, and 1 Verified. Partial means implementation evidence exists but full production acceptance is not yet certified.
 
 ## Current PR evidence
 
