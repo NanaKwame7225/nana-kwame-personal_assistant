@@ -1,0 +1,22 @@
+# NanaAI Phase 10 local AI and offline evidence ? 17 December 2026
+
+## Acceptance results
+
+- Focused Ollama supervisor and Nana cloud-bridge tests: **9/9 passed**.
+- Full local regression suite: **155/155 passed**.
+- Live NanaCore smoke: **passed** for health, model discovery, chat proxy and allowed-origin CORS.
+- Installed local models: qwen2.5:3b, qwen2.5-coder:7b and nomic-embed-text:latest.
+
+## Live local measurements
+
+| Model/test | Measured latency | Result |
+|---|---:|---|
+| qwen2.5:3b cold first call | 5,509 ms | Returned READY; 4,591 ms model load |
+| qwen2.5:3b warm second call | 320 ms | Returned READY |
+| nomic-embed-text embedding | 57 ms | 768-dimensional vector |
+
+These are single samples with a two-token response, not p50/p95/p99 or sustained-load benchmarks.
+
+## Limitations
+
+qwen2.5-coder:7b was installed but not exercised in this batch. Live cloud comparison, sustained throughput, resource-pressure testing, network-disconnected conversations, local-to-cloud fallback and long-duration health alerting remain open. At-rest database encryption is not claimed; encrypted backup restore is separately tested.
