@@ -4,8 +4,10 @@
 
 | Area | Result | Evidence |
 |---|---:|---|
-| Local Python regression suite | 133/133 passed | `python -m unittest discover -s tests -p 'test_*.py' -v`; 44.622 seconds |
-| Local release acceptance harness | 21/21 passed | `tools/final_acceptance.py`; see local `logs/final_acceptance.json` |
+| Local Python regression suite | 140/140 passed | `python -m unittest discover -s tests -v`; 33.874 seconds |
+| Phase 1 reasoning benchmark | 20/20 passed | 20 objective-specific screens; targeted retests; median measured latency 17.309 seconds; see `NANAAI_PHASE1_REASONING_BENCHMARK_2026-12-17.json` |
+| Numeric-integrity tests | 7/7 passed | Exact Decimal arithmetic and normal/streaming deterministic fast-path tests |
+| Local release acceptance harness | 21/21 passed | `tools/final_acceptance.py`; previous recorded run; see local `logs/final_acceptance.json` |
 | Python dependency consistency | Passed | `pip check` reported no broken requirements |
 | Frontend inline JavaScript | Passed | `node scripts/check-inline-js.cjs` |
 | NanaCore bridge smoke | Passed | `node local-engine/smoke-test.cjs` |
@@ -17,11 +19,11 @@
 
 ## Local application and device observations
 
-- Local NanaAI service responds on `http://127.0.0.1:8765`; homepage HTTP 200.
+- Local NanaAI service responds on `http://127.0.0.1:8765`; homepage HTTP 200 and `/api/auth/status` HTTP 200. Protected system-readiness requests without an authenticated request return HTTP 401, as expected.
 - The connected browser shows the NanaAI Command Centre with an owner-session sign-out control.
 - Anonymous requests to owner-protected APIs return HTTP 401, as expected.
 - Desktop/workspace acceptance covered routes, DOCX/XLSX operations, safe file copy/rename/move, approval gates, output saving, UI automation inspection and agent registry.
-- Ollama 0.40.21 is reachable; installed models include `qwen2.5:3b`, `qwen2.5-coder:7b` and `nomic-embed-text:latest`.
+- Ollama 0.40.21 is reachable; installed models include `qwen2.5:3b`, `qwen2.5-coder:7b` and `nomic-embed-text:latest`. `ollama ps` reports the 3B model running at 100% CPU (no GPU offload observed); the benchmark median of 17.309 seconds is a local CPU-bound observation, not a warmed p95/p99 guarantee.
 - First-call local generation returned the expected READY response in 18.32 seconds (3B) and 33.98 seconds (7B coder). These are first-call observations, not warmed p95 or sustained-load certification.
 
 ## Not certified by this run
@@ -34,7 +36,7 @@
 
 ## Interpretation
 
-The 132 unit tests and 21 release checks establish a strong local regression baseline. They do not automatically verify all 365 roadmap objectives individually. The repository acceptance register therefore remains conservative. See `NANAAI_365_EVIDENCE_CROSSWALK.csv` for the row-by-row comparison between the strict GitHub acceptance register and the local implementation register.
+The 140 unit tests, 7 numeric-integrity tests and 20/20 Phase 1 objective screens establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually: Phase 1 remains Partial pending multi-prompt adversarial tests, semantic human review and authenticated end-to-end acceptance. The repository acceptance register therefore remains conservative. See `NANAAI_365_EVIDENCE_CROSSWALK.csv` for the row-by-row comparison between the strict GitHub acceptance register and the local implementation register.
 
 
 ## Backend PR #15 follow-up — 17 December 2026

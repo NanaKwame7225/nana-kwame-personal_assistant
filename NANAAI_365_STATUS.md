@@ -1,6 +1,6 @@
 # NanaAI 365-upgrade status and readiness register
 
-Last updated: 2026-12-16 (agent workforce, delegation, skills and research update)  
+Last updated: 2026-12-17 (Phase 1 reasoning benchmark and numeric-integrity acceptance)
 Repositories: `nana-kwame-personal_assistant` (frontend) and `nk-personal-assistant-proxy` (backend)
 
 ## Completion rule
@@ -19,13 +19,13 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 | Streaming and interruption | 231–245, 263–264, 360 | Browser smoke exercises Enter-to-send, pause/resume and Stop cancellation against a controlled SSE stream; backend streaming test checks content and terminal event. | Partial. Real provider disconnects, long streams, mobile backgrounding and voice interruption remain unverified. |
 | Security and input validation | 291–320, 362 | Owner authentication, security headers, origin allow-list, request rate limits and MCP endpoint validation exist. New acceptance tests cover untrusted origins, missing/oversized tasks, unauthenticated task access, and credential-bearing/local/non-standard MCP URLs. | Partial. Backend PRs #10 and #11 are merged; latest backend CI passed 21/21 acceptance tests with zero reported dependency vulnerabilities. Deeper upload/download and log review, and a full threat-model audit remain. |
 | Performance and load | 30, 40, 202–203, 212, 221, 230, 315, 363 | A concurrent mocked-provider chat smoke test has been added. Direct-response routing limits unnecessary specialist calls for straightforward requests. | Not certified. Mock timing is not a production benchmark. Live latency, p95/p99, throughput, memory/CPU, cold/warm local model and failure-load tests are blocked until the service is available. |
-| 365-item evidence audit and certification | 341–365 | This register records phase-level evidence and explicit limitations; prior CI runs and PRs provide reproducible acceptance evidence. | In progress. The complete 365-row status matrix has been created; item-level implementation references, test procedures, results, dates and limitations still need fuller evidence capture before certification. |
+| 365-item evidence audit and certification | 341–365 | The complete 365-row matrix and crosswalk reconcile repository acceptance with local implementation evidence; Phase 1 items 1–20 now have objective-specific local benchmark results. | In progress. Continue item-specific acceptance across the remaining phases; repository acceptance statuses remain conservative and separate from local implementation evidence. |
 
 ## Phase-level status (not a completion percentage)
 
 | Phase | Items | Current status | Notes |
 |---|---:|---|---|
-| 1. Intelligence, reasoning and understanding | 1–20 | Partial | Persona, terminology and professional-response improvements exist; quality needs broader evaluation. |
+| 1. Intelligence, reasoning and understanding | 1–20 | Partial | All 20 objective-specific screens passed after targeted retests using qwen2.5:3b plus deterministic arithmetic for supported cases. Full local regression suite 140/140 and numeric-integrity tests 7/7 passed. Still Partial: one primary prompt per item, rule-based rubric, no semantic human review or authenticated UI acceptance. |
 | 2. Intelligent multi-agent orchestration | 21–40 | Partial | Deterministic direct-versus-orchestrated routing, all eight core department agents enabled by default, up to eight custom agents, up to 16 selected workspace agents, all matching domain specialists, six-call bounded parallel execution, structured role-owned subtask delegation, per-agent reports and local execution history now exist. Timeout boundaries, real provider quality and live performance evidence remain. |
 | 3. MCPs, plugins and skills | 41–70 | Partial | Plugin/MCP registries, Streamable HTTP discovery, approval-gated calls, intent-aware skills and skill versioning are implemented; real end-to-end provider coverage is incomplete. |
 | 4. Web research and information retrieval | 71–90 | Partial | Gemini Google Search grounding can enrich research tasks, return source links, and preserve them in the task UI/text output. The configured model must support `google_search`; live source quality and provider acceptance remain. |
@@ -101,11 +101,12 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 
 ## 17 December 2026 — connected-device acceptance and evidence reconciliation
 
-- Local desktop regression suite: **133/133 passed**; local release acceptance harness: **21/21 passed**. Python dependency consistency passed. Backend proxy tests: **21/21 passed** and production dependency audit reported zero vulnerabilities.
+- Local desktop regression suite: **140/140 passed** in 33.874 seconds; numeric-integrity tests: **7/7 passed**. The previously recorded local release acceptance harness remains 21/21 passed. Python dependency consistency passed. Backend proxy tests: **21/21 passed** and production dependency audit reported zero vulnerabilities.
 - Frontend PR #20 browser smoke and syntax checks passed (GitHub runs 50002810426 and 50002810403). Backend PR #15 acceptance passed (recorded PR run 49912691739).
-- Local NanaAI homepage returned HTTP 200. The connected browser displayed the Command Centre and owner-session sign-out control. The release harness still treats authenticated chat turn/stream acceptance as a separate gate; this audit did not submit a user chat prompt.
+- Local NanaAI homepage and owner-auth status endpoint returned HTTP 200. The connected browser displayed the Command Centre and owner-session sign-out control. Authenticated chat turn/stream acceptance remains a separate gate; this audit did not submit a user chat prompt.
 - The local implementation register has 365 rows: 195 Verified, 154 Partial and 16 Blocked. The strict GitHub acceptance register remains 1 Verified, 130 Partial and 234 Pending / not individually verified. These are different standards: a local implementation-domain status is not automatically item-specific acceptance proof.
-- Added `NANAAI_365_LOCAL_AUDIT_SNAPSHOT.csv`, `scripts/audit-365-matrix.cjs` and generated `NANAAI_365_EVIDENCE_CROSSWALK.csv`. The crosswalk reconciles all 365 numbered objectives; 363 names match exactly and the two DataMind/PharmIQ title differences are punctuation/encoding artifacts that normalize to the same objective. No objective status was upgraded by this reconciliation.
+- Added `NANAAI_365_LOCAL_AUDIT_SNAPSHOT.csv`, `scripts/audit-365-matrix.cjs` and generated `NANAAI_365_EVIDENCE_CROSSWALK.csv`. The crosswalk reconciles all 365 numbered objectives; 363 names match exactly and the two DataMind/PharmIQ title differences are punctuation/encoding artifacts that normalize to the same objective. No repository acceptance status was upgraded by this reconciliation; the first 20 local snapshot entries now include objective-specific benchmark evidence and next actions.
+- Phase 1 reasoning benchmark: **20/20 objective screens passed** after targeted retests; median measured latency was 17.309 seconds. This remains local model-level evidence, not semantic human review or authenticated UI acceptance.
 - Frontend CI now checks that the 365-row crosswalk is current and internally consistent.
 - Current integrated frontend work remains PR #20; backend structured delegation remains PR #15. This update is being pushed to the existing PR branches, not merged to main.
 - DataMind and PharmIQ remain paused. No hosting, Render, Cloudflare or deployment settings were changed.
