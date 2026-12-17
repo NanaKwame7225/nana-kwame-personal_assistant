@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T10:27:22.920432+00:00",
+  "focused_suite": {
+    "tests_run": 9,
+    "passed": 9,
+    "failed": 0,
+    "files": [
+      "tests/test_enterprise_ecosystem.py",
+      "tests/test_api_contracts.py"
+    ]
+  },
+  "full_local_regression": {
+    "tests_run": 158,
+    "passed": 158,
+    "failed": 0,
+    "duration_seconds": 33.437
+  },
+  "coverage": [
+    "workspace memory/document/conversation isolation",
+    "untrusted reference material kept out of system instructions",
+    "safe upload filename normalization",
+    "invalid Office archive rejection and ZIP path traversal prevention",
+    "owner approval for agent status and permission changes",
+    "cross-workspace department/agent permission boundaries",
+    "task planning/approval/review and owner-approved retry",
+    "privacy-limited structured telemetry"
+  ],
+  "limitations": [
+    "Tests run in the separate local NANA-AI workspace; not all source/test files are synchronized to GitHub CI.",
+    "No independent penetration test or complete threat model was performed.",
+    "Production secrets rotation, distributed rate-limit bypass, fuzzing, malware scanning, log redaction/retention, uptime alerts and resource/failover drills remain open.",
+    "Render/deployment configuration was intentionally left untouched."
+  ]
+}
