@@ -851,6 +851,7 @@ const path = require('node:path');
       Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
         cancel() {}, resume() {}, speak(utterance) { window.__psalmSpokenText = utterance.text; }
       }});
+      const beforeCount = [...document.querySelectorAll('.msg.bot .bubble')].filter(el => el.innerText.includes('12 noon devotional — Psalm 23')).length;
       checkNoonPsalm23();
       checkNoonPsalm23();
       const visibleCount = [...document.querySelectorAll('.msg.bot .bubble')].filter(el => el.innerText.includes('12 noon devotional — Psalm 23')).length;
@@ -860,9 +861,9 @@ const path = require('node:path');
       Object.defineProperty(window, 'Date', { configurable: true, writable: true, value: OriginalDate });
       Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, writable: true, value: OriginalUtterance });
       Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: OriginalSpeech });
-      return { visibleCount, spoken, persisted };
+      return { visibleCount, beforeCount, spoken, persisted };
     });
-    if (psalmResult.visibleCount !== 1 || !psalmResult.spoken || !psalmResult.persisted) {
+    if (psalmResult.visibleCount - psalmResult.beforeCount !== 1 || !psalmResult.spoken || !psalmResult.persisted) {
       throw new Error('Noon Psalm 23 delivery failed or duplicated: ' + JSON.stringify(psalmResult));
     }
 
