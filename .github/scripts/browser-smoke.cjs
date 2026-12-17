@@ -298,6 +298,22 @@ const path = require('node:path');
     if (!savedAgent || !savedAgent.keywords.includes('payroll') || savedAgent.enabled === false) {
       throw new Error('Workspace agent was not saved correctly: ' + JSON.stringify(savedAgent));
     }
+    // Manual agent selection: an owner can pause and re-enable a custom agent,
+    // and the selected state must persist in the local workspace registry.
+    const payrollAgentRow = page.locator('#workspace-agent-list > div').filter({ hasText: 'Payroll Manager' });
+    const payrollAgentToggle = payrollAgentRow.locator('input[type="checkbox"]');
+    await payrollAgentToggle.uncheck();
+    const manuallyPaused = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]')
+        .find(agent => agent.name === 'Payroll Manager')?.enabled === false
+    );
+    if (!manuallyPaused) throw new Error('Manual agent selection did not persist the paused state.');
+    await payrollAgentToggle.check();
+    const manuallyReenabled = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]')
+        .find(agent => agent.name === 'Payroll Manager')?.enabled === true
+    );
+    if (!manuallyReenabled) throw new Error('Manual agent selection did not persist the re-enabled state.');
     const coreWorkforce = await page.evaluate(() => {
       const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]');
       const core = agents.filter(agent => String(agent.id || '').startsWith('preset-'));
