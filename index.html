@@ -1836,10 +1836,12 @@ function readNanaMemoryArchive(){
 }
 function saveNanaMemoryArchive(archive){
   const safe=archive.slice(-300);
-  localStorage.setItem('nanaMemoryArchiveV1',JSON.stringify(safe));
-  localStorage.setItem('nanaMemoryIndexV1',JSON.stringify(buildNanaMemoryIndex(safe)));
+  try{localStorage.setItem('nanaMemoryArchiveV1',JSON.stringify(safe));}
+  catch(e){console.warn('NanaAI memory archive could not be saved:',e);alert('NanaAI could not save this memory because browser storage is full. Remove older memories or shorten the entry, then try again.');return false;}
+  try{localStorage.setItem('nanaMemoryIndexV1',JSON.stringify(buildNanaMemoryIndex(safe)));}
+  catch(e){try{localStorage.removeItem('nanaMemoryIndexV1');}catch(_){};}
   try{if(typeof nanaMirrorLocalState==='function')nanaMirrorLocalState();}catch(e){console.warn('NanaCore memory mirror skipped:',e);}
-  renderNanaMemoryManager();
+  renderNanaMemoryManager();return true;
 }
 function updateNanaMemoryItem(id,patch={}){
   const archive=readNanaMemoryArchive();
@@ -1855,12 +1857,12 @@ function updateNanaMemoryItem(id,patch={}){
     item.status=patch.status;
     if(patch.status==='superseded')item.supersededAt=new Date().toISOString();else delete item.supersededAt;
   }
-  saveNanaMemoryArchive(archive);return true;
+  return saveNanaMemoryArchive(archive);
 }
 function deleteNanaMemoryItem(id){
   const archive=readNanaMemoryArchive();
   if(!archive.some(item=>item.id===id))return false;
-  saveNanaMemoryArchive(archive.filter(item=>item.id!==id));return true;
+  return saveNanaMemoryArchive(archive.filter(item=>item.id!==id));
 }
 function renderNanaMemoryManager(){
   const list=document.getElementById('nana-memory-list');if(!list)return;

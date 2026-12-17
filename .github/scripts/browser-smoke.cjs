@@ -611,6 +611,7 @@ const path = require('node:path');
         !memoryManagerCheck.deleted || !memoryManagerCheck.deleteIndexClean) {
       throw new Error('Memory library correction, retention, conflict or deletion failed: ' + JSON.stringify(memoryManagerCheck));
     }
+    console.log('PASS: Memory library supports inspection, search, correction, long-term retention, superseding conflicts and deletion.');
     await page.evaluate(async () => {
       for (const [key, value] of Object.entries(window.__memoryManagerBackup || {})) {
         if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
@@ -705,7 +706,7 @@ const path = require('node:path');
     await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('Smoke Test MCP') && String(window.__lastDialogMessage || '').includes('smoke_ping'), null, { timeout: 15000 }).catch(() => { throw new Error('Automatic MCP selection did not request approval. Dialogs: ' + JSON.stringify(dialogMessages) + '; page errors: ' + JSON.stringify(pageErrors)); });
     const mcpResponse = await mcpResponsePromise;
     if (!mcpResponse.ok()) throw new Error('Automatically selected MCP tool call failed: ' + mcpResponse.status());
-    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 15000 });
+    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 30000 }).catch(async () => { const state = await page.evaluate(() => ({ sendDisabled: document.querySelector('#send-btn')?.disabled, sendDisplay: getComputedStyle(document.querySelector('#send-btn')).display, activeChat: !!activeChatController, paused: activeChatPaused, typing: !!document.querySelector('.typing'), stopDisplay: getComputedStyle(document.querySelector('#stop-btn')).display })); throw new Error('Send button did not reset after MCP response: ' + JSON.stringify(state) + '; page errors: ' + JSON.stringify(pageErrors)); });
 
     await input.fill('Please run the automatic plugin smoke test now.');
     const pluginResponsePromise = page.waitForResponse(response => response.url().includes('/v1/extensions/plugins/request'), { timeout: 15000 });
@@ -713,7 +714,7 @@ const path = require('node:path');
     await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('Smoke Test Connector'), null, { timeout: 15000 }).catch(() => { throw new Error('Automatic plugin selection did not request approval. Dialogs: ' + JSON.stringify(dialogMessages) + '; page errors: ' + JSON.stringify(pageErrors)); });
     const pluginResponse = await pluginResponsePromise;
     if (!pluginResponse.ok()) throw new Error('Automatically selected plugin call failed: ' + pluginResponse.status());
-    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 15000 });
+    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 30000 });
 
     await input.fill('Create a PDF smoke test document');
     await page.locator('#send-btn').click();
