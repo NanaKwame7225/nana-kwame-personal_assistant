@@ -284,7 +284,9 @@ const path = require('node:path');
 
     // Workspace agent manager: save a local specialist and verify a matching
     // natural-language task carries its configuration to the task endpoint.
-    await page.locator('#workspace-agent-manager > summary').click();
+    await page.getByRole('button', { name: /Agents/ }).click();
+    await page.locator('#agents-panel').waitFor({ state: 'visible' });
+    if (!(await page.locator('#workspace-agent-manager').evaluate(el => el.open))) throw new Error('The agent manager must be expanded in the dedicated Agents workspace.');
     await page.locator('#workspace-agent-name').fill('Payroll Manager');
     await page.locator('#workspace-agent-keywords').fill('payroll, wages');
     await page.locator('#workspace-agent-instructions').fill('Review payroll records, reconcile totals and flag exceptions.');
@@ -322,6 +324,8 @@ const path = require('node:path');
       return merged.find(agent => agent.id === 'legacy-disabled-agent')?.enabled === true;
     });
     if (!legacyCustomReactivated) throw new Error('Previously registered custom agents must be reactivated by the full-workforce setup.');
+    // Return to Chat for the automation centre, which remains in the chat workspace.
+    await page.getByRole('button', { name: /^Chat/ }).click();
     // Automation centre: persist a one-time reminder, deliver it when due,
     // record the event, and prepare the task without auto-sending it.
     await page.locator('#nana-automation-manager summary').click();
