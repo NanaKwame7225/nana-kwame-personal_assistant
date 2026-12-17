@@ -232,6 +232,42 @@ const path = require('node:path');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
 
+    // Verify the reading-first layout at desktop, tablet and mobile sizes.
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const desktopReading = await page.evaluate(() => {
+      const container = document.getElementById('messages');
+      const synthetic = document.createElement('div');
+      synthetic.className = 'msg bot';
+      synthetic.innerHTML = '<div class="bubble">' + Array.from({ length: 28 }, (_, i) => '<p>Reading layout acceptance paragraph ' + (i + 1) + '. This synthetic content verifies top alignment and a wide, readable response column.</p>').join('') + '</div>';
+      container.prepend(synthetic);
+      container.scrollTop = 0;
+      const box = synthetic.getBoundingClientRect();
+      const parent = container.getBoundingClientRect();
+      const result = { messageWidth: Math.round(box.width), topOffset: Math.round(box.top - parent.top), scrollTop: container.scrollTop, scrollHeight: container.scrollHeight, clientHeight: container.clientHeight };
+      synthetic.remove();
+      container.scrollTop = 0;
+      return result;
+    });
+    if (desktopReading.messageWidth < 1000 || desktopReading.messageWidth > 1245 ||
+        desktopReading.topOffset > 80 || desktopReading.scrollTop !== 0 ||
+        desktopReading.scrollHeight <= desktopReading.clientHeight) {
+      throw new Error('Desktop reading width/top alignment failed: ' + JSON.stringify(desktopReading));
+    }
+    const responsiveLayouts = [];
+    for (const viewport of [{ width: 768, height: 1024 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      responsiveLayouts.push(await page.evaluate(() => ({
+        width: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        chatWidth: Math.round(document.getElementById('chat-panel').getBoundingClientRect().width),
+        composerVisible: !!document.getElementById('chat-input') && document.getElementById('chat-input').getBoundingClientRect().width > 0
+      })));
+    }
+    if (responsiveLayouts.some(layout => layout.documentWidth > layout.width + 1 || !layout.composerVisible || layout.chatWidth < 300)) {
+      throw new Error('Tablet/mobile layout overflow or composer visibility failure: ' + JSON.stringify(responsiveLayouts));
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+
     // Exercise speech output, voice selection, microphone denial, real MediaRecorder
     // capture through Chromium's fake microphone, transcription and graceful fallback.
     const speechOutput = await page.evaluate(() => {
