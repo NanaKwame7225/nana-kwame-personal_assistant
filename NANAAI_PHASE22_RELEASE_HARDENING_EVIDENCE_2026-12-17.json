@@ -1,0 +1,64 @@
+{
+  "phase": 22,
+  "date": "2026-12-17",
+  "results": {
+    "full_local_regression": {
+      "passed": 160,
+      "failed": 0,
+      "duration_seconds": 33.7
+    },
+    "security_api_contract_subset": {
+      "passed": 24,
+      "failed": 0
+    },
+    "mcp_plugin_gateway_subset": {
+      "passed": 15,
+      "failed": 0
+    },
+    "startup_recovery_subset": {
+      "passed": 6,
+      "failed": 0
+    },
+    "phase3_transport_subset": {
+      "passed": 37,
+      "failed": 0,
+      "coverage": "stdio and mocked SSE JSON-RPC; plugin HTTP success/error history"
+    },
+    "frontend_github_ci": {
+      "browser_smoke_run": 50039251151,
+      "syntax_run": 50039251088,
+      "status": "passed"
+    },
+    "backend_github_ci": {
+      "run": 50022443935,
+      "passed": 34,
+      "total": 34
+    },
+    "secret_store": {
+      "at_rest": "Windows DPAPI encrypted SQLite values",
+      "metadata_only": true
+    },
+    "audit_coverage": "privacy-limited security event telemetry"
+  },
+  "objectives_moved_to_partial": [
+    49,
+    70,
+    241,
+    295,
+    310,
+    318,
+    319,
+    320,
+    322,
+    323,
+    325,
+    365
+  ],
+  "limitations": [
+    "Local NANA-AI Python source and tests are not part of GitHub CI.",
+    "MCP SSE and plugin providers are mocked; no live third-party endpoint is certified.",
+    "Voice uses fake audio and mocked transcription; no live Whisper or real-user quality test.",
+    "No independent penetration test, full threat model, production failover or performance p95/p99 certification.",
+    "DataMind and PharmIQ integration phases remain paused and unchanged."
+  ]
+}

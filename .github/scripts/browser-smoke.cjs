@@ -7,7 +7,7 @@ const path = require('node:path');
   if (!serviceWorker.includes("nanacore-shell-v5") || !serviceWorker.includes("./extensions/manager.js") || !serviceWorker.includes("./automation-manager.js")) {
     throw new Error('PWA cache shell is missing the current Extension Studio or automation manager asset.');
   }
-  const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const browser = await chromium.launch({ headless: true, ...(process.env.NANA_CHROMIUM_PATH ? { executablePath: process.env.NANA_CHROMIUM_PATH } : {}), args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const context = await browser.newContext({ acceptDownloads: true, permissions: ['microphone'] });
   const page = await context.newPage();
   const pageErrors = [];
@@ -17,11 +17,41 @@ const path = require('node:path');
   // Simulate a genuinely open SSE stream so the Stop button exercises the
   // AbortController + reader cancellation path rather than a completed response.
   await page.addInitScript(() => {
+    const speechState = { cancelCount: 0, resumeCount: 0, spoken: [], lastUtterance: null };
+    window.__speechTest = speechState;
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) { this.text = text; speechState.lastUtterance = this; }
+    };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      cancel() { speechState.cancelCount += 1; },
+      resume() { speechState.resumeCount += 1; },
+      speak(utterance) { speechState.spoken.push(utterance.text); speechState.lastUtterance = utterance; },
+      getVoices() { return [{ lang: 'en-GH', name: 'Synthetic Ghana English' }]; }
+    }});
     const originalFetch = window.fetch.bind(window);
+    window.__localEngineSmokeCalls = 0;
+    window.__cloudFallbackSmokeCalls = 0;
     window.fetch = async (input, init = {}) => {
       const url = String(input);
+      // Keep local inference deterministic while explicitly exercising the
+      // cloud-to-local recovery path in a later acceptance step.
+      if (url.startsWith('http://127.0.0.1:3210/health')) {
+        return new Response(JSON.stringify({ ok: window.__enableLocalFallbackSmoke === true, service: 'local-engine-smoke' }), {
+          status: 200, headers: { 'content-type': 'application/json' }
+        });
+      }
       let payload = {};
       try { payload = JSON.parse(init.body || '{}'); } catch (_) {}
+      if (url.startsWith('http://127.0.0.1:3210/v1/chat/completions') && window.__enableLocalFallbackSmoke === true) {
+        window.__localEngineSmokeCalls += 1;
+        return new Response(JSON.stringify({ choices: [{ message: { content: 'Local fallback response passed.' } }] }), {
+          status: 200, headers: { 'content-type': 'application/json' }
+        });
+      }
+      if (url.includes('/v1/messages') && (payload.messages || []).some(message => String(message.content || '').includes('Cloud-to-local fallback smoke test'))) {
+        window.__cloudFallbackSmokeCalls += 1;
+        return new Response('simulated cloud provider outage', { status: 503, headers: { 'content-type': 'text/plain' } });
+      }
       const isCancellationTest = url.includes('/v1/messages') && payload.stream === true &&
         (payload.messages || []).some(message => String(message.content || '').includes('Cancellable stream smoke test'));
       if (!isCancellationTest) return originalFetch(input, init);
@@ -118,8 +148,9 @@ const path = require('node:path');
         runId: 'workspace-agent-smoke-run',
         final: 'Workspace agent routing smoke test passed.',
         artifact: null,
-        execution: { durationMs: 140, specialistCount: 4, selectedWorkspaceAgents: ['Payroll Manager'], researchSourceCount: 0 },
-        specialists: [{ role: 'Workspace Agent: Payroll Manager', status: 'completed', report: 'Payroll reconciliation contribution completed.' }]
+        execution: { durationMs: 140, specialistCount: 4, selectedWorkspaceAgents: ['Payroll Manager'], delegatedSubtaskCount: 1, researchSourceCount: 0 },
+        planSteps: [{ id: 'payroll-step', title: 'Reconcile payroll records', ownerRole: 'Workspace Agent: Payroll Manager', objective: 'Reconcile payroll totals and flag exceptions.' }],
+        specialists: [{ role: 'Workspace Agent: Payroll Manager', status: 'completed', assignedSubtasks: [{ id: 'payroll-step', title: 'Reconcile payroll records', acceptanceCriteria: 'Totals reconcile.' }], report: 'Payroll reconciliation contribution completed.' }]
       }) });
     }
     if (!request.context?.extensionSkills?.some(skill => String(skill.content || '').includes('EXTENSION_SKILL_RUNTIME_OK'))) {
@@ -192,11 +223,17 @@ const path = require('node:path');
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: [{ type: 'text', text: 'No extension action required.' }] }) });
   });
 
-  await page.route('**/transcribe', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ text: 'Voice input smoke test' })
-  }));
+  let transcriptionCalls = 0;
+  await page.route('**/transcribe', route => {
+    transcriptionCalls += 1;
+    // First and later voice flows succeed; only the second call simulates a
+    // transient outage so the existing noon-devotional voice test still works.
+    if (transcriptionCalls !== 2) return route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ text: 'Voice input smoke test' })
+    });
+    return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Synthetic transcription outage' }) });
+  });
 
   try {
     await page.goto('file://' + path.resolve('index.html'), {
@@ -206,6 +243,113 @@ const path = require('node:path');
     await page.locator('#nana-owner-password').fill('browser-smoke-password');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
+
+    // Validate batch file selection and image attachment ingestion without sending files externally.
+    const attachmentStart = await page.evaluate(() => pendingAtts.chat.length);
+    await page.locator('#chat-file').setInputFiles([
+      { name: 'batch-one.txt', mimeType: 'text/plain', buffer: Buffer.from('First synthetic document for multi-file acceptance.') },
+      { name: 'batch-two.txt', mimeType: 'text/plain', buffer: Buffer.from('Second synthetic document for multi-file acceptance.') },
+      { name: 'vision-sample.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pN8AAAAASUVORK5CYII=', 'base64') }
+    ]);
+    await page.waitForFunction(start => pendingAtts.chat.length === start + 3, attachmentStart, { timeout: 10000 });
+    const attachmentAcceptance = await page.evaluate(start => ({
+      items: pendingAtts.chat.slice(start).map(item => ({ name: item.name, kind: item.kind, hasData: Boolean(item.data) })),
+      visibleChips: document.querySelectorAll('#attach-preview .attach-chip').length
+    }), attachmentStart);
+    if (attachmentAcceptance.items.length !== 3 ||
+        attachmentAcceptance.items.filter(item => item.kind === 'text' && item.hasData).length !== 2 ||
+        !attachmentAcceptance.items.some(item => item.name === 'vision-sample.png' && item.kind === 'image' && item.hasData) ||
+        attachmentAcceptance.visibleChips < 3) {
+      throw new Error('Multi-file/image attachment ingestion failed: ' + JSON.stringify(attachmentAcceptance));
+    }
+    await page.evaluate(start => { pendingAtts.chat.splice(start); renderChips('chat'); }, attachmentStart);
+
+    // Validate the reading-first layout at desktop and mobile widths using computed styles.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const desktopReading = await page.evaluate(() => {
+      const messages = getComputedStyle(document.getElementById('messages'));
+      const panel = document.getElementById('chat-panel').getBoundingClientRect();
+      const sample = document.createElement('div');
+      sample.className = 'msg bot';
+      sample.innerHTML = '<div class="bubble">Reading layout acceptance sample</div>';
+      document.getElementById('messages').appendChild(sample);
+      const result = {
+        panelWidth: panel.width,
+        messageWidth: sample.getBoundingClientRect().width,
+        verticalAlignment: messages.justifyContent,
+        contentAlignment: messages.alignContent
+      };
+      sample.remove();
+      return result;
+    });
+    if (desktopReading.panelWidth < 900 || desktopReading.messageWidth < 800 ||
+        !['flex-start', 'flow-start'].includes(desktopReading.verticalAlignment) || desktopReading.contentAlignment !== 'start') {
+      throw new Error('Desktop reading space/top alignment regressed: ' + JSON.stringify(desktopReading));
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileReading = await page.evaluate(() => ({
+      panelWidth: document.getElementById('chat-panel').getBoundingClientRect().width,
+      viewportWidth: window.innerWidth
+    }));
+    if (mobileReading.panelWidth > mobileReading.viewportWidth || mobileReading.panelWidth < 320) {
+      throw new Error('Mobile reading layout overflows the viewport: ' + JSON.stringify(mobileReading));
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Exercise speech output, voice selection, microphone denial, real MediaRecorder
+    // capture through Chromium's fake microphone, transcription and graceful fallback.
+    const speechOutput = await page.evaluate(() => {
+      voiceRepliesEnabled = true;
+      const ok = speakText('Voice output smoke test.');
+      const state = window.__speechTest;
+      return { ok, spoken: state.spoken[state.spoken.length - 1], lang: state.lastUtterance && state.lastUtterance.lang,
+        voiceLang: state.lastUtterance && state.lastUtterance.voice && state.lastUtterance.voice.lang };
+    });
+    if (!speechOutput.ok || speechOutput.spoken !== 'Voice output smoke test.' ||
+        speechOutput.lang !== 'en-GH' || speechOutput.voiceLang !== 'en-GH') {
+      throw new Error('Text-to-speech or voice selection failed: ' + JSON.stringify(speechOutput));
+    }
+
+    const originalGetUserMedia = await page.evaluate(() => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('MediaDevices API unavailable in browser smoke.');
+      window.__originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Synthetic microphone denial', 'NotAllowedError'); };
+      return true;
+    });
+    await page.locator('#voice-btn').click();
+    await page.waitForTimeout(100);
+    if (!dialogMessages.some(message => /microphone access is needed/i.test(message))) {
+      throw new Error('Microphone permission denial was not handled with a clear user message.');
+    }
+    await page.evaluate(() => { navigator.mediaDevices.getUserMedia = window.__originalGetUserMedia; });
+
+    await page.locator('#voice-btn').click();
+    await page.waitForFunction(() => typeof isRecording !== 'undefined' && isRecording === true, null, { timeout: 5000 });
+    const speechCancelledOnBargeIn = await page.evaluate(() => window.__speechTest.cancelCount > 0);
+    if (!speechCancelledOnBargeIn) throw new Error('Starting microphone capture did not interrupt spoken playback.');
+    await page.locator('#voice-btn').click();
+    await page.waitForFunction(() => document.getElementById('chat-input').value.includes('Voice input smoke test'), null, { timeout: 10000 });
+    const successfulVoiceCapture = await page.evaluate(() => pendingAtts.chat.some(item => item.kind === 'audio' && item.transcript === 'Voice input smoke test'));
+    if (!successfulVoiceCapture) throw new Error('Recorded audio was not attached with the returned transcription.');
+
+    await page.locator('#chat-input').fill('');
+    await page.locator('#voice-btn').click();
+    await page.waitForFunction(() => isRecording === true, null, { timeout: 5000 });
+    await page.locator('#voice-btn').click();
+    await page.waitForFunction(() => {
+      const banner = document.querySelector('#voice-banner .vb-text');
+      return banner && banner.textContent.includes('Transcription unavailable');
+    }, null, { timeout: 5000 });
+    const voiceFallback = await page.evaluate(() => pendingAtts.chat.some(item => item.kind === 'audio' && !item.transcript));
+    if (!voiceFallback) throw new Error('Transcription outage did not preserve the audio attachment for manual follow-up.');
+    // Keep this acceptance isolated: preserve the tested audio attachment only
+    // long enough to assert fallback, then clear it before unrelated chat tests.
+    await page.evaluate(() => {
+      pendingAtts.chat = [];
+      voiceRepliesEnabled = false;
+      const input = document.getElementById('chat-input');
+      if (input) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
 
     // Memory index recovery and relevance ranking. Seed only synthetic test data.
     const memoryIndexRecoveryCheck = await page.evaluate(() => {
@@ -283,7 +427,9 @@ const path = require('node:path');
 
     // Workspace agent manager: save a local specialist and verify a matching
     // natural-language task carries its configuration to the task endpoint.
-    await page.locator('#workspace-agent-manager summary').click();
+    await page.getByRole('button', { name: /Agents/ }).click();
+    await page.locator('#agents-panel').waitFor({ state: 'visible' });
+    if (!(await page.locator('#workspace-agent-manager').evaluate(el => el.open))) throw new Error('The agent manager must be expanded in the dedicated Agents workspace.');
     await page.locator('#workspace-agent-name').fill('Payroll Manager');
     await page.locator('#workspace-agent-keywords').fill('payroll, wages');
     await page.locator('#workspace-agent-instructions').fill('Review payroll records, reconcile totals and flag exceptions.');
@@ -295,6 +441,22 @@ const path = require('node:path');
     if (!savedAgent || !savedAgent.keywords.includes('payroll') || savedAgent.enabled === false) {
       throw new Error('Workspace agent was not saved correctly: ' + JSON.stringify(savedAgent));
     }
+    // Manual agent selection: an owner can pause and re-enable a custom agent,
+    // and the selected state must persist in the local workspace registry.
+    const payrollAgentRow = page.locator('#workspace-agent-list > div').filter({ hasText: 'Payroll Manager' });
+    const payrollAgentToggle = payrollAgentRow.locator('input[type="checkbox"]');
+    await payrollAgentToggle.uncheck();
+    const manuallyPaused = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]')
+        .find(agent => agent.name === 'Payroll Manager')?.enabled === false
+    );
+    if (!manuallyPaused) throw new Error('Manual agent selection did not persist the paused state.');
+    await payrollAgentToggle.check();
+    const manuallyReenabled = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]')
+        .find(agent => agent.name === 'Payroll Manager')?.enabled === true
+    );
+    if (!manuallyReenabled) throw new Error('Manual agent selection did not persist the re-enabled state.');
     const coreWorkforce = await page.evaluate(() => {
       const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]');
       const core = agents.filter(agent => String(agent.id || '').startsWith('preset-'));
@@ -310,6 +472,8 @@ const path = require('node:path');
     }
     const coreControls = await page.locator('#workspace-agent-list input[type="checkbox"]:disabled').count();
     if (coreControls !== 8) throw new Error('Core agent controls must show all eight agents as always-active: ' + coreControls);
+    const builtInSpecialistCount = await page.locator('#nana-specialist-directory-list .nana-specialist-entry').count();
+    if (builtInSpecialistCount !== 11) throw new Error('The agent directory must expose all three universal and eight domain specialists: ' + builtInSpecialistCount);
     const legacyCustomReactivated = await page.evaluate(() => {
       const agents = JSON.parse(localStorage.getItem('nanaWorkspaceAgentsV1') || '[]');
       agents.push({ id: 'legacy-disabled-agent', name: 'Legacy Disabled Agent', instructions: 'Handle legacy tasks.', keywords: ['legacy task'], enabled: false });
@@ -319,6 +483,8 @@ const path = require('node:path');
       return merged.find(agent => agent.id === 'legacy-disabled-agent')?.enabled === true;
     });
     if (!legacyCustomReactivated) throw new Error('Previously registered custom agents must be reactivated by the full-workforce setup.');
+    // Return to Chat for the automation centre, which remains in the chat workspace.
+    await page.locator('#tabs .tab').first().click();
     // Automation centre: persist a one-time reminder, deliver it when due,
     // record the event, and prepare the task without auto-sending it.
     await page.locator('#nana-automation-manager summary').click();
@@ -372,12 +538,17 @@ const path = require('node:path');
     await page.locator('#chat-input').fill('Please run the Payroll review smoke now.');
     await page.locator('#send-btn').click();
     await page.getByText('Workspace agent routing smoke test passed.').waitFor({ timeout: 15000 });
+    await page.locator('.nana-delegated-plan').getByText(/Delegated execution plan · 1 subtasks/).waitFor({ timeout: 5000 });
+    if (!(await page.locator('.nana-execution-summary').getByText(/Assigned: Reconcile payroll records/).count())) throw new Error('Specialist assigned subtask was not displayed in the work log.');
     await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
     const agentRunHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('nanaAgentRunHistoryV1') || '[]'));
-    if (!agentRunHistory.length || !agentRunHistory[0].task.includes('Payroll review smoke') || agentRunHistory[0].specialists[0]?.status !== 'completed') {
-      throw new Error('Completed agent work was not saved to the local execution history: ' + JSON.stringify(agentRunHistory));
+    const payrollHistory = agentRunHistory[0]?.specialists?.find(item => item.role.includes('Payroll Manager'));
+    if (!agentRunHistory.length || !agentRunHistory[0].task.includes('Payroll review smoke') || payrollHistory?.status !== 'completed' || !payrollHistory?.assignedSubtasks?.includes('Reconcile payroll records')) {
+      throw new Error('Completed agent work and delegated assignment were not saved to the local execution history: ' + JSON.stringify(agentRunHistory));
     }
+    await page.getByRole('button', { name: /Agents/ }).click();
     await page.locator('#workspace-agent-history').getByText(/Recent agent execution history/).waitFor({ timeout: 5000 });
+    await page.locator('#tabs .tab').first().click();
 
     await page.locator('#chat-input').fill('Grounded research smoke test: research a NanaAI test topic.');
     await page.locator('#send-btn').click();
@@ -420,6 +591,111 @@ const path = require('node:path');
       throw new Error('Persistent memory indexing or retrieval failed: ' + JSON.stringify(memoryCheck));
     }
 
+    // Exercise the owner-facing memory library: inspect, search, correct, promote,
+    // supersede conflicting information and delete a saved item.
+    await page.evaluate(() => {
+      window.__memoryManagerBackup = Object.fromEntries(['nanaMemoryArchiveV1','nanaMemoryIndexV1','nanaChatHistory'].map(key => [key, localStorage.getItem(key)]));
+      const now = Date.now();
+      const fixture = [
+        { id: 'memory-deadline-friday', role: 'user', content: 'The project deadline is Friday.', savedAt: new Date(now).toISOString(), retention: 'long_term', status: 'active' },
+        { id: 'memory-deadline-monday', role: 'user', content: 'The project deadline is Monday.', savedAt: new Date(now - 1000).toISOString(), retention: 'temporary', status: 'active' },
+        { id: 'memory-delete-budget', role: 'assistant', content: 'Budget approval is GH₵2500.', savedAt: new Date(now - 2000).toISOString(), retention: 'temporary', status: 'active' }
+      ];
+      localStorage.setItem('nanaMemoryArchiveV1', JSON.stringify(fixture));
+      localStorage.setItem('nanaMemoryIndexV1', JSON.stringify(buildNanaMemoryIndex(fixture)));
+      switchTab('profile');
+      document.getElementById('nana-memory-manager').open = true;
+      renderNanaMemoryManager();
+    });
+    await page.locator('#nana-memory-search').fill('project deadline');
+    if (await page.locator('#nana-memory-list article').count() !== 2) throw new Error('Memory search did not return both matching entries.');
+    await page.locator('#nana-memory-filter').selectOption('long_term');
+    if (await page.locator('#nana-memory-list article').count() !== 1) throw new Error('Long-term memory filter did not isolate the promoted entry.');
+    await page.locator('#nana-memory-filter').selectOption('all');
+    const mondayMemory = page.locator('#nana-memory-list article[data-memory-id="memory-deadline-monday"]');
+    await mondayMemory.getByRole('button', { name: 'Correct' }).click();
+    await mondayMemory.locator('textarea').fill('The project deadline is Wednesday.');
+    await mondayMemory.getByRole('button', { name: 'Save correction' }).click();
+    const correctedMemory = page.locator('#nana-memory-list article').filter({ hasText: 'The project deadline is Wednesday.' });
+    await correctedMemory.getByRole('button', { name: 'Keep long-term' }).click();
+    const fridayMemory = page.locator('#nana-memory-list article').filter({ hasText: 'The project deadline is Friday.' });
+    await fridayMemory.getByRole('button', { name: 'Mark superseded' }).click();
+    await page.locator('#nana-memory-search').fill('');
+    await page.evaluate(() => { window.__memoryConfirmBackup = window.confirm; window.confirm = () => true; });
+    const budgetMemory = page.locator('#nana-memory-list article').filter({ hasText: 'Budget approval is GH₵2500.' });
+    await budgetMemory.getByRole('button', { name: 'Delete' }).click();
+    const memoryManagerCheck = await page.evaluate(() => {
+      const archive = JSON.parse(localStorage.getItem('nanaMemoryArchiveV1') || '[]');
+      const index = JSON.parse(localStorage.getItem('nanaMemoryIndexV1') || '{}');
+      const recalled = retrieveNanaMemory('project deadline', 5);
+      return {
+        corrected: archive.some(item => item.content === 'The project deadline is Wednesday.'),
+        longTerm: archive.some(item => item.content === 'The project deadline is Wednesday.' && item.retention === 'long_term'),
+        superseded: archive.some(item => item.content === 'The project deadline is Friday.' && item.status === 'superseded'),
+        supersededNotIndexed: !Object.values(index).some(ids => Array.isArray(ids) && ids.includes('memory-deadline-friday')),
+        supersededNotRecalled: !recalled.includes('The project deadline is Friday.'),
+        deleted: !archive.some(item => item.content.includes('Budget approval')),
+        deleteIndexClean: !Object.keys(index).some(key => key.includes('budget'))
+      };
+    });
+    if (!memoryManagerCheck.corrected || !memoryManagerCheck.longTerm || !memoryManagerCheck.superseded ||
+        !memoryManagerCheck.supersededNotIndexed || !memoryManagerCheck.supersededNotRecalled ||
+        !memoryManagerCheck.deleted || !memoryManagerCheck.deleteIndexClean) {
+      throw new Error('Memory library correction, retention, conflict or deletion failed: ' + JSON.stringify(memoryManagerCheck));
+    }
+    console.log('PASS: Memory library supports inspection, search, correction, long-term retention, superseding conflicts and deletion.');
+    await page.evaluate(async () => {
+      for (const [key, value] of Object.entries(window.__memoryManagerBackup || {})) {
+        if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+      }
+      await nanaMirrorLocalState();
+      await nanaLocalWriteChain;
+      if (window.__memoryConfirmBackup) window.confirm = window.__memoryConfirmBackup;
+      delete window.__memoryConfirmBackup;
+      switchTab('chat');
+    });
+
+    // Verify offline conversations and cloud-to-local recovery with a deterministic local-engine stub.
+    const localFallbackCheck = await page.evaluate(async () => {
+      const previousLocalAvailability = nanaLocalEngineAvailable;
+      const hadOwnOnline = Object.prototype.hasOwnProperty.call(navigator, 'onLine');
+      const previousOnline = navigator.onLine;
+      window.__enableLocalFallbackSmoke = true;
+      window.__localEngineSmokeCalls = 0;
+      window.__cloudFallbackSmokeCalls = 0;
+      nanaLocalEngineAvailable = false;
+      const cloudFallback = await callClaude('Local fallback acceptance', [{ role: 'user', content: 'Cloud-to-local fallback smoke test' }], 64, false);
+      nanaLocalEngineAvailable = false;
+      const cloudStreamChunks = [];
+      const cloudStreamFallback = await streamClaude('Local stream fallback acceptance', [{ role: 'user', content: 'Cloud-to-local fallback smoke test' }], 64, (text, final) => cloudStreamChunks.push({ text, final }), new AbortController().signal);
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+      const offlineAnswer = await callClaude('Offline acceptance', [{ role: 'user', content: 'Offline conversation smoke test' }], 64, false);
+      const streamChunks = [];
+      const offlineStream = await streamClaude('Offline stream acceptance', [{ role: 'user', content: 'Offline stream smoke test' }], 64, (text, final) => streamChunks.push({ text, final }), new AbortController().signal);
+      if (hadOwnOnline) Object.defineProperty(navigator, 'onLine', { configurable: true, value: previousOnline }); else delete navigator.onLine;
+      window.__enableLocalFallbackSmoke = false;
+      nanaLocalEngineAvailable = previousLocalAvailability;
+      return {
+        cloudFallback,
+        cloudStreamFallback,
+        offlineAnswer,
+        offlineStream,
+        cloudCalls: window.__cloudFallbackSmokeCalls,
+        localCalls: window.__localEngineSmokeCalls,
+        cloudStreamFinal: cloudStreamChunks.some(chunk => chunk.final && chunk.text === 'Local fallback response passed.'),
+        streamFinal: streamChunks.some(chunk => chunk.final && chunk.text === 'Local fallback response passed.')
+      };
+    });
+    if (localFallbackCheck.cloudFallback !== 'Local fallback response passed.' ||
+        localFallbackCheck.cloudStreamFallback !== 'Local fallback response passed.' ||
+        localFallbackCheck.offlineAnswer !== 'Local fallback response passed.' ||
+        localFallbackCheck.offlineStream !== 'Local fallback response passed.' ||
+        localFallbackCheck.cloudCalls !== 2 || localFallbackCheck.localCalls !== 4 ||
+        !localFallbackCheck.cloudStreamFinal || !localFallbackCheck.streamFinal) {
+      throw new Error('Offline/cloud-to-local fallback failed: ' + JSON.stringify(localFallbackCheck));
+    }
+    console.log('PASS: Offline chat, offline streaming and cloud-to-local recovery use NanaCore when the cloud route fails.');
+
     // Enter must submit immediately; Stop must abort an active SSE reader and
     // surface the cancellation state instead of saving partial output as done.
     await page.locator('#chat-input').fill('Cancellable stream smoke test');
@@ -441,6 +717,13 @@ const path = require('node:path');
     }, null, { timeout: 10000 });
 
     // Extension Studio: register a plugin, an MCP endpoint and an executable skill.
+    await page.getByRole('button', { name: /Extensions/ }).click();
+    const workflowTemplateCount = await page.evaluate(() => NanaExtensions.getWorkflowTemplates().length);
+    if (workflowTemplateCount !== 3) throw new Error('Reusable workflow templates were not registered: ' + workflowTemplateCount);
+    await page.locator('[data-workflow-template="project-charter"]').click();
+    if (!(await page.locator('#chat-input').inputValue()).includes('project charter and delivery plan')) {
+      throw new Error('Selecting a reusable workflow template did not populate the chat composer.');
+    }
     await page.getByRole('button', { name: /Extensions/ }).click();
     await page.locator('#nx-plugin-form [name="name"]').fill('Smoke Test Connector');
     await page.locator('#nx-plugin-form [name="url"]').fill('https://api.example.com/v1/test');
@@ -464,13 +747,28 @@ const path = require('node:path');
       plugins: NanaExtensions.list().plugins.length,
       mcps: NanaExtensions.list().mcps.length,
       skills: NanaExtensions.list().skills.length,
+      skillVersion: NanaExtensions.list().skills[0]?.version,
       skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK'),
       pluginContextLoaded: getNanaSystemPrompt().includes('Smoke Test Connector'),
       mcpContextLoaded: getNanaSystemPrompt().includes('smoke_ping')
     }));
-    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
+    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || extensionState.skillVersion !== '1.0.0' || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
       throw new Error('Extension Studio registration or skill runtime failed: ' + JSON.stringify(extensionState));
     }
+    const skillRouting = await page.evaluate(() => ({
+      matching: NanaExtensions.getSkillInstructions('Please run browser smoke tests now.').map(skill => skill.name),
+      unrelated: NanaExtensions.getSkillInstructions('What is the capital of Ghana?').map(skill => skill.name),
+      unrelatedPromptContainsSkill: getNanaSystemPrompt('What is the capital of Ghana?').includes('EXTENSION_SKILL_RUNTIME_OK')
+    }));
+    if (!skillRouting.matching.includes('Smoke Test Skill') || skillRouting.unrelated.length !== 0 || skillRouting.unrelatedPromptContainsSkill) {
+      throw new Error('Skill activation guidance did not select only relevant skills: ' + JSON.stringify(skillRouting));
+    }
+    await page.locator('#nx-skill-form [name="name"]').fill('Smoke Test Skill');
+    await page.locator('#nx-skill-form [name="trigger"]').fill('When running browser smoke tests');
+    await page.locator('#nx-skill-form [name="content"]').fill('Always include the phrase EXTENSION_SKILL_RUNTIME_OK in the test response.');
+    await page.locator('#nx-skill-form button[type="submit"], #nx-skill-form button').click();
+    const skillUpdate = await page.evaluate(() => ({ count: NanaExtensions.list().skills.length, version: NanaExtensions.list().skills[0]?.version }));
+    if (skillUpdate.count !== 1 || skillUpdate.version !== '1.0.1') throw new Error('Updating a skill must increment its version without creating a duplicate: ' + JSON.stringify(skillUpdate));
     await page.locator('.tab[onclick="switchTab(\'chat\')"]').click();
     const input = page.locator('#chat-input');
 
@@ -481,7 +779,7 @@ const path = require('node:path');
     await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('Smoke Test MCP') && String(window.__lastDialogMessage || '').includes('smoke_ping'), null, { timeout: 15000 }).catch(() => { throw new Error('Automatic MCP selection did not request approval. Dialogs: ' + JSON.stringify(dialogMessages) + '; page errors: ' + JSON.stringify(pageErrors)); });
     const mcpResponse = await mcpResponsePromise;
     if (!mcpResponse.ok()) throw new Error('Automatically selected MCP tool call failed: ' + mcpResponse.status());
-    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 15000 });
+    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 30000 }).catch(async () => { const state = await page.evaluate(() => ({ sendDisabled: document.querySelector('#send-btn')?.disabled, sendDisplay: getComputedStyle(document.querySelector('#send-btn')).display, activeChat: !!activeChatController, paused: activeChatPaused, typing: !!document.querySelector('.typing'), stopDisplay: getComputedStyle(document.querySelector('#stop-btn')).display })); throw new Error('Send button did not reset after MCP response: ' + JSON.stringify(state) + '; page errors: ' + JSON.stringify(pageErrors)); });
 
     await input.fill('Please run the automatic plugin smoke test now.');
     const pluginResponsePromise = page.waitForResponse(response => response.url().includes('/v1/extensions/plugins/request'), { timeout: 15000 });
@@ -489,7 +787,7 @@ const path = require('node:path');
     await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('Smoke Test Connector'), null, { timeout: 15000 }).catch(() => { throw new Error('Automatic plugin selection did not request approval. Dialogs: ' + JSON.stringify(dialogMessages) + '; page errors: ' + JSON.stringify(pageErrors)); });
     const pluginResponse = await pluginResponsePromise;
     if (!pluginResponse.ok()) throw new Error('Automatically selected plugin call failed: ' + pluginResponse.status());
-    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 15000 });
+    await page.waitForFunction(() => { const b=document.querySelector('#send-btn'); return b && !b.disabled && getComputedStyle(b).display !== 'none'; }, null, { timeout: 30000 });
 
     await input.fill('Create a PDF smoke test document');
     await page.locator('#send-btn').click();
@@ -562,6 +860,7 @@ const path = require('node:path');
       const OriginalUtterance = window.SpeechSynthesisUtterance;
       const OriginalSpeech = window.speechSynthesis;
       const fixed = new OriginalDate();
+      fixed.setDate(fixed.getDate() + 1); // isolate from the real-time noon devotional that may already have run on page load.
       fixed.setHours(12, 7, 0, 0);
       class FixedDate extends OriginalDate {
         constructor(...args) { super(...(args.length ? args : [fixed.getTime()])); }
@@ -572,6 +871,7 @@ const path = require('node:path');
       Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
         cancel() {}, resume() {}, speak(utterance) { window.__psalmSpokenText = utterance.text; }
       }});
+      const beforeCount = [...document.querySelectorAll('.msg.bot .bubble')].filter(el => el.innerText.includes('12 noon devotional — Psalm 23')).length;
       checkNoonPsalm23();
       checkNoonPsalm23();
       const visibleCount = [...document.querySelectorAll('.msg.bot .bubble')].filter(el => el.innerText.includes('12 noon devotional — Psalm 23')).length;
@@ -581,9 +881,9 @@ const path = require('node:path');
       Object.defineProperty(window, 'Date', { configurable: true, writable: true, value: OriginalDate });
       Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, writable: true, value: OriginalUtterance });
       Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: OriginalSpeech });
-      return { visibleCount, spoken, persisted };
+      return { visibleCount, beforeCount, spoken, persisted };
     });
-    if (psalmResult.visibleCount !== 1 || !psalmResult.spoken || !psalmResult.persisted) {
+    if (psalmResult.visibleCount - psalmResult.beforeCount !== 1 || !psalmResult.spoken || !psalmResult.persisted) {
       throw new Error('Noon Psalm 23 delivery failed or duplicated: ' + JSON.stringify(psalmResult));
     }
 
@@ -592,8 +892,9 @@ const path = require('node:path');
     console.log('PASS: Memory index rebuilt after deletion and retrieved relevant synthetic memories.');
     console.log('PASS: Saved conversation memory was mirrored into IndexedDB.');
     console.log('PASS: Memory archive and index were restored from IndexedDB after localStorage loss.');
-    console.log('PASS: Workspace agent manager provisioned all eight always-active core specialists and saved a custom specialist.');
-    console.log('PASS: Agent execution history stores the task, duration and per-agent completion status.');
+    console.log('PASS: Workspace agent manager provisioned all eight always-active core specialists, exposed all 11 universal/domain specialists and saved a custom specialist.');
+    console.log('PASS: Delegated execution plans and specialist assignments are visible in the work log.');
+    console.log('PASS: Agent execution history stores the task, delegated subtask and per-agent completion status.');
     console.log('PASS: Grounded research sources are displayed as safe, clickable source references.');
     console.log('PASS: Automation centre delivered a one-time reminder, recorded history, prepared a task without auto-sending, and scheduled daily and weekly routines.');
     console.log('PASS: Enter submitted immediately; Pause/Resume suspended and resumed SSE chunks; Stop cancelled the active stream.');

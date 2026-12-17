@@ -1,0 +1,50 @@
+{
+  "phase": 20,
+  "date": "2026-12-17",
+  "scope": "Local model resource limits, central provider routing and opt-in local-to-cloud fallback.",
+  "results": {
+    "full_python_regression": {
+      "command": "python -m pytest -q tests --tb=short",
+      "passed": 160,
+      "failed": 0,
+      "duration_seconds": 33.7
+    },
+    "resource_limits": {
+      "targeted_tests": 1,
+      "passed": 1,
+      "limits": {
+        "num_ctx": 4096,
+        "num_predict": 512,
+        "num_thread": 6,
+        "request_timeout_seconds": 90
+      }
+    },
+    "local_to_cloud_fallback": {
+      "targeted_tests": 3,
+      "passed": 3,
+      "coverage": [
+        "local provider failure followed by cloud fallback when explicitly enabled",
+        "cloud fallback is not invoked without opt-in",
+        "provider chain continues after expired credentials and rate limiting"
+      ]
+    },
+    "model_provider_manager": {
+      "central_function": "ollama_chat",
+      "coverage": [
+        "Ollama model inventory",
+        "task-aware local model selection",
+        "local model fallback",
+        "explicitly opt-in cloud provider chain",
+        "active model reporting"
+      ]
+    },
+    "full_suite_warnings": [
+      "Six FastAPI on_event deprecation warnings; tests passed."
+    ]
+  },
+  "limitations": [
+    "Evidence and tests are in the separate local NANA-AI Python workspace, not GitHub CI.",
+    "Cloud providers are mocked; no live external provider credentials or network calls were used.",
+    "Fixed local resource limits are configured and tested, but host-level GPU/CPU/RAM budgeting and adaptive resource allocation are not certified."
+  ]
+}

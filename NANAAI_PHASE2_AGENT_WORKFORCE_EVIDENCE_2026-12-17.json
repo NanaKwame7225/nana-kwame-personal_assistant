@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T09:39:59.465482+00:00",
+  "scope": "Phase 2 objectives 39?40: manual workspace-agent selection and orchestration accuracy/speed.",
+  "backend_acceptance": {
+    "tests_passed": 34,
+    "tests_total": 34,
+    "local_duration_seconds": 7.232,
+    "github_ci_run": 50022443935,
+    "status": "passed",
+    "commit": "aef9cc1"
+  },
+  "orchestration_benchmark": {
+    "provider": "deterministic mock provider",
+    "runs": 5,
+    "selected_core_agents_per_run": 8,
+    "assignment_coverage": "40/40",
+    "unique_subtask_ids": true,
+    "max_specialist_concurrency": 6,
+    "p50_ms": 436,
+    "p95_ms": 447,
+    "per_run_budget_ms": 3000
+  },
+  "manual_agent_selection": {
+    "coverage": "Custom workspace agent can be manually paused and re-enabled in the Agents workspace; state is persisted in browser-local registry.",
+    "browser_smoke": "passed",
+    "github_ci_runs": [
+      50022476463,
+      50022489536
+    ],
+    "commit": "a931ca1"
+  },
+  "limitations": [
+    "Orchestration latency is measured with a deterministic mock provider, not live Gemini/provider calls.",
+    "Manual selection acceptance covers workspace-level enable/disable; per-task ad-hoc subset selection is not certified.",
+    "No production p95/p99, throughput, cold/warm provider or failure-load benchmark is claimed.",
+    "Both objectives remain Partial in the strict repository acceptance register."
+  ]
+}

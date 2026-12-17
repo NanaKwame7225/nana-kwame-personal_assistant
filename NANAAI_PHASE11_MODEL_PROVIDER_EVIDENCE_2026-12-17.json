@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T10:17:20.638837+00:00",
+  "source_workspace": "Separate local NANA-AI workspace; provider/model code and tests are not part of GitHub frontend PR #20 or backend proxy PR #15.",
+  "focused_suite": {
+    "tests_run": 5,
+    "passed": 5,
+    "failed": 0,
+    "tests": [
+      "test_ollama_chat_falls_back_after_rate_limited_task_model",
+      "test_cloud_provider_chain_recovers_from_expired_credentials_and_rate_limit",
+      "test_cloud_fallback_remains_disabled_without_explicit_opt_in",
+      "test_task_model_router_selects_coder_for_development_and_general_for_explanations",
+      "test_stable_explanation_cache_excludes_dynamic_and_sensitive_requests"
+    ]
+  },
+  "full_local_regression": {
+    "tests_run": 158,
+    "passed": 158,
+    "failed": 0,
+    "duration_seconds": 33.437
+  },
+  "coverage": [
+    "task-aware local model selection for coding versus general explanations",
+    "local model fallback after rate-limit response",
+    "Gemini-to-Groq-to-OpenAI provider chain with mocked expired credential and rate-limit failures",
+    "cloud fallback remains opt-in and disabled by default",
+    "stable explanation cache avoids duplicate generation while excluding dynamic and sensitive requests",
+    "separate chat and embedding model inventory"
+  ],
+  "limitations": [
+    "No live Gemini, Groq, OpenAI or Claude request was made; provider calls are mocked.",
+    "No centralized provider registry abstraction is present; current selection is split across local model selection, cloud fallback and settings.",
+    "No cost-aware routing, token-usage accounting, comparative quality benchmark or dataset-level model-selection accuracy benchmark is present.",
+    "Claude is not configured in this local provider chain.",
+    "Provider source/tests remain in the separate local workspace; strict GitHub acceptance for objectives 213?230 remains Pending."
+  ]
+}

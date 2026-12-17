@@ -1,0 +1,64 @@
+{
+  "phase": 23,
+  "date": "2026-12-17",
+  "github_pr": 20,
+  "head_commit": "d0b1578",
+  "github_ci": {
+    "browser_smoke_runs": [
+      50043434313,
+      50043444705
+    ],
+    "frontend_syntax_run": 50043444690,
+    "all_passed": true
+  },
+  "local_browser_smoke": {
+    "browser": "Microsoft Edge",
+    "duration_seconds": 43.43,
+    "exit_code": 0,
+    "all_checks_passed": true
+  },
+  "checks": {
+    "owner_memory_library": [
+      "inspect/search",
+      "correct/edit",
+      "temporary/long-term retention",
+      "mark conflicting/outdated entry superseded",
+      "exclude superseded entry from index and retrieval",
+      "delete with confirmation and rebuild index"
+    ],
+    "offline_chat": [
+      "offline callClaude local completion",
+      "offline streamClaude local completion"
+    ],
+    "cloud_to_local_fallback": [
+      "cloud 503 to local callClaude",
+      "cloud 503 to local streamClaude",
+      "fresh local-engine health probe before fallback"
+    ],
+    "ongoing_task_memory": "agent execution history persists task, delegated subtask and per-agent completion status",
+    "automation": [
+      "one-time reminder delivery and history",
+      "daily and weekly user-defined schedules",
+      "prepare task without auto-send"
+    ],
+    "regression": "existing extension/MCP/plugin/skill, PDF, CSV, XLSX, voice, devotional and paused-agent acceptance all passed"
+  },
+  "objectives_moved_to_partial": [
+    118,
+    125,
+    127,
+    128,
+    129,
+    207,
+    208,
+    284,
+    287,
+    288
+  ],
+  "limitations": [
+    "Memory data remains browser-local; cross-device sync and long-term retention/expiry policy are not certified.",
+    "Offline mode requires the local NanaCore engine to be installed and running.",
+    "Automation timezone, missed-run catch-up, background execution and approval-expiry policies remain open.",
+    "CI uses deterministic local-engine mocks; live local model performance is separately evidenced in Phase 19."
+  ]
+}

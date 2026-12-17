@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T10:02:58.373812+00:00",
+  "source_workspace": "Separate local NANA-AI workspace; source code and tests are not part of the GitHub frontend repository.",
+  "focused_suite": {
+    "tests_run": 13,
+    "passed": 13,
+    "failed": 0,
+    "files": [
+      "tests/test_research_retrieval.py",
+      "tests/test_data_intelligence.py",
+      "tests/test_source_verification.py"
+    ]
+  },
+  "coverage": [
+    "Brave provider selection",
+    "provider fallback to GDELT and Wikipedia",
+    "canonical URL deduplication",
+    "source metadata scoring and explicit unverified-search-lead status",
+    "citation numbering, persistence and unknown-citation detection",
+    "safe original-page retrieval and rejection of private/local/file URLs",
+    "PDF text extraction",
+    "DOCX paragraph/table extraction",
+    "XLSX worksheet extraction"
+  ],
+  "limitations": [
+    "Provider tests use synthetic responses; no live API key or real search network was exercised.",
+    "The research endpoint chooses the first successful provider rather than aggregating all providers in one query.",
+    "Quality scores are metadata heuristics and are not factual accuracy scores.",
+    "PDF OCR for scanned pages and semantic PDF summarization are not certified.",
+    "DOCX/XLSX text extraction is verified, but arbitrary schema mapping and semantic structured-field extraction are not certified.",
+    "Source code and tests remain in the separate local NANA-AI workspace; strict GitHub acceptance statuses for objectives 86, 87 and 90 remain Pending."
+  ],
+  "full_local_regression_cross_check": {
+    "tests_run": 158,
+    "passed": 158,
+    "failed": 0
+  }
+}

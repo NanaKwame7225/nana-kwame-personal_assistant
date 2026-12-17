@@ -1,0 +1,60 @@
+{
+  "phase": 19,
+  "date": "2026-12-17",
+  "source": "Live local Ollama through the NANA-AI backend ollama_chat function; local-only evidence, not GitHub CI.",
+  "installed_models": [
+    "qwen2.5:3b",
+    "qwen2.5-coder:7b",
+    "nomic-embed-text:latest"
+  ],
+  "task_aware_live_routing": [
+    {
+      "task": "coding",
+      "prompt": "Write a Python function that returns the sum of even integers in a list.",
+      "selected_model": "qwen2.5-coder:7b",
+      "elapsed_ms": 34962,
+      "nonempty": true,
+      "output": "Valid Python function using modulo and an accumulator."
+    },
+    {
+      "task": "general",
+      "prompt": "Explain the difference between an HTTP request and an API in one sentence.",
+      "selected_model": "qwen2.5:3b",
+      "elapsed_ms": 11343,
+      "nonempty": true,
+      "output": "A concise distinction between an individual request and the broader API contract."
+    }
+  ],
+  "direct_live_model_smoke": [
+    {
+      "model": "qwen2.5-coder:7b",
+      "task": "coding",
+      "elapsed_ms": 34388,
+      "load_duration_ms": 9976,
+      "eval_duration_ms": 22143,
+      "eval_tokens": 96,
+      "done": true
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "general",
+      "elapsed_ms": 10434,
+      "load_duration_ms": 4604,
+      "eval_duration_ms": 4845,
+      "eval_tokens": 43,
+      "done": true
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "task": "embedding",
+      "elapsed_ms": 242,
+      "dimensions": 768,
+      "nonzero_dimensions": 768
+    }
+  ],
+  "limitations": [
+    "Single CPU-only samples, not p50/p95 or sustained-load measurements.",
+    "No cloud provider comparison was run; cloud fallback remains opt-in and is not live-tested here.",
+    "The local backend source is in the separate NANA-AI workspace, not this GitHub frontend repository."
+  ]
+}
