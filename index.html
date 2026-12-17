@@ -499,6 +499,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .nana-execution-summary small{color:#d6b979}
 </style>
 <script src="./automation-manager.js" defer></script>
+<link rel="stylesheet" href="./nana-agent-workspace.css"/>
 </head>
 <body>
 <div id="nana-login">
@@ -543,7 +544,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
     <button class="tab" onclick="switchTab('docs')"><i class="ti ti-file-text"></i> Docs</button>
     <button class="tab" onclick="switchTab('interview')"><i class="ti ti-presentation"></i> Interview</button>
     <button class="tab" onclick="switchTab('profile')"><i class="ti ti-user-edit"></i> Update</button>
-  <button class="tab" onclick="switchTab('extensions')"><i class="ti ti-puzzle"></i> Extensions</button>
+  <button class="tab" onclick="switchTab('agents')"><i class="ti ti-users-group"></i> Agents</button>
+    <button class="tab" onclick="switchTab('extensions')"><i class="ti ti-puzzle"></i> Extensions</button>
   </div>
 
   <!-- CHAT PANEL -->
@@ -638,6 +640,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
     </div>
   </div>
 
+<div id="agents-panel" class="panel"><div class="agent-workspace-page"><section class="agent-workspace-hero"><div><span class="agent-workspace-kicker">NANACORE · WORKFORCE CONTROL</span><h1>Your AI workforce</h1><p>Manage NanaAI’s department agents, custom local agents and specialist directory from one dedicated workspace. Agents are selected automatically when a task matches their responsibilities.</p></div><span class="agent-workspace-live">WORKFORCE REGISTRY READY</span></section><div class="agent-workforce-metrics"><div class="agent-metric"><strong>8</strong><span>Core departments</span></div><div class="agent-metric"><strong>3</strong><span>Universal specialists</span></div><div class="agent-metric"><strong>8</strong><span>Domain specialists</span></div><div class="agent-metric"><strong>8</strong><span>Custom agent capacity</span></div></div><section class="agent-workspace-section"><h2>Agent control centre</h2><p>Enable, configure and review your built-in and locally saved custom agents. Changes to custom agent definitions are stored in this browser on this device.</p><div id="agent-workspace-slot"></div></section><p class="agent-workspace-footnote">Availability in this local registry is separate from live execution: task execution also requires the NanaAI backend and its configured model provider to be reachable.</p></div></div>
 <div id="extensions-panel" class="panel"><div class="scroll-panel" id="nana-extension-content"><div class="nx-empty">Loading Extension Studio…</div></div></div>
 
   <!-- CV PANEL -->
@@ -2335,7 +2338,7 @@ function exportUpdates(){const b=new Blob([JSON.stringify(profileUpdates,null,2)
 function importUpdates(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(Array.isArray(d)){profileUpdates=d;renderUpdList();alert('Loaded.');}else alert('Invalid file.');}catch{alert('Could not read.');}};r.readAsText(f);ev.target.value='';}
 
 function switchTab(tab){
-  const order=['chat','cv','cover','docs','interview','profile','extensions'];
+  const order=['chat','cv','cover','docs','interview','profile','agents','extensions'];
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.getElementById(tab+'-panel').classList.add('active');
@@ -2413,7 +2416,7 @@ async function acceptDroppedFiles(fileList){
 
 document.querySelectorAll('textarea').forEach(el=>{el.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px';});});
 syncVoiceButton();
-document.addEventListener('DOMContentLoaded',()=>nanaCoreBoot().then(()=>checkNanaSession()),{once:true});
+document.addEventListener('DOMContentLoaded',()=>{const manager=document.getElementById('workspace-agent-manager');const slot=document.getElementById('agent-workspace-slot');if(manager&&slot)slot.appendChild(manager);renderNanaWorkspaceAgents();renderNanaSpecialistDirectory();nanaCoreBoot().then(()=>checkNanaSession());},{once:true});
 </script>
 <script src="./extensions/manager.js"></script>
 </body>
