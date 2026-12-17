@@ -1,0 +1,37 @@
+# NanaAI local acceptance evidence — 17 December 2026
+
+## Verified on the connected Windows device
+
+| Area | Result | Evidence |
+|---|---:|---|
+| Local Python regression suite | 132/132 passed | `python -m unittest discover -s tests -p 'test_*.py' -v`; 72.366 seconds |
+| Local release acceptance harness | 21/21 passed | `tools/final_acceptance.py`; see local `logs/final_acceptance.json` |
+| Python dependency consistency | Passed | `pip check` reported no broken requirements |
+| Frontend inline JavaScript | Passed | `node scripts/check-inline-js.cjs` |
+| NanaCore bridge smoke | Passed | `node local-engine/smoke-test.cjs` |
+| Frontend PR #20 browser smoke | Passed | GitHub run 50002810426 |
+| Frontend PR #20 syntax validation | Passed | GitHub run 50002810403 |
+| Backend PR #15 acceptance | Passed | GitHub run 49912691739; 33/33 in the recorded PR acceptance run |
+| Backend proxy unit tests | 21/21 passed | `npm test` on the local proxy repository |
+| Backend production dependency audit | 0 vulnerabilities | `npm audit --omit=dev` |
+
+## Local application and device observations
+
+- Local NanaAI service responds on `http://127.0.0.1:8765`; homepage HTTP 200.
+- The connected browser shows the NanaAI Command Centre with an owner-session sign-out control.
+- Anonymous requests to owner-protected APIs return HTTP 401, as expected.
+- Desktop/workspace acceptance covered routes, DOCX/XLSX operations, safe file copy/rename/move, approval gates, output saving, UI automation inspection and agent registry.
+- Ollama 0.40.21 is reachable; installed models include `qwen2.5:3b`, `qwen2.5-coder:7b` and `nomic-embed-text:latest`.
+- First-call local generation returned the expected READY response in 18.32 seconds (3B) and 33.98 seconds (7B coder). These are first-call observations, not warmed p95 or sustained-load certification.
+
+## Not certified by this run
+
+- A user-submitted authenticated chat turn and full streamed response were not automated in this run.
+- Live external provider delivery, email/SMS/calendar sending and third-party plugin execution were not attempted.
+- DataMind and PharmIQ remain paused by owner instruction.
+- No Render or Cloudflare deployment/configuration was changed.
+- Production load, warmed p95/p99 latency, recovery under external infrastructure failure and accessibility/device-matrix certification remain open.
+
+## Interpretation
+
+The 132 unit tests and 21 release checks establish a strong local regression baseline. They do not automatically verify all 365 roadmap objectives individually. The repository acceptance register therefore remains conservative. See `NANAAI_365_EVIDENCE_CROSSWALK.csv` for the row-by-row comparison between the strict GitHub acceptance register and the local implementation register.

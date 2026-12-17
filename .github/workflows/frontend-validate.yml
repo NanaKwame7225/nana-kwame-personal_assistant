@@ -13,3 +13,6 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/check-inline-js.cjs
+
+      - name: Verify the 365-item evidence crosswalk
+        run: node scripts/audit-365-matrix.cjs --check
