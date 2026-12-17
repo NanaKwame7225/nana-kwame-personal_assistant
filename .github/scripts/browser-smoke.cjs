@@ -387,7 +387,9 @@ const path = require('node:path');
     if (!agentRunHistory.length || !agentRunHistory[0].task.includes('Payroll review smoke') || payrollHistory?.status !== 'completed' || !payrollHistory?.assignedSubtasks?.includes('Reconcile payroll records')) {
       throw new Error('Completed agent work and delegated assignment were not saved to the local execution history: ' + JSON.stringify(agentRunHistory));
     }
+    await page.getByRole('button', { name: /Agents/ }).click();
     await page.locator('#workspace-agent-history').getByText(/Recent agent execution history/).waitFor({ timeout: 5000 });
+    await page.locator('#tabs .tab').first().click();
 
     await page.locator('#chat-input').fill('Grounded research smoke test: research a NanaAI test topic.');
     await page.locator('#send-btn').click();
