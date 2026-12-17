@@ -21,8 +21,8 @@
 | Python dependency consistency | Passed | `pip check` reported no broken requirements |
 | Frontend inline JavaScript | Passed | `node scripts/check-inline-js.cjs` |
 | NanaCore bridge smoke | Passed | `node local-engine/smoke-test.cjs` |
-| Frontend PR #20 browser smoke | Passed | Latest GitHub run 50043884985; covers manual agent selection, Extension Studio, MCP/plugin calls and skill intent routing |
-| Frontend PR #20 syntax validation | Passed | Latest GitHub run 50043885137 |
+| Frontend PR #20 browser smoke | Passed | Latest GitHub run 50053461663; covers manual agent selection, Extension Studio, MCP/plugin calls, voice capture, multi-file/image attachments and reading-first layout |
+| Frontend PR #20 syntax validation | Passed | Latest GitHub run 50053461813 |
 | Backend PR #15 acceptance | Passed | GitHub run 50022443935; 34/34 tests including five-run orchestration benchmark |
 | Backend proxy unit tests | 34/34 passed | npm test on PR #15 worktree; orchestration benchmark: 5 runs, 8 agents/run, 40/40 assignments, max concurrency 6, p50 436ms/p95 447ms (mock provider) |
 | Backend production dependency audit | 0 vulnerabilities | `npm audit --omit=dev` |
@@ -46,7 +46,7 @@
 
 ## Interpretation
 
-The 160 unit tests, 7 numeric-integrity tests, 20/20 Phase 1 screens, 34/34 backend tests, Phase 2 orchestration benchmark and 37/37 Phase 3 focused tests establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually. Phase 1 remains Partial pending multi-prompt adversarial tests and semantic human review; Phase 2 objectives 39-40 remain Partial because orchestration timing uses a mock provider and manual selection is workspace-level rather than per-task; Phase 3 remains Partial because live external endpoints, SSE, automatic reconnect and external skill import are not certified. Phase 11 provider routing has 5/5 focused tests; Phase 12 voice acceptance passed on browser CI run 50030975574 using fake audio and mocked transcription. Authenticated end-to-end user-chat acceptance remains open. The repository acceptance register therefore remains conservative: 1 Verified, 278 Partial and 86 Pending / not individually verified.
+The 160 unit tests, 7 numeric-integrity tests, 20/20 Phase 1 screens, 34/34 backend tests, Phase 2 orchestration benchmark and 37/37 Phase 3 focused tests establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually. Phase 1 remains Partial pending multi-prompt adversarial tests and semantic human review; Phase 2 objectives 39-40 remain Partial because orchestration timing uses a mock provider and manual selection is workspace-level rather than per-task; Phase 3 remains Partial because live external endpoints, SSE, automatic reconnect and external skill import are not certified. Phase 11 provider routing has 5/5 focused tests; Phase 12 voice acceptance passed on browser CI run 50030975574 using fake audio and mocked transcription. Authenticated end-to-end user-chat acceptance remains open. The repository acceptance register therefore remains conservative: 1 Verified, 282 Partial and 82 Pending / not individually verified.
 
 Source-sync note: the Python core changes (`backend/main.py`, `tests/test_numeric_integrity.py` and `tools/reasoning_benchmark.py`) remain in the separate local NANA-AI workspace. Commit b94ff41 publishes the benchmark evidence and 365-row crosswalk to frontend PR #20; it does not include those Python source files because no matching GitHub repository is currently connected.
 
@@ -73,3 +73,8 @@ Phase 12 voice browser acceptance passed on PR #20 run 50030975574: fake-device 
 | Backend PR #15 CI | Passed | Acceptance run 50022443935; 34/34 tests |
 
 The release harness initially exposed a false positive: it parsed the HTML span between the first and last script tags as one JavaScript program. The harness now enumerates executable inline script tags and parses each separately. The rerun passed all 21 checks. Authenticated user chat/stream and real external provider delivery remain explicitly untested.
+
+| Multi-file and image attachment smoke | Passed | PR #20 browser run 50053461663; two text files and one PNG ingested together, parsed and shown as three chips; no external send |
+| Reading-first responsive layout | Passed | PR #20 browser run 50052733783; desktop chat/message widths and top alignment checked; mobile 390px viewport did not overflow |
+
+These are partial objective proofs only: image analysis accuracy, large-file upload/soak, batch server indexing, full responsive/accessibility and all attachment types remain unverified.
