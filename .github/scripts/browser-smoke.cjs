@@ -276,6 +276,14 @@ const path = require('node:path');
     }, null, { timeout: 5000 });
     const voiceFallback = await page.evaluate(() => pendingAtts.chat.some(item => item.kind === 'audio' && !item.transcript));
     if (!voiceFallback) throw new Error('Transcription outage did not preserve the audio attachment for manual follow-up.');
+    // Keep this acceptance isolated: preserve the tested audio attachment only
+    // long enough to assert fallback, then clear it before unrelated chat tests.
+    await page.evaluate(() => {
+      pendingAtts.chat = [];
+      voiceRepliesEnabled = false;
+      const input = document.getElementById('chat-input');
+      if (input) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
 
     // Memory index recovery and relevance ranking. Seed only synthetic test data.
     const memoryIndexRecoveryCheck = await page.evaluate(() => {
