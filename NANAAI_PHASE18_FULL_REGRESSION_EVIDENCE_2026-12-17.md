@@ -16,7 +16,7 @@ Date: 17 December 2026
 
 ## New browser acceptance
 
-The frontend browser-smoke test now measures the computed reading workspace at desktop and mobile viewport sizes. It checks a wide desktop chat panel, full-width message row, top-aligned message flow, and no mobile horizontal overflow. The desktop/mobile layout assertions passed in a local Playwright run using installed Microsoft Edge. The full local browser script later timed out waiting for the send button to re-enable after the mocked plugin action; this is recorded as a local browser-smoke limitation, not a pass. The new GitHub CI run is pending.
+The frontend browser-smoke test now measures the computed reading workspace at desktop and mobile viewport sizes. It checks a wide desktop chat panel, full-width message row, top-aligned message flow, and no mobile horizontal overflow. The desktop/mobile layout assertions passed in a local Playwright run using installed Microsoft Edge. The full local browser script later timed out waiting for the send button to re-enable after the mocked plugin action; this is recorded as a local browser-smoke limitation, not a pass. GitHub PR #20 browser-smoke runs 50037309500 and 50037319872 passed, including these desktop/tablet/mobile assertions; frontend syntax run 50037320044 passed.
 
 ## Important boundaries
 

@@ -41,11 +41,12 @@
     },
     "frontend_github_ci": {
       "browser_smoke_runs": [
-        50033467996,
-        50033476001
+        50037309500,
+        50037319872
       ],
-      "syntax_run": 50033475869,
-      "status": "passed before latest reading-layout test addition"
+      "syntax_run": 50037320044,
+      "status": "passed",
+      "coverage": "desktop 1920x1080 reading width/top alignment; tablet 768x1024 and mobile 390x844 overflow/composer checks"
     },
     "backend_github_ci": {
       "run": 50022443935,
@@ -58,9 +59,9 @@
   "limitations": [
     "The local Python backend source and its regression fix remain in the separate local NANA-AI workspace; they are not included in the GitHub frontend repository or its CI.",
     "The first unrestricted pytest invocation from the workspace root hit duplicate test-module collection because backup directories contain copies of test modules; the canonical tests directory run passed 158/158.",
-    "The reading-first desktop/mobile layout assertion has been added to the browser smoke suite; its new CI run is pending.",
     "The full 365-objective certification is not complete; repository statuses remain 1 Verified, 239 Partial and 125 Pending.",
-    "The full local Playwright smoke did not complete: it timed out waiting for the send button to re-enable after a mocked plugin action; desktop/mobile reading-layout assertions had already passed."
+    "The full local Playwright smoke did not complete: it timed out waiting for the send button to re-enable after a mocked plugin action; desktop/mobile reading-layout assertions had already passed.",
+    "The full local Playwright smoke using installed Edge timed out after the mocked plugin action while waiting for the send button to re-enable; the desktop/mobile layout assertions passed locally and the full GitHub Chromium browser-smoke suite passed twice."
   ],
   "recorded_at_utc": "2026-12-17T10:56:56.486545+00:00"
 }

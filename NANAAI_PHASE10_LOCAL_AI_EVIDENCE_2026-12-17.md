@@ -20,3 +20,8 @@ These are single samples with a two-token response, not p50/p95/p99 or sustained
 ## Limitations
 
 qwen2.5-coder:7b was installed but not exercised in this batch. Live cloud comparison, sustained throughput, resource-pressure testing, network-disconnected conversations, local-to-cloud fallback and long-duration health alerting remain open. At-rest database encryption is not claimed; encrypted backup restore is separately tested.
+
+
+## Live local model routing ? Phase 19 follow-up
+
+The actual backend ollama_chat function selected qwen2.5-coder:7b for a coding prompt (34.962s) and qwen2.5:3b for a general prompt (11.343s). Direct Ollama generation samples completed for both chat models; nomic-embed-text returned a 768-dimensional vector in 242ms. This supports Partial acceptance for objectives 199, 200 and 212. Single CPU samples only; no p95/sustained load or cloud comparison. See NANAAI_PHASE19_LIVE_MODEL_ROUTING_EVIDENCE_2026-12-17.md.
