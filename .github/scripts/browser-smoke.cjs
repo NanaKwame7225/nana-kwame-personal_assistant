@@ -244,6 +244,26 @@ const path = require('node:path');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
 
+    // Validate batch file selection and image attachment ingestion without sending files externally.
+    const attachmentStart = await page.evaluate(() => pendingAtts.chat.length);
+    await page.locator('#chat-file').setInputFiles([
+      { name: 'batch-one.txt', mimeType: 'text/plain', buffer: Buffer.from('First synthetic document for multi-file acceptance.') },
+      { name: 'batch-two.txt', mimeType: 'text/plain', buffer: Buffer.from('Second synthetic document for multi-file acceptance.') },
+      { name: 'vision-sample.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pN8AAAAASUVORK5CYII=', 'base64') }
+    ]);
+    await page.waitForFunction(start => pendingAtts.chat.length === start + 3, attachmentStart, { timeout: 10000 });
+    const attachmentAcceptance = await page.evaluate(start => ({
+      items: pendingAtts.chat.slice(start).map(item => ({ name: item.name, kind: item.kind, hasData: Boolean(item.data) })),
+      visibleChips: document.querySelectorAll('#attach-preview .attach-chip').length
+    }), attachmentStart);
+    if (attachmentAcceptance.items.length !== 3 ||
+        attachmentAcceptance.items.filter(item => item.kind === 'text' && item.hasData).length !== 2 ||
+        !attachmentAcceptance.items.some(item => item.name === 'vision-sample.png' && item.kind === 'image' && item.hasData) ||
+        attachmentAcceptance.visibleChips < 3) {
+      throw new Error('Multi-file/image attachment ingestion failed: ' + JSON.stringify(attachmentAcceptance));
+    }
+    await page.evaluate(start => { pendingAtts.chat.splice(start); renderChips('chat'); }, attachmentStart);
+
     // Validate the reading-first layout at desktop and mobile widths using computed styles.
     await page.setViewportSize({ width: 1440, height: 900 });
     const desktopReading = await page.evaluate(() => {
