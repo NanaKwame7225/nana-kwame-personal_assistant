@@ -28,3 +28,8 @@
 - External skill import is tested as owner-approved inert text; broad third-party skill compatibility is not certified.
 - DataMind and PharmIQ tests are security/sanitization tests only; no live integration was activated.
 - Strict repository acceptance remains Partial for 41-48 and 50-60; objectives 49, 61, 62, 65 and 70 remain Pending until the corresponding local source/tests are synchronized and CI-backed.
+
+
+## Strict acceptance register update ? Phase 22
+
+The Phase 3 focused suite passed 37/37 for stdio and mocked SSE JSON-RPC transports; integration gateway suite passed 15/15 for plugin/MCP registry and mocked HTTP outcomes. Objectives 49 and 70 move to Partial. Live third-party transport/provider acceptance remains open.

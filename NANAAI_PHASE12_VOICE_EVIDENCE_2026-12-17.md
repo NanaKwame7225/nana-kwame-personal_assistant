@@ -14,3 +14,8 @@ Frontend PR #20 browser smoke run 50030975574 and frontend syntax run 5003097500
 ## Limitations
 
 Transcription and speech synthesis are mocked/stubbed; no live Whisper/provider recognition, real-device voice quality, noise/accent accuracy or true live streaming transcription is certified. Transcribed text is user-reviewed before sending; autonomous voice-command execution is not certified. Strict objectives 232, 233, 235, 236, 243, 244 and 245 are Partial; 241 and 242 remain Pending.
+
+
+## Live-transcription display acceptance ? Phase 22
+
+GitHub PR #20 browser smoke run 50039251151 passed; earlier voice run 50030975574 covered fake-device capture, transcription insertion, en-GH TTS, barge-in and transcription outage fallback. Objective 241 moves to Partial; voice-command execution remains unverified and live Whisper/real-user voice quality are not certified.

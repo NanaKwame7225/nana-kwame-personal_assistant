@@ -19,3 +19,8 @@
 Live external MCP/plugin endpoints and alternative transports, live web-provider factual accuracy, live speech recognition/voice quality, production p95/p99/throughput/failure load, authenticated multi-device browser/computer-use E2E and production deployment remain open. DataMind and PharmIQ were left paused as instructed.
 
 This is a stronger evidence baseline, not a 365/365 completion certificate.
+
+
+## Phase 22 certification status refresh
+
+Local full regression is now 160/160, with security/API 24/24, MCP/plugin gateway 15/15 and startup/recovery 6/6; frontend browser-smoke and syntax CI pass and backend PR #15 acceptance is 34/34. Objective 365 is Partial, not Verified: production p95/p99, sustained load, independent security and live-provider sign-off remain outstanding.

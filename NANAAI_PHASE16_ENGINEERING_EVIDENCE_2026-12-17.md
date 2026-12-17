@@ -15,3 +15,8 @@
 ## Limitations
 
 No full architecture/duplication audit, formatter/linter/type-check suite, complete API schema reference, outdated dependency inventory/update cadence, branch protection/reviewer gates, controlled deployment/release automation or feature flag system. Production deployment was intentionally not performed and hosting configuration was left unchanged.
+
+
+## Engineering acceptance refresh ? Phase 22
+
+Frontend syntax, extension-manager and workflow-template smoke tests pass; GitHub browser-smoke run 50039251151 passed. Python compileall and full 160/160 regression pass. Objectives 322, 323 and 325 move to Partial; legacy monolith decomposition, service-layer review and duplicate-code audit remain open.
