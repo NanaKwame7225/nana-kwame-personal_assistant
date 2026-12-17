@@ -325,7 +325,7 @@ const path = require('node:path');
     });
     if (!legacyCustomReactivated) throw new Error('Previously registered custom agents must be reactivated by the full-workforce setup.');
     // Return to Chat for the automation centre, which remains in the chat workspace.
-    await page.getByRole('button', { name: /^Chat/ }).click();
+    await page.locator('#tabs .tab').first().click();
     // Automation centre: persist a one-time reminder, deliver it when due,
     // record the event, and prepare the task without auto-sending it.
     await page.locator('#nana-automation-manager summary').click();
