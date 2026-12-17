@@ -840,6 +840,7 @@ const path = require('node:path');
       const OriginalUtterance = window.SpeechSynthesisUtterance;
       const OriginalSpeech = window.speechSynthesis;
       const fixed = new OriginalDate();
+      fixed.setDate(fixed.getDate() + 1); // isolate from the real-time noon devotional that may already have run on page load.
       fixed.setHours(12, 7, 0, 0);
       class FixedDate extends OriginalDate {
         constructor(...args) { super(...(args.length ? args : [fixed.getTime()])); }
