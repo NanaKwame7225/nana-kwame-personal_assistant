@@ -17,6 +17,12 @@
 - Streamable HTTP: mocked registration/discovery/call passed in browser smoke.
 - SSE/other transports: not certified.
 
+## Skill dependencies, conflict resolution and reusable workflows
+
+- scripts/extension-manager-smoke.cjs passes locally and in frontend CI. It verifies required-skill expansion, cycle protection, conflict resolution, disabled-skill exclusion, bounded selection and three curated reusable templates.
+- Browser smoke run 50025803776 passed and verifies the workflow-template interface inserts the selected project-charter prompt into Nana's chat composer.
+- Objectives 61, 62 and 65 are now Partial in the strict repository register. They are not marked Verified because adversarial skill chains, third-party skill compatibility, user-authored template persistence and semantic end-to-end output quality remain open.
+
 ## Remaining limitations
 - Local Python MCP/plugin test source remains in the separate NANA-AI workspace and is not in the GitHub frontend repository.
 - No real third-party MCP endpoint or plugin credentials were configured; browser smoke uses controlled mocks.

@@ -42,5 +42,11 @@
     "External skill import and broad third-party skill compatibility are not certified.",
     "DataMind and PharmIQ tests are security/sanitization tests only; no live integration was activated.",
     "Official repository acceptance remains Partial for objectives 41-48 and 50-60; objective 49 remains Pending."
-  ]
+  ],
+  "new_skill_and_workflow_acceptance": {
+    "node_vm_test": "scripts/extension-manager-smoke.cjs passed locally and frontend CI; covers dependency expansion, conflict resolution, disabled-skill exclusion, bounded selection and three reusable templates.",
+    "browser_smoke_run": 50025803776,
+    "browser_smoke": "passed; verifies workflow-template UI and composer population.",
+    "objectives_61_62_65": "Partial in strict repository acceptance register pending broader adversarial and production acceptance."
+  }
 }
