@@ -59,3 +59,6 @@ Source-sync note: the Python core changes (`backend/main.py`, `tests/test_numeri
 - Re-ran the complete backend PR #15 suite after the benchmark addition: **34/34 passed**.
 - Pushed commit `ab37b615c5447e760f955bae397dbee79c62483a` to the existing backend PR #15 branch. GitHub acceptance workflow run 50007693813 passed.
 - Follow-up benchmark commit aef9cc1 adds five eight-agent orchestration runs: 40/40 assignments, unique subtask IDs, max concurrency six, p50 436ms/p95 447ms with deterministic mock provider. The full backend suite passed 34/34 and GitHub acceptance run 50022443935 passed.
+
+
+Phase 12 voice browser acceptance passed on PR #20 run 50030975574: fake-device MediaRecorder capture, transcription insertion, en-GH TTS, microphone permission denial, barge-in and transcription-outage fallback. The tests use fake audio and mocked transcription; no live Whisper or device-quality certification is claimed.

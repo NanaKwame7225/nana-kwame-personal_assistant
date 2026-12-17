@@ -230,24 +230,24 @@ number,phase,upgrade,status,evidence_or_limitation
 229,Phase 11 — AI models and providers,Allow administrator model configuration,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 230,Phase 11 — AI models and providers,Benchmark model selection accuracy,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 231,Phase 12 — Voice and real-time interaction,Improve voice input,Partial,Browser voice input path exists; full live voice interaction remains unverified.
-232,Phase 12 — Voice and real-time interaction,Improve speech recognition,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-233,Phase 12 — Voice and real-time interaction,Support natural voice conversations,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+232,Phase 12 — Voice and real-time interaction,Improve speech recognition,Partial,17 Dec 2026: browser smoke exercises MediaRecorder capture and the transcription request/response path; response text is inserted into the chat composer. Transcription service is mocked; real speech-recognition accuracy is not certified.
+233,Phase 12 — Voice and real-time interaction,Support natural voice conversations,Partial,17 Dec 2026: browser smoke verifies recorded voice input plus speech output path; full natural voice conversation with live provider audio is not certified.
 234,Phase 12 — Voice and real-time interaction,Improve text-to-speech,Partial,Speech synthesis path exists; voice/device compatibility requires further testing.
-235,Phase 12 — Voice and real-time interaction,Support voice selection,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-236,Phase 12 — Voice and real-time interaction,Allow interruption during speech,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+235,Phase 12 — Voice and real-time interaction,Support voice selection,Partial,17 Dec 2026: browser smoke verifies en-GH voice selection using a deterministic speech-synthesis stub; device-specific voice availability remains unverified.
+236,Phase 12 — Voice and real-time interaction,Allow interruption during speech,Partial,17 Dec 2026: starting microphone capture cancels active speech output in browser smoke; real device barge-in timing remains unverified.
 237,Phase 12 — Voice and real-time interaction,Allow interruption during AI responses,Partial,Stop cancellation is tested against a controlled stream; real provider interruption remains.
 238,Phase 12 — Voice and real-time interaction,Improve streaming reliability,Partial,SSE streaming path passes controlled backend and browser smoke tests.
 239,Phase 12 — Voice and real-time interaction,Add pause and resume controls,Partial,Pause/resume passes controlled browser smoke test; long-running/background cases remain.
 240,Phase 12 — Voice and real-time interaction,Add stop-generation controls,Partial,Stop-generation passes controlled browser smoke test; real provider disconnect cases remain.
 241,Phase 12 — Voice and real-time interaction,Display live transcription,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 242,Phase 12 — Voice and real-time interaction,Support voice-command task execution,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-243,Phase 12 — Voice and real-time interaction,Improve microphone permission handling,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-244,Phase 12 — Voice and real-time interaction,Support appropriate voice fallback,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-245,Phase 12 — Voice and real-time interaction,Test voice interaction end to end,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-246,Phase 13 — User interface and experience,Improve the overall NanaAI interface,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+243,Phase 12 — Voice and real-time interaction,Improve microphone permission handling,Partial,17 Dec 2026: browser smoke simulates microphone permission denial and verifies a clear user-facing message; browser/OS permission variants remain untested.
+244,Phase 12 — Voice and real-time interaction,Support appropriate voice fallback,Partial,17 Dec 2026: browser smoke simulates transcription service outage and verifies the audio attachment is preserved for manual follow-up.
+245,Phase 12 — Voice and real-time interaction,Test voice interaction end to end,Partial,"17 Dec 2026: frontend PR #20 browser smoke run 50030975574 passed microphone denial, fake-device MediaRecorder capture, transcription insertion, en-GH TTS, barge-in and transcription-outage fallback. Tests use fake audio and mocked transcription; no live Whisper or real-user voice-quality certification."
+246,Phase 13 — User interface and experience,Improve the overall NanaAI interface,Partial,"17 Dec 2026: frontend PR #20 browser smoke passes Agents workspace, Extension Studio, chat navigation, history and composer interactions; this is a functional UI acceptance, not full visual/accessibility certification."
 247,Phase 13 — User interface and experience,Preserve NanaAI's identity and branding,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-248,Phase 13 — User interface and experience,Create a professional dashboard,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-249,Phase 13 — User interface and experience,Improve navigation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+248,Phase 13 — User interface and experience,Create a professional dashboard,Partial,17 Dec 2026: dedicated Agents workspace and department-agent dashboard are browser-tested; broader executive dashboard analytics and real-data visual QA remain open.
+249,Phase 13 — User interface and experience,Improve navigation,Partial,"17 Dec 2026: browser smoke navigates Chat, Agents and Extension Studio and verifies return navigation; mobile/tablet navigation remains untested."
 250,Phase 13 — User interface and experience,Improve the left sidebar,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 251,Phase 13 — User interface and experience,Improve reading-space width,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 252,Phase 13 — User interface and experience,Ensure responses begin at the top,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
@@ -259,7 +259,7 @@ number,phase,upgrade,status,evidence_or_limitation
 258,Phase 13 — User interface and experience,Improve table formatting,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 259,Phase 13 — User interface and experience,Improve citation presentation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 260,Phase 13 — User interface and experience,Improve file attachment presentation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-261,Phase 13 — User interface and experience,Improve the chat composer,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+261,Phase 13 — User interface and experience,Improve the chat composer,Partial,"17 Dec 2026: browser smoke verifies chat composer input, template insertion, task preparation, Enter/send and enabled/disabled state through multiple workflows."
 262,Phase 13 — User interface and experience,Make Enter send messages,Verified,Enter-to-send acceptance passed in the merged frontend browser-smoke workflow (run 49754260360; main commit b6559055e28e97edb9894e5a0355eac407c9aaa0).
 263,Phase 13 — User interface and experience,Add a reliable Stop button,Partial,Stop control passes controlled browser smoke test.
 264,Phase 13 — User interface and experience,Add a reliable Pause button,Partial,Pause/resume control passes controlled browser smoke test.
@@ -270,9 +270,9 @@ number,phase,upgrade,status,evidence_or_limitation
 269,Phase 13 — User interface and experience,Add Fast Response mode,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 270,Phase 13 — User interface and experience,Add Deep Analysis mode,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 271,Phase 13 — User interface and experience,Add Professional response style,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-272,Phase 13 — User interface and experience,Improve agent visibility,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+272,Phase 13 — User interface and experience,Improve agent visibility,Partial,"17 Dec 2026: browser smoke verifies eight core agents, 11 specialists, custom agent pause/re-enable, delegated assignment and execution history visibility."
 273,Phase 13 — User interface and experience,Improve settings and controls,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-274,Phase 13 — User interface and experience,Add meaningful loading and progress indicators,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+274,Phase 13 — User interface and experience,Add meaningful loading and progress indicators,Partial,"17 Dec 2026: browser smoke verifies listening/transcription banners, agent execution status and progress/stop controls; long-running stream progress remains untested."
 275,Phase 13 — User interface and experience,Test the interface across devices,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 276,Phase 14 — Automation and proactive assistance,Introduce a central automation manager,Partial,Local-first automation manager and authenticated workspace panel implemented; syntax validation passed and browser acceptance covers scheduling and delivery. Background execution while the browser is closed remains unsupported.
 277,Phase 14 — Automation and proactive assistance,Support scheduled tasks,Partial,One-time reminders support local date/time scheduling and due-time delivery while NanaAI is open; browser smoke passed.
@@ -284,11 +284,11 @@ number,phase,upgrade,status,evidence_or_limitation
 283,Phase 14 — Automation and proactive assistance,Support notification delivery,Partial,In-app status alerts and optional browser Notification delivery implemented; device/browser permission and background delivery remain limitations.
 284,Phase 14 — Automation and proactive assistance,Support task monitoring,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 285,Phase 14 — Automation and proactive assistance,Support conditional automation,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
-286,Phase 14 — Automation and proactive assistance,Support workflow templates,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+286,Phase 14 — Automation and proactive assistance,Support workflow templates,Partial,17 Dec 2026: three reusable workflow templates are available in Extension Studio and browser-tested; automation-manager integration and user-authored automation template persistence remain open.
 287,Phase 14 — Automation and proactive assistance,Support user-defined triggers,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 288,Phase 14 — Automation and proactive assistance,Add automation approval controls,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 289,Phase 14 — Automation and proactive assistance,Maintain automation execution history,Partial,Last 50 reminder delivery events are persisted locally and rendered in the automation centre.
-290,Phase 14 — Automation and proactive assistance,Test scheduled and recurring workflows,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
+290,Phase 14 — Automation and proactive assistance,Test scheduled and recurring workflows,Partial,"17 Dec 2026: browser smoke run 50025803776 passed one-time due delivery/task preparation plus daily and weekly recurring schedule creation; timezone, missed-run and background execution remain open."
 291,"Phase 15 — Security, infrastructure and reliability",Audit the complete application architecture,Pending / not individually verified,No item-specific passing acceptance evidence recorded in this audit.
 292,"Phase 15 — Security, infrastructure and reliability",Secure API endpoints,Partial,Protected API routes and owner-auth middleware exist; full endpoint threat audit remains.
 293,"Phase 15 — Security, infrastructure and reliability",Secure user authentication,Partial,Owner login and protected-route acceptance tests pass in isolated test environment; production config is blocked.
