@@ -6,15 +6,17 @@
 |---|---:|---|
 | Local Python regression suite | 140/140 passed | `python -m unittest discover -s tests -v`; 33.874 seconds |
 | Phase 1 reasoning benchmark | 20/20 passed | 20 objective-specific screens; targeted retests; median measured latency 17.309 seconds; see `NANAAI_PHASE1_REASONING_BENCHMARK_2026-12-17.json` |
+| Phase 2 orchestration benchmark | 5/5 runs passed | 8 core agents/run; 40/40 assigned subtasks; unique IDs; max concurrency 6; p50 436ms/p95 447ms using deterministic mock provider |
+| Manual agent selection browser smoke | Passed | Custom Payroll Manager agent pause/re-enable persisted; PR #20 browser-smoke CI runs 50022476463 and 50022489536 passed |
 | Numeric-integrity tests | 7/7 passed | Exact Decimal arithmetic and normal/streaming deterministic fast-path tests |
 | Local release acceptance harness | 21/21 passed | `tools/final_acceptance.py`; previous recorded run; see local `logs/final_acceptance.json` |
 | Python dependency consistency | Passed | `pip check` reported no broken requirements |
 | Frontend inline JavaScript | Passed | `node scripts/check-inline-js.cjs` |
 | NanaCore bridge smoke | Passed | `node local-engine/smoke-test.cjs` |
-| Frontend PR #20 browser smoke | Passed | GitHub run 50002810426 |
-| Frontend PR #20 syntax validation | Passed | GitHub run 50002810403 |
-| Backend PR #15 acceptance | Passed | GitHub run 49912691739; 33/33 in the recorded PR acceptance run |
-| Backend proxy unit tests | 21/21 passed | `npm test` on the local proxy repository |
+| Frontend PR #20 browser smoke | Passed | GitHub runs 50022476463 and 50022489536; manual agent pause/re-enable persistence covered |
+| Frontend PR #20 syntax validation | Passed | GitHub run 50022489423 |
+| Backend PR #15 acceptance | Passed | GitHub run 50022443935; 34/34 tests including five-run orchestration benchmark |
+| Backend proxy unit tests | 34/34 passed | npm test on PR #15 worktree; orchestration benchmark: 5 runs, 8 agents/run, 40/40 assignments, max concurrency 6, p50 436ms/p95 447ms (mock provider) |
 | Backend production dependency audit | 0 vulnerabilities | `npm audit --omit=dev` |
 
 ## Local application and device observations
@@ -36,7 +38,7 @@
 
 ## Interpretation
 
-The 140 unit tests, 7 numeric-integrity tests and 20/20 Phase 1 objective screens establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually: Phase 1 remains Partial pending multi-prompt adversarial tests, semantic human review and authenticated end-to-end acceptance. The repository acceptance register therefore remains conservative. See `NANAAI_365_EVIDENCE_CROSSWALK.csv` for the row-by-row comparison between the strict GitHub acceptance register and the local implementation register.
+The 140 unit tests, 7 numeric-integrity tests, 20/20 Phase 1 screens, 34/34 backend tests and Phase 2 orchestration benchmark establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually. Phase 1 remains Partial pending multi-prompt adversarial tests and semantic human review; Phase 2 objectives 39?40 remain Partial because the orchestration timing uses a mock provider and manual selection is workspace-level rather than per-task. Authenticated end-to-end user-chat acceptance remains open. The repository acceptance register therefore remains conservative.
 
 Source-sync note: the Python core changes (`backend/main.py`, `tests/test_numeric_integrity.py` and `tools/reasoning_benchmark.py`) remain in the separate local NANA-AI workspace. Commit b94ff41 publishes the benchmark evidence and 365-row crosswalk to frontend PR #20; it does not include those Python source files because no matching GitHub repository is currently connected.
 
@@ -46,5 +48,6 @@ Source-sync note: the Python core changes (`backend/main.py`, `tests/test_numeri
 - A Windows-local test-runner issue was found: the PR test server inherited the wildcard bind address and Windows denied the bind with `EACCES`.
 - Added an explicit `HOST` configuration to the backend runtime (default remains `0.0.0.0` for hosted use); the acceptance test now binds to `127.0.0.1`.
 - Documented the host setting and local-only development option.
-- Re-ran the complete backend PR #15 suite locally after the fix: **33/33 passed**.
+- Re-ran the complete backend PR #15 suite after the benchmark addition: **34/34 passed**.
 - Pushed commit `ab37b615c5447e760f955bae397dbee79c62483a` to the existing backend PR #15 branch. GitHub acceptance workflow run 50007693813 passed.
+- Follow-up benchmark commit aef9cc1 adds five eight-agent orchestration runs: 40/40 assignments, unique subtask IDs, max concurrency six, p50 436ms/p95 447ms with deterministic mock provider. The full backend suite passed 34/34 and GitHub acceptance run 50022443935 passed.
