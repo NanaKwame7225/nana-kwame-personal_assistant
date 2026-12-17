@@ -4,7 +4,7 @@
 
 | Area | Result | Evidence |
 |---|---:|---|
-| Local Python regression suite | 158/158 passed | python -m unittest discover -s tests -v; 32.459 seconds |
+| Local Python regression suite | 160/160 passed | python -m unittest discover -s tests -v; 37.394 seconds |
 | Phase 1 reasoning benchmark | 20/20 passed | 20 objective-specific screens; targeted retests; median measured latency 17.309 seconds; see `NANAAI_PHASE1_REASONING_BENCHMARK_2026-12-17.json` |
 | Phase 2 orchestration benchmark | 5/5 runs passed | 8 core agents/run; 40/40 assigned subtasks; unique IDs; max concurrency 6; p50 436ms/p95 447ms using deterministic mock provider |
 | Manual agent selection browser smoke | Passed | Custom Payroll Manager agent pause/re-enable persisted; PR #20 browser-smoke runs 50022476463, 50022489536 and latest 50025382126 passed |
@@ -21,8 +21,8 @@
 | Python dependency consistency | Passed | `pip check` reported no broken requirements |
 | Frontend inline JavaScript | Passed | `node scripts/check-inline-js.cjs` |
 | NanaCore bridge smoke | Passed | `node local-engine/smoke-test.cjs` |
-| Frontend PR #20 browser smoke | Passed | Latest GitHub run 50027204653; covers manual agent selection, Extension Studio, MCP/plugin calls and skill intent routing |
-| Frontend PR #20 syntax validation | Passed | Latest GitHub run 50027204535 |
+| Frontend PR #20 browser smoke | Passed | Latest GitHub run 50043884985; covers manual agent selection, Extension Studio, MCP/plugin calls and skill intent routing |
+| Frontend PR #20 syntax validation | Passed | Latest GitHub run 50043885137 |
 | Backend PR #15 acceptance | Passed | GitHub run 50022443935; 34/34 tests including five-run orchestration benchmark |
 | Backend proxy unit tests | 34/34 passed | npm test on PR #15 worktree; orchestration benchmark: 5 runs, 8 agents/run, 40/40 assignments, max concurrency 6, p50 436ms/p95 447ms (mock provider) |
 | Backend production dependency audit | 0 vulnerabilities | `npm audit --omit=dev` |
@@ -46,7 +46,7 @@
 
 ## Interpretation
 
-The 158 unit tests, 7 numeric-integrity tests, 20/20 Phase 1 screens, 34/34 backend tests, Phase 2 orchestration benchmark and 37/37 Phase 3 focused tests establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually. Phase 1 remains Partial pending multi-prompt adversarial tests and semantic human review; Phase 2 objectives 39-40 remain Partial because orchestration timing uses a mock provider and manual selection is workspace-level rather than per-task; Phase 3 remains Partial because live external endpoints, SSE, automatic reconnect and external skill import are not certified. Phase 11 provider routing has 5/5 focused tests; Phase 12 voice acceptance is awaiting the latest browser CI run. Authenticated end-to-end user-chat acceptance remains open. The repository acceptance register therefore remains conservative.
+The 160 unit tests, 7 numeric-integrity tests, 20/20 Phase 1 screens, 34/34 backend tests, Phase 2 orchestration benchmark and 37/37 Phase 3 focused tests establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually. Phase 1 remains Partial pending multi-prompt adversarial tests and semantic human review; Phase 2 objectives 39-40 remain Partial because orchestration timing uses a mock provider and manual selection is workspace-level rather than per-task; Phase 3 remains Partial because live external endpoints, SSE, automatic reconnect and external skill import are not certified. Phase 11 provider routing has 5/5 focused tests; Phase 12 voice acceptance passed on browser CI run 50030975574 using fake audio and mocked transcription. Authenticated end-to-end user-chat acceptance remains open. The repository acceptance register therefore remains conservative: 1 Verified, 278 Partial and 86 Pending / not individually verified.
 
 Source-sync note: the Python core changes (`backend/main.py`, `tests/test_numeric_integrity.py` and `tools/reasoning_benchmark.py`) remain in the separate local NANA-AI workspace. Commit b94ff41 publishes the benchmark evidence and 365-row crosswalk to frontend PR #20; it does not include those Python source files because no matching GitHub repository is currently connected.
 
@@ -62,3 +62,14 @@ Source-sync note: the Python core changes (`backend/main.py`, `tests/test_numeri
 
 
 Phase 12 voice browser acceptance passed on PR #20 run 50030975574: fake-device MediaRecorder capture, transcription insertion, en-GH TTS, microphone permission denial, barge-in and transcription-outage fallback. The tests use fake audio and mocked transcription; no live Whisper or device-quality certification is claimed.
+
+## Release acceptance rerun - 17 December 2026, 12:19 UTC
+
+| Full Python regression | 160/160 passed | python -m unittest discover -s tests -v; 37.394 seconds |
+| Release harness | 21/21 passed | tools/final_acceptance.py; 0 failed |
+| Inline JavaScript parsing | 3/3 scripts passed | Fixed false-positive parser; validates each executable inline script separately |
+| Python dependency consistency | Passed | pip check: no broken requirements |
+| Frontend PR #20 CI | Passed | Browser smoke 50043884985; frontend syntax 50043885137 |
+| Backend PR #15 CI | Passed | Acceptance run 50022443935; 34/34 tests |
+
+The release harness initially exposed a false positive: it parsed the HTML span between the first and last script tags as one JavaScript program. The harness now enumerates executable inline script tags and parses each separately. The rerun passed all 21 checks. Authenticated user chat/stream and real external provider delivery remain explicitly untested.

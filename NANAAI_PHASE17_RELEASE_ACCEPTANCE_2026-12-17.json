@@ -1,0 +1,115 @@
+{
+  "generated_at": "2026-12-17T12:19:33.131864+00:00",
+  "base_url": "http://127.0.0.1:8765",
+  "checks": [
+    {
+      "check": "Python compile",
+      "passed": true,
+      "detail": "\n"
+    },
+    {
+      "check": "Full regression suite",
+      "passed": true,
+      "detail": "val.ResearchRetrievalAcceptanceTests.test_pdf_docx_and_xlsx_knowledge_extraction) ... ok\ntest_provider_fallback_reaches_wikipedia_and_returns_citable_results (test_research_retrieval.ResearchRetrievalAcceptanceTests.test_provider_fallback_reaches_wikipedia_and_returns_citable_results) ... ok\ntest_source_quality_does_not_claim_verification (test_research_retrieval.ResearchRetrievalAcceptanceTests.test_source_quality_does_not_claim_verification) ... ok\ntest_does_not_claim_deadline_without_deadline"
+    },
+    {
+      "check": "Desktop and workspace acceptance",
+      "passed": true,
+      "detail": "ROUTES: PASS\nDESKTOP_CAPABILITIES: PASS\nDOCX_READ_AND_REVISED_COPY: PASS\nXLSX_READ_AND_CELL_UPDATE: PASS\nCREATE_COPY_RENAME_MOVE: PASS\nAPPROVAL_GATE: PASS\nGENERATED_OUTPUT_SAVE: PASS\nWINDOWS_UI_AUTOMATION_INSPECT: PASS\nWORKSPACE_CROSS_MODULE_OVERVIEW: PASS\nAGENT_TOOL_REGISTRY: PASS\nALL_DESKTOP_AND_WORKSPACE_ACCEPTANCE_CHECKS_PASSED\n\nC:\\Users\\Nana Kwame Asomani\\Desktop\\NANA-AI\\.venv\\Lib\\site-packages\\fastapi\\openapi\\utils.py:295: UserWarning: Duplicate Operation ID pharmiq_backend_proxy for funct"
+    },
+    {
+      "check": "HTML structural validation",
+      "passed": true,
+      "detail": "SECTION_STACK [] BAD []\nGRAPHIC_PARENT None\nWEBSITE_PARENT None\nNAV_TARGETS 46 MISSING []\nSETTINGS_SECURITY None\n\n"
+    },
+    {
+      "check": "Frontend JavaScript parse",
+      "passed": true,
+      "detail": "INLINE_SCRIPT_PARSE_OK (3 inline scripts)\n"
+    },
+    {
+      "check": "HTTP /",
+      "passed": true,
+      "detail": "status=200; bytes=423506"
+    },
+    {
+      "check": "HTTP /sw.js",
+      "passed": true,
+      "detail": "status=200; bytes=1599"
+    },
+    {
+      "check": "HTTP /manifest.webmanifest",
+      "passed": true,
+      "detail": "status=200; bytes=433"
+    },
+    {
+      "check": "HTTP /api/auth/status",
+      "passed": true,
+      "detail": "status=200; bytes=119"
+    },
+    {
+      "check": "Advanced automation and task intelligence UI served",
+      "passed": true,
+      "detail": "All advanced template selectors, quick-start presets and task intelligence panel present."
+    },
+    {
+      "check": "Unified local and cloud assistant UI",
+      "passed": true,
+      "detail": "Provider selector, secure cloud sign-in, context rail and both assistant modes are present."
+    },
+    {
+      "check": "Career Intelligence discovery and safe application workflow",
+      "passed": true,
+      "detail": "Live discovery, daily opt-in autopilot, saved opportunity import and application-pack preparation are present."
+    },
+    {
+      "check": "Enterprise workspace command centre UI",
+      "passed": true,
+      "detail": "Company selector, isolated knowledge, agent controls and approval-gated work queue are present."
+    },
+    {
+      "check": "NanaAI cloud bridge routes registered",
+      "passed": true,
+      "detail": "All three same-origin, owner-protected cloud bridge routes are registered."
+    },
+    {
+      "check": "Enterprise workspace routes registered",
+      "passed": true,
+      "detail": "Workspace, command-centre, task-planning and company knowledge routes are registered."
+    },
+    {
+      "check": "Service worker cache version matches source",
+      "passed": true,
+      "detail": "expected=nana-ai-shell-v999999-r69; served_match=True"
+    },
+    {
+      "check": "Protected API /api/workspace/overview rejects anonymous access",
+      "passed": true,
+      "detail": "status=401"
+    },
+    {
+      "check": "Protected API /api/desktop/ops/capabilities rejects anonymous access",
+      "passed": true,
+      "detail": "status=401"
+    },
+    {
+      "check": "Protected automation API rejects anonymous access",
+      "passed": true,
+      "detail": "status=401"
+    },
+    {
+      "check": "Protected task intelligence API rejects anonymous access",
+      "passed": true,
+      "detail": "status=401"
+    },
+    {
+      "check": "Protected enterprise workspace API rejects anonymous access",
+      "passed": true,
+      "detail": "status=401"
+    }
+  ],
+  "passed": 21,
+  "failed": 0,
+  "signed_in_browser": "pending_owner_authenticated_browser_session",
+  "external_delivery": "not attempted; all provider connection acceptance tests are mocked/read-only"
+}
