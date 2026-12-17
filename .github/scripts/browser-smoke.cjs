@@ -559,6 +559,69 @@ const path = require('node:path');
       throw new Error('Persistent memory indexing or retrieval failed: ' + JSON.stringify(memoryCheck));
     }
 
+    // Exercise the owner-facing memory library: inspect, search, correct, promote,
+    // supersede conflicting information and delete a saved item.
+    await page.evaluate(() => {
+      window.__memoryManagerBackup = Object.fromEntries(['nanaMemoryArchiveV1','nanaMemoryIndexV1','nanaChatHistory'].map(key => [key, localStorage.getItem(key)]));
+      const now = Date.now();
+      const fixture = [
+        { id: 'memory-deadline-friday', role: 'user', content: 'The project deadline is Friday.', savedAt: new Date(now).toISOString(), retention: 'long_term', status: 'active' },
+        { id: 'memory-deadline-monday', role: 'user', content: 'The project deadline is Monday.', savedAt: new Date(now - 1000).toISOString(), retention: 'temporary', status: 'active' },
+        { id: 'memory-delete-budget', role: 'assistant', content: 'Budget approval is GH₵2500.', savedAt: new Date(now - 2000).toISOString(), retention: 'temporary', status: 'active' }
+      ];
+      localStorage.setItem('nanaMemoryArchiveV1', JSON.stringify(fixture));
+      localStorage.setItem('nanaMemoryIndexV1', JSON.stringify(buildNanaMemoryIndex(fixture)));
+      switchTab('profile');
+      document.getElementById('nana-memory-manager').open = true;
+      renderNanaMemoryManager();
+    });
+    await page.locator('#nana-memory-search').fill('project deadline');
+    if (await page.locator('#nana-memory-list article').count() !== 2) throw new Error('Memory search did not return both matching entries.');
+    await page.locator('#nana-memory-filter').selectOption('long_term');
+    if (await page.locator('#nana-memory-list article').count() !== 1) throw new Error('Long-term memory filter did not isolate the promoted entry.');
+    await page.locator('#nana-memory-filter').selectOption('all');
+    const mondayMemory = page.locator('#nana-memory-list article[data-memory-id="memory-deadline-monday"]');
+    await mondayMemory.getByRole('button', { name: 'Correct' }).click();
+    await mondayMemory.locator('textarea').fill('The project deadline is Wednesday.');
+    await mondayMemory.getByRole('button', { name: 'Save correction' }).click();
+    const correctedMemory = page.locator('#nana-memory-list article').filter({ hasText: 'The project deadline is Wednesday.' });
+    await correctedMemory.getByRole('button', { name: 'Keep long-term' }).click();
+    const fridayMemory = page.locator('#nana-memory-list article').filter({ hasText: 'The project deadline is Friday.' });
+    await fridayMemory.getByRole('button', { name: 'Mark superseded' }).click();
+    await page.locator('#nana-memory-search').fill('');
+    await page.evaluate(() => { window.__memoryConfirmBackup = window.confirm; window.confirm = () => true; });
+    const budgetMemory = page.locator('#nana-memory-list article').filter({ hasText: 'Budget approval is GH₵2500.' });
+    await budgetMemory.getByRole('button', { name: 'Delete' }).click();
+    const memoryManagerCheck = await page.evaluate(() => {
+      const archive = JSON.parse(localStorage.getItem('nanaMemoryArchiveV1') || '[]');
+      const index = JSON.parse(localStorage.getItem('nanaMemoryIndexV1') || '{}');
+      const recalled = retrieveNanaMemory('project deadline', 5);
+      return {
+        corrected: archive.some(item => item.content === 'The project deadline is Wednesday.'),
+        longTerm: archive.some(item => item.content === 'The project deadline is Wednesday.' && item.retention === 'long_term'),
+        superseded: archive.some(item => item.content === 'The project deadline is Friday.' && item.status === 'superseded'),
+        supersededNotIndexed: !Object.values(index).some(ids => Array.isArray(ids) && ids.includes('memory-deadline-friday')),
+        supersededNotRecalled: !recalled.includes('The project deadline is Friday.'),
+        deleted: !archive.some(item => item.content.includes('Budget approval')),
+        deleteIndexClean: !Object.keys(index).some(key => key.includes('budget'))
+      };
+    });
+    if (!memoryManagerCheck.corrected || !memoryManagerCheck.longTerm || !memoryManagerCheck.superseded ||
+        !memoryManagerCheck.supersededNotIndexed || !memoryManagerCheck.supersededNotRecalled ||
+        !memoryManagerCheck.deleted || !memoryManagerCheck.deleteIndexClean) {
+      throw new Error('Memory library correction, retention, conflict or deletion failed: ' + JSON.stringify(memoryManagerCheck));
+    }
+    await page.evaluate(async () => {
+      for (const [key, value] of Object.entries(window.__memoryManagerBackup || {})) {
+        if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+      }
+      await nanaMirrorLocalState();
+      await nanaLocalWriteChain;
+      if (window.__memoryConfirmBackup) window.confirm = window.__memoryConfirmBackup;
+      delete window.__memoryConfirmBackup;
+      switchTab('chat');
+    });
+
     // Enter must submit immediately; Stop must abort an active SSE reader and
     // surface the cancellation state instead of saving partial output as done.
     await page.locator('#chat-input').fill('Cancellable stream smoke test');
