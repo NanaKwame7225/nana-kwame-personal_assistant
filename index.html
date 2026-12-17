@@ -2416,7 +2416,7 @@ async function acceptDroppedFiles(fileList){
 
 document.querySelectorAll('textarea').forEach(el=>{el.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px';});});
 syncVoiceButton();
-document.addEventListener('DOMContentLoaded',()=>{const manager=document.getElementById('workspace-agent-manager');const slot=document.getElementById('agent-workspace-slot');if(manager&&slot)slot.appendChild(manager);renderNanaWorkspaceAgents();renderNanaSpecialistDirectory();nanaCoreBoot().then(()=>checkNanaSession());},{once:true});
+document.addEventListener('DOMContentLoaded',()=>{const manager=document.getElementById('workspace-agent-manager');const slot=document.getElementById('agent-workspace-slot');if(manager&&slot){slot.appendChild(manager);manager.open=true;}renderNanaWorkspaceAgents();renderNanaSpecialistDirectory();nanaCoreBoot().then(()=>checkNanaSession());},{once:true});
 </script>
 <script src="./extensions/manager.js"></script>
 </body>
