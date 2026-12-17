@@ -20,6 +20,13 @@ const path = require('node:path');
     const originalFetch = window.fetch.bind(window);
     window.fetch = async (input, init = {}) => {
       const url = String(input);
+      // Keep the browser UI smoke deterministic: the separate NanaCore bridge
+      // workflow tests local inference. This suite specifically validates cloud SSE.
+      if (url.startsWith('http://127.0.0.1:3210/health')) {
+        return new Response(JSON.stringify({ ok: false, service: 'local-engine-disabled-for-browser-smoke' }), {
+          status: 200, headers: { 'content-type': 'application/json' }
+        });
+      }
       let payload = {};
       try { payload = JSON.parse(init.body || '{}'); } catch (_) {}
       const isCancellationTest = url.includes('/v1/messages') && payload.stream === true &&
