@@ -1,6 +1,6 @@
 # NanaAI Phase 4 research and retrieval evidence ? 17 December 2026
 
-Focused acceptance: 13/13 tests passed across tests/test_research_retrieval.py, tests/test_data_intelligence.py and tests/test_source_verification.py in the separate local NANA-AI workspace.
+Focused acceptance: 13/13 tests passed; all 13 are included in the 155/155 full local regression suite across tests/test_research_retrieval.py, tests/test_data_intelligence.py and tests/test_source_verification.py in the separate local NANA-AI workspace.
 
 ## Coverage
 

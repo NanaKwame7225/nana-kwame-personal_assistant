@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T10:08:36.640011+00:00",
+  "source_workspace": "Separate local NANA-AI workspace; source code and tests are not part of the GitHub frontend repository.",
+  "focused_suite": {
+    "tests_run": 71,
+    "passed": 71,
+    "failed": 0,
+    "files": [
+      "tests/test_capability_acceptance.py",
+      "tests/test_chat_agent_plans.py",
+      "tests/test_api_contracts.py",
+      "tests/test_workspace_orchestrator.py"
+    ]
+  },
+  "new_dependency_execution": {
+    "database_migration": "legacy agent_run_steps tables gain dependencies_json safely",
+    "planner_contract": "depends_on accepts only earlier 1-based step numbers",
+    "execution_gate": "step start is rejected until every prerequisite step is completed",
+    "tests": [
+      "test_agent_run_enforces_declared_subtask_dependencies",
+      "test_agent_run_dependency_schema_migrates_existing_databases",
+      "test_agent_plan_endpoint_preserves_and_validates_model_dependencies"
+    ]
+  },
+  "coverage": [
+    "approval-gated planning and tool allowlists",
+    "idempotency and atomic single-claim execution",
+    "restart recovery and explicit resume",
+    "dependency validation and gating",
+    "pause/resume/cancel at step boundaries",
+    "safe retry and ambiguous-outcome handling",
+    "scheduled workflow leases, retries and missed intervals",
+    "knowledge upload and asynchronous semantic indexing",
+    "structured telemetry and action audit events"
+  ],
+  "limitations": [
+    "Execution is sequential; dependency-aware parallel scheduling of independent steps is not implemented.",
+    "No authenticated multi-step browser or computer-use end-to-end acceptance is included.",
+    "External upload/download and background-worker soak/alerting remain open.",
+    "Source code and tests remain in the separate local NANA-AI workspace; strict GitHub acceptance is not changed by this local run."
+  ],
+  "full_local_regression": {
+    "tests_run": 155,
+    "passed": 155,
+    "failed": 0,
+    "duration_seconds": 34.78
+  }
+}

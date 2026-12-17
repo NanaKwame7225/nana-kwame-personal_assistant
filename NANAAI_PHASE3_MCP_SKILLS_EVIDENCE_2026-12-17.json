@@ -1,52 +1,97 @@
 {
-  "schema_version": 1,
-  "run_at_utc": "2026-12-17T09:51:41.793925+00:00",
-  "scope": "Phase 3 objectives 41-60: MCP manager/transports, plugin registry/permissions and skills registry/intent activation.",
+  "schema_version": 2,
+  "run_at_utc": "2026-12-17T10:08:27.682236+00:00",
+  "scope": "Phase 3 objectives 41-70: MCP manager/transports, plugin registry/permissions, skills dependencies/conflicts and reusable workflow templates.",
   "focused_local_tests": {
-    "total": 32,
-    "passed": 32,
+    "total": 37,
+    "passed": 37,
     "failed": 0,
     "suite_breakdown": {
       "test_agent_integrations.py": 4,
-      "test_integration_gateway.py": 10,
+      "test_integration_gateway.py": 15,
       "test_enterprise_ecosystem.py": 11,
       "test_workspace_orchestrator.py": 1,
       "test_nana_cloud_bridge.py": 6
     }
   },
+  "full_local_regression": {
+    "tests_run": 155,
+    "passed": 155,
+    "failed": 0,
+    "duration_seconds": 34.78
+  },
   "browser_smoke": {
     "status": "passed",
     "github_ci_runs": [
       50022476463,
-      50022489536
+      50022489536,
+      50025382126
     ],
+    "frontend_syntax_run": 50025382421,
     "coverage": [
       "plugin registration and mocked API call",
       "MCP registration, discovery and mocked tool call",
-      "skill creation and runtime injection",
-      "skill version update without duplicate",
+      "skill creation, runtime injection and version update",
       "relevant skill activation and unrelated-skill exclusion",
       "automatic MCP tool selection based on natural-language request"
     ]
   },
   "specific_transport_evidence": {
-    "stdio": "JSON-RPC initialize and tools/list test passed locally",
-    "streamable_http": "mocked Extension Studio registration/discovery/call passed in browser smoke",
-    "sse": "not certified"
+    "stdio": "local subprocess JSON-RPC initialize, tools/list and tools/call passed",
+    "sse": "mocked SSE endpoint discovery, event stream handshake and tools/call passed",
+    "streamable_http": "mocked Extension Studio registration/discovery/call passed in browser smoke"
+  },
+  "additional_acceptance": {
+    "skill_dependencies": "a report skill invokes a research skill; dependency resolution passed",
+    "skill_conflicts": "conflicting skill sets return HTTP 409; dependency cycles rejected with HTTP 400",
+    "imported_skills": "owner approval required; imported instructions stored as inert text",
+    "workflow_templates": "owner approval required; reusable steps can be listed and removed",
+    "plugin_execution": "mocked HTTP operation validates approval and allowlist, returns result and records success; HTTP 503 failure is recorded as error"
   },
   "limitations": [
-    "Local Python MCP/plugin test source remains in the separate NANA-AI workspace and is not in the GitHub frontend repository.",
-    "No real third-party MCP endpoint or plugin credentials were configured; browser smoke uses controlled mocks.",
+    "Local Python integration gateway and tests remain in the separate NANA-AI workspace and are not in the GitHub frontend repository.",
+    "No live third-party MCP endpoint or plugin credentials were configured; plugin HTTP and SSE event streams are controlled mocks.",
     "Automatic MCP reconnect/recovery is not implemented; failed discovery can be retried manually.",
-    "SSE and other non-stdio/non-Streamable HTTP transports are not certified.",
-    "External skill import and broad third-party skill compatibility are not certified.",
+    "SSE and Streamable HTTP protocol paths are tested with mocks; production live endpoint interoperability remains unverified.",
+    "External skill import is tested as owner-approved inert text; broad third-party skill compatibility is not certified.",
     "DataMind and PharmIQ tests are security/sanitization tests only; no live integration was activated.",
-    "Official repository acceptance remains Partial for objectives 41-48 and 50-60; objective 49 remains Pending."
+    "Strict repository acceptance remains Partial for 41-48 and 50-60; objectives 49, 61, 62, 65 and 70 remain Pending until the corresponding local source/tests are synchronized and CI-backed."
   ],
-  "new_skill_and_workflow_acceptance": {
-    "node_vm_test": "scripts/extension-manager-smoke.cjs passed locally and frontend CI; covers dependency expansion, conflict resolution, disabled-skill exclusion, bounded selection and three reusable templates.",
-    "browser_smoke_run": 50025803776,
-    "browser_smoke": "passed; verifies workflow-template UI and composer population.",
-    "objectives_61_62_65": "Partial in strict repository acceptance register pending broader adversarial and production acceptance."
+  "strict_repository_acceptance": {
+    "partial": [
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69
+    ],
+    "pending": [
+      49,
+      70
+    ],
+    "notes": "Objectives 61, 62 and 65 have frontend CI/browser evidence. Local Python integration gateway tests are complementary and are not synchronized to GitHub."
   }
 }

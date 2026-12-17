@@ -1,33 +1,30 @@
-# NanaAI Phase 3 MCP, plugins and skills evidence - 17 December 2026
+# NanaAI Phase 3 MCP, plugins, skills and workflows evidence - 17 December 2026
 
-**Focused local tests: 32/32 passed.** Browser smoke passed in PR #20 (runs 50022476463 and 50022489536).
+**Focused local tests: 37/37 passed. Full local regression suite: 155/155 passed in 33.088 seconds.** Browser smoke and frontend syntax checks passed in PR #20.
 
 ## Focused test breakdown
 - test_agent_integrations.py: 4/4 passed
-- test_integration_gateway.py: 10/10 passed
+- test_integration_gateway.py: 15/15 passed
 - test_enterprise_ecosystem.py: 11/11 passed
 - test_workspace_orchestrator.py: 1/1 passed
 - test_nana_cloud_bridge.py: 6/6 passed
 
+## Added objective-specific acceptance
+- Stdio MCP: local subprocess JSON-RPC initialize, tools/list and tools/call passed.
+- SSE MCP: mocked endpoint discovery, event stream handshake and tools/call passed.
+- Skills: dependency invocation resolves; conflicting skill sets return HTTP 409; dependency cycles are rejected with HTTP 400.
+- Imported skills: owner approval required; imported instructions remain inert text.
+- Workflow templates: owner approval required; reusable workflow steps can be listed and removed.
+- Plugins: mocked HTTP operation validates approval and allowlist, returns a result, records success, and records HTTP 503 failure as an error.
+
 ## Browser acceptance
 - Extension Studio registers a plugin, invokes a mocked API call, registers an MCP endpoint, discovers and invokes a mocked tool, creates a custom skill, verifies runtime injection, increments skill version without duplication, selects relevant skills only, and automatically selects an MCP tool for a matching natural-language request.
 
-## Transport coverage
-- Stdio: local JSON-RPC initialize and tools/list test passed.
-- Streamable HTTP: mocked registration/discovery/call passed in browser smoke.
-- SSE/other transports: not certified.
-
-## Skill dependencies, conflict resolution and reusable workflows
-
-- scripts/extension-manager-smoke.cjs passes locally and in frontend CI. It verifies required-skill expansion, cycle protection, conflict resolution, disabled-skill exclusion, bounded selection and three curated reusable templates.
-- Browser smoke run 50025803776 passed and verifies the workflow-template interface inserts the selected project-charter prompt into Nana's chat composer.
-- Objectives 61, 62 and 65 are now Partial in the strict repository register. They are not marked Verified because adversarial skill chains, third-party skill compatibility, user-authored template persistence and semantic end-to-end output quality remain open.
-
-## Remaining limitations
-- Local Python MCP/plugin test source remains in the separate NANA-AI workspace and is not in the GitHub frontend repository.
-- No real third-party MCP endpoint or plugin credentials were configured; browser smoke uses controlled mocks.
+## Limitations
+- Local Python integration gateway and tests remain in the separate NANA-AI workspace and are not in the GitHub frontend repository.
+- No live third-party MCP endpoint or plugin credentials were configured; plugin HTTP and SSE event streams are controlled mocks.
 - Automatic MCP reconnect/recovery is not implemented; failed discovery can be retried manually.
-- SSE and other non-stdio/non-Streamable HTTP transports are not certified.
-- External skill import and broad third-party skill compatibility are not certified.
+- SSE and Streamable HTTP protocol paths are tested with mocks; production live endpoint interoperability remains unverified.
+- External skill import is tested as owner-approved inert text; broad third-party skill compatibility is not certified.
 - DataMind and PharmIQ tests are security/sanitization tests only; no live integration was activated.
-- Official repository acceptance remains Partial for objectives 41-48 and 50-60; objective 49 remains Pending.
+- Strict repository acceptance is Partial for 41-48, 50-69. Objectives 61, 62 and 65 have frontend GitHub CI/browser evidence and remain Partial; the local Python gateway tests are complementary but are not synchronized to GitHub. Objectives 49 and 70 remain Pending because live alternative-transport and real provider execution are not certified.

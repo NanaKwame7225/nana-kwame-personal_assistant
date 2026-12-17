@@ -30,5 +30,10 @@
     "PDF OCR for scanned pages and semantic PDF summarization are not certified.",
     "DOCX/XLSX text extraction is verified, but arbitrary schema mapping and semantic structured-field extraction are not certified.",
     "Source code and tests remain in the separate local NANA-AI workspace; strict GitHub acceptance statuses for objectives 86, 87 and 90 remain Pending."
-  ]
+  ],
+  "full_local_regression_cross_check": {
+    "tests_run": 155,
+    "passed": 155,
+    "failed": 0
+  }
 }
