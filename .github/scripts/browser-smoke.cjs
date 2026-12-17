@@ -470,6 +470,13 @@ const path = require('node:path');
 
     // Extension Studio: register a plugin, an MCP endpoint and an executable skill.
     await page.getByRole('button', { name: /Extensions/ }).click();
+    const workflowTemplateCount = await page.evaluate(() => NanaExtensions.getWorkflowTemplates().length);
+    if (workflowTemplateCount !== 3) throw new Error('Reusable workflow templates were not registered: ' + workflowTemplateCount);
+    await page.locator('[data-workflow-template="project-charter"]').click();
+    if (!(await page.locator('#chat-input').inputValue()).includes('project charter and delivery plan')) {
+      throw new Error('Selecting a reusable workflow template did not populate the chat composer.');
+    }
+    await page.getByRole('button', { name: /Extensions/ }).click();
     await page.locator('#nx-plugin-form [name="name"]').fill('Smoke Test Connector');
     await page.locator('#nx-plugin-form [name="url"]').fill('https://api.example.com/v1/test');
     await page.locator('#nx-plugin-form [name="description"]').fill('Test connector registration');
