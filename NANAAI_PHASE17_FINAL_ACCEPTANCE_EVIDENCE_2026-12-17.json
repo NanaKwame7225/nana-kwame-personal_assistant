@@ -13,6 +13,11 @@
       "verified": 130,
       "partial": 218,
       "blocked": 17
+    },
+    "repositoryAcceptanceStatus": {
+      "verified": 1,
+      "partial": 239,
+      "pending": 125
     }
   },
   "test_evidence": {

@@ -3,7 +3,7 @@
 ## Reconciled 365-objective status
 
 - 365 objectives reconciled; zero title mismatches.
-- Strict repository acceptance: **1 Verified, 156 Partial, 208 Pending / not individually verified**.
+- Strict repository acceptance: **1 Verified, 239 Partial, 125 Pending / not individually verified**.
 - Local implementation register: **130 Verified, 218 Partial, 17 Blocked**.
 
 ## Test evidence
