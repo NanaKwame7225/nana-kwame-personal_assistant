@@ -214,7 +214,9 @@ const path = require('node:path');
   let transcriptionCalls = 0;
   await page.route('**/transcribe', route => {
     transcriptionCalls += 1;
-    if (transcriptionCalls === 1) return route.fulfill({
+    // First and later voice flows succeed; only the second call simulates a
+    // transient outage so the existing noon-devotional voice test still works.
+    if (transcriptionCalls !== 2) return route.fulfill({
       status: 200, contentType: 'application/json',
       body: JSON.stringify({ text: 'Voice input smoke test' })
     });
