@@ -22,3 +22,8 @@
 ## Preference and project-memory browser acceptance ? Phase 21
 
 GitHub PR #20 browser-smoke run 50038157086 and syntax run 50038157751 passed. Synthetic browser checks verify preference persistence and prompt injection, owner-approved project-context persistence and isolation, automatic memory retrieval, valid savedAt timestamps and project-specific retrieval. Objectives 116, 117, 119, 124 and 132 are Partial. Real-user, cross-device, conflict-resolution and multi-session accuracy checks remain open.
+
+
+## Owner-facing memory lifecycle ? Phase 23
+
+GitHub browser-smoke runs 50043434313 and 50043444705 and local Edge full browser smoke passed. The profile memory library supports inspect/search, edit/correct, temporary versus long-term retention, superseding conflicting entries, index exclusion and deletion. Objectives 125, 127, 128 and 129 move to Partial; cross-device sync, automatic conflict detection and expiry policy remain open.

@@ -12,3 +12,8 @@
 ## Interpretation and limits
 
 These results support **Partial** repository acceptance for objectives 39?40. The orchestration benchmark uses a deterministic mock provider, so its latency is scheduling/coordination evidence?not live Gemini latency or response-quality measurement. Manual selection verifies workspace-level pause/re-enable, not arbitrary per-task agent selection. Production p95/p99, throughput, cold/warm provider, failure-load and authenticated user-chat acceptance remain open.
+
+
+## Ongoing task history ? Phase 23
+
+Browser smoke verifies the agent execution history stores the task, delegated subtask and per-agent completion status. Objective 118 moves to Partial; cross-device task-state sync and longer-term recovery remain open.

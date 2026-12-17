@@ -30,3 +30,8 @@ The actual backend ollama_chat function selected qwen2.5-coder:7b for a coding p
 ## Resource limits and local-to-cloud fallback ? Phase 20 follow-up
 
 Full local regression passed 160/160. A targeted test confirms the Ollama request defaults to num_ctx=4096, num_predict=512, num_thread=6 and a 90-second timeout. Three provider fallback tests confirm local failure triggers cloud fallback only after explicit opt-in and that the cloud provider chain recovers from mocked expired credentials/rate limits. This supports Partial for objectives 201, 209 and 213; external providers are mocked and host-level adaptive resource scheduling remains open. See NANAAI_PHASE20_PROVIDER_RESOURCE_EVIDENCE_2026-12-17.md.
+
+
+## Offline and cloud-to-local recovery ? Phase 23
+
+Browser acceptance verifies offline callClaude and streamClaude via NanaCore, and cloud HTTP 503 recovery through a fresh local-engine health probe for both ordinary and streaming calls. Objectives 207 and 208 move to Partial; the local engine must be installed/running and production outage soak remains open.
