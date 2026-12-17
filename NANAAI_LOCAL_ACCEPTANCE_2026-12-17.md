@@ -4,19 +4,25 @@
 
 | Area | Result | Evidence |
 |---|---:|---|
-| Local Python regression suite | 140/140 passed | `python -m unittest discover -s tests -v`; 33.874 seconds |
+| Local Python regression suite | 158/158 passed | python -m unittest discover -s tests -v; 32.459 seconds |
 | Phase 1 reasoning benchmark | 20/20 passed | 20 objective-specific screens; targeted retests; median measured latency 17.309 seconds; see `NANAAI_PHASE1_REASONING_BENCHMARK_2026-12-17.json` |
 | Phase 2 orchestration benchmark | 5/5 runs passed | 8 core agents/run; 40/40 assigned subtasks; unique IDs; max concurrency 6; p50 436ms/p95 447ms using deterministic mock provider |
 | Manual agent selection browser smoke | Passed | Custom Payroll Manager agent pause/re-enable persisted; PR #20 browser-smoke runs 50022476463, 50022489536 and latest 50025382126 passed |
-| Phase 3 MCP/plugins/skills focused tests | 32/32 passed | agent integrations 4/4; integration gateway 10/10; enterprise ecosystem 11/11; workspace orchestrator 1/1; cloud bridge 6/6 |
-| Phase 3 browser smoke | Passed | Extension Studio plugin/MCP registration and calls; custom skill creation/versioning; relevant-only activation; automatic MCP selection; runs 50022476463, 50022489536 and latest 50025382126 |
+| Phase 3 MCP/plugins/skills focused tests | 37/37 passed | agent integrations 4/4; integration gateway 15/15; enterprise ecosystem 11/11; workspace orchestrator 1/1; cloud bridge 6/6 |
+| Phase 3 browser smoke | Passed | Extension Studio plugin/MCP registration and calls; custom skill creation/versioning; relevant-only activation; automatic MCP selection; Node acceptance run 50025803776; latest browser run 50027204653 |
+| GitHub Node extension-manager acceptance | Passed | scripts/extension-manager-smoke.cjs; CI run 50025803776 covers skill dependency expansion, cycle protection, conflict resolution, disabled-skill exclusion, bounded selection and three curated workflow templates |
+| Phase 4 research and retrieval | 13/13 passed | source verification, citation and evidence quality, research orchestration and search fallback tests |
+| Phase 5 task execution | 71/71 passed | task planning, approval gates, execution status, safe retries and artifact delivery tests |
+| Phase 6 memory and continuity | 14/14 passed | semantic retrieval, provenance, invalidation, idempotent reindex, backfill progress and isolated encrypted restore |
+| Phase 7 files and productivity | 9/9 passed | PDF/DOCX/XLSX/PPTX/CSV generation and extraction, upload/indexing, tenant isolation and office archive validation |
+| Phase 10 local AI and offline | 9/9 passed | Ollama supervisor and cloud-bridge tests; separate live NanaCore smoke passed |
 | Numeric-integrity tests | 7/7 passed | Exact Decimal arithmetic and normal/streaming deterministic fast-path tests |
 | Local release acceptance harness | 21/21 passed | `tools/final_acceptance.py`; previous recorded run; see local `logs/final_acceptance.json` |
 | Python dependency consistency | Passed | `pip check` reported no broken requirements |
 | Frontend inline JavaScript | Passed | `node scripts/check-inline-js.cjs` |
 | NanaCore bridge smoke | Passed | `node local-engine/smoke-test.cjs` |
-| Frontend PR #20 browser smoke | Passed | Latest GitHub run 50025382126; covers manual agent selection, Extension Studio, MCP/plugin calls and skill intent routing |
-| Frontend PR #20 syntax validation | Passed | Latest GitHub run 50025382421 |
+| Frontend PR #20 browser smoke | Passed | Latest GitHub run 50027204653; covers manual agent selection, Extension Studio, MCP/plugin calls and skill intent routing |
+| Frontend PR #20 syntax validation | Passed | Latest GitHub run 50027204535 |
 | Backend PR #15 acceptance | Passed | GitHub run 50022443935; 34/34 tests including five-run orchestration benchmark |
 | Backend proxy unit tests | 34/34 passed | npm test on PR #15 worktree; orchestration benchmark: 5 runs, 8 agents/run, 40/40 assignments, max concurrency 6, p50 436ms/p95 447ms (mock provider) |
 | Backend production dependency audit | 0 vulnerabilities | `npm audit --omit=dev` |
@@ -40,7 +46,7 @@
 
 ## Interpretation
 
-The 140 unit tests, 7 numeric-integrity tests, 20/20 Phase 1 screens, 34/34 backend tests, Phase 2 orchestration benchmark and 32/32 Phase 3 focused tests establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually. Phase 1 remains Partial pending multi-prompt adversarial tests and semantic human review; Phase 2 objectives 39-40 remain Partial because orchestration timing uses a mock provider and manual selection is workspace-level rather than per-task; Phase 3 remains Partial because live external endpoints, SSE, automatic reconnect and external skill import are not certified. Authenticated end-to-end user-chat acceptance remains open. The repository acceptance register therefore remains conservative.
+The 158 unit tests, 7 numeric-integrity tests, 20/20 Phase 1 screens, 34/34 backend tests, Phase 2 orchestration benchmark and 37/37 Phase 3 focused tests establish a stronger local evidence baseline. They do not automatically verify all 365 roadmap objectives individually. Phase 1 remains Partial pending multi-prompt adversarial tests and semantic human review; Phase 2 objectives 39-40 remain Partial because orchestration timing uses a mock provider and manual selection is workspace-level rather than per-task; Phase 3 remains Partial because live external endpoints, SSE, automatic reconnect and external skill import are not certified. Phase 11 provider routing has 5/5 focused tests; Phase 12 voice acceptance is awaiting the latest browser CI run. Authenticated end-to-end user-chat acceptance remains open. The repository acceptance register therefore remains conservative.
 
 Source-sync note: the Python core changes (`backend/main.py`, `tests/test_numeric_integrity.py` and `tools/reasoning_benchmark.py`) remain in the separate local NANA-AI workspace. Commit b94ff41 publishes the benchmark evidence and 365-row crosswalk to frontend PR #20; it does not include those Python source files because no matching GitHub repository is currently connected.
 
