@@ -282,7 +282,7 @@ const path = require('node:path');
       voiceRepliesEnabled = true;
       const ok = speakText('Voice output smoke test.');
       const state = window.__speechTest;
-      return { ok, spoken: state.spoken[0], lang: state.lastUtterance && state.lastUtterance.lang,
+      return { ok, spoken: state.spoken[state.spoken.length - 1], lang: state.lastUtterance && state.lastUtterance.lang,
         voiceLang: state.lastUtterance && state.lastUtterance.voice && state.lastUtterance.voice.lang };
     });
     if (!speechOutput.ok || speechOutput.spoken !== 'Voice output smoke test.' ||
