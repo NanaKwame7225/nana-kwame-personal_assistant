@@ -35,3 +35,12 @@
 ## Interpretation
 
 The 132 unit tests and 21 release checks establish a strong local regression baseline. They do not automatically verify all 365 roadmap objectives individually. The repository acceptance register therefore remains conservative. See `NANAAI_365_EVIDENCE_CROSSWALK.csv` for the row-by-row comparison between the strict GitHub acceptance register and the local implementation register.
+
+
+## Backend PR #15 follow-up — 17 December 2026
+
+- A Windows-local test-runner issue was found: the PR test server inherited the wildcard bind address and Windows denied the bind with `EACCES`.
+- Added an explicit `HOST` configuration to the backend runtime (default remains `0.0.0.0` for hosted use); the acceptance test now binds to `127.0.0.1`.
+- Documented the host setting and local-only development option.
+- Re-ran the complete backend PR #15 suite locally after the fix: **33/33 passed**.
+- Pushed commit `ab37b615c5447e760f955bae397dbee79c62483a` to the existing backend PR #15 branch. GitHub acceptance workflow run 50007693813 passed.

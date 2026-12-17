@@ -109,3 +109,5 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 - Frontend CI now checks that the 365-row crosswalk is current and internally consistent.
 - Current integrated frontend work remains PR #20; backend structured delegation remains PR #15. This update is being pushed to the existing PR branches, not merged to main.
 - DataMind and PharmIQ remain paused. No hosting, Render, Cloudflare or deployment settings were changed.
+
+- Backend PR #15 local follow-up: fixed the test server's Windows wildcard-bind failure by adding configurable `HOST` (default remains `0.0.0.0`; tests use `127.0.0.1`). The full backend suite passed 33/33 locally and the new GitHub acceptance run 50007693813 passed; commit `ab37b615c5447e760f955bae397dbee79c62483a` is on the PR branch.
