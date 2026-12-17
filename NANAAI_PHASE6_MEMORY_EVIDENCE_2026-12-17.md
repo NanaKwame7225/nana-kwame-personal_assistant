@@ -1,6 +1,6 @@
 # NanaAI Phase 6 memory and continuity evidence ? 17 December 2026
 
-**Focused acceptance:** 14/14 tests passed across tests/test_memory_engine.py, tests/test_memory_progress.py and tests/test_backup_restore.py. All are included in the 155/155 full local regression suite.
+**Focused acceptance:** 14/14 tests passed across tests/test_memory_engine.py, tests/test_memory_progress.py and tests/test_backup_restore.py. All are included in the 158/158 full local regression suite.
 
 ## Coverage
 

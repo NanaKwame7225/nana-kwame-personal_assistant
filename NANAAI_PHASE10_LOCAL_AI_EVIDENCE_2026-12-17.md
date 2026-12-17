@@ -3,7 +3,7 @@
 ## Acceptance results
 
 - Focused Ollama supervisor and Nana cloud-bridge tests: **9/9 passed**.
-- Full local regression suite: **155/155 passed**.
+- Full local regression suite: **158/158 passed**.
 - Live NanaCore smoke: **passed** for health, model discovery, chat proxy and allowed-origin CORS.
 - Installed local models: qwen2.5:3b, qwen2.5-coder:7b and nomic-embed-text:latest.
 

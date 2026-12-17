@@ -13,10 +13,10 @@
     ]
   },
   "full_local_regression": {
-    "tests_run": 155,
-    "passed": 155,
+    "tests_run": 158,
+    "passed": 158,
     "failed": 0,
-    "duration_seconds": 34.78
+    "duration_seconds": 33.437
   },
   "coverage": [
     "PDF generation and structural validation",

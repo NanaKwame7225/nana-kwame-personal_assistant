@@ -1,6 +1,6 @@
 # NanaAI Phase 3 MCP, plugins, skills and workflows evidence - 17 December 2026
 
-**Focused local tests: 37/37 passed. Full local regression suite: 155/155 passed in 33.088 seconds.** Browser smoke and frontend syntax checks passed in PR #20.
+**Focused local tests: 37/37 passed. Full local regression suite: 154/154 passed in 33.088 seconds.** Browser smoke and frontend syntax checks passed in PR #20.
 
 ## Focused test breakdown
 - test_agent_integrations.py: 4/4 passed
@@ -27,4 +27,4 @@
 - SSE and Streamable HTTP protocol paths are tested with mocks; production live endpoint interoperability remains unverified.
 - External skill import is tested as owner-approved inert text; broad third-party skill compatibility is not certified.
 - DataMind and PharmIQ tests are security/sanitization tests only; no live integration was activated.
-- Strict repository acceptance is Partial for 41-48, 50-69. Objectives 61, 62 and 65 have frontend GitHub CI/browser evidence and remain Partial; the local Python gateway tests are complementary but are not synchronized to GitHub. Objectives 49 and 70 remain Pending because live alternative-transport and real provider execution are not certified.
+- Strict repository acceptance remains Partial for 41-48 and 50-60; objectives 49, 61, 62, 65 and 70 remain Pending until the corresponding local source/tests are synchronized and CI-backed.

@@ -2,10 +2,10 @@
   "schema_version": 1,
   "run_at_utc": "2026-12-17T10:14:43.084360+00:00",
   "full_local_regression": {
-    "tests_run": 155,
-    "passed": 155,
+    "tests_run": 158,
+    "passed": 158,
     "failed": 0,
-    "duration_seconds": 34.78
+    "duration_seconds": 33.437
   },
   "focused_suite": {
     "tests_run": 9,

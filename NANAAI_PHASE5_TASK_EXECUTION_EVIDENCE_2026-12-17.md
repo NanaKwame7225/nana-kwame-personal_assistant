@@ -1,6 +1,6 @@
-# NanaAI Phase 5 task execution evidence ? 17 December 2026
+# NanaAI Phase 5 task execution evidence - 17 December 2026
 
-**Focused acceptance:** 71/71 tests passed across tests/test_capability_acceptance.py, tests/test_chat_agent_plans.py, tests/test_api_contracts.py and tests/test_workspace_orchestrator.py in the separate local NANA-AI workspace.
+**Focused acceptance:** 71/71 tests passed. Full local regression suite: 158/158 passed in 32.459 seconds. across tests/test_capability_acceptance.py, tests/test_chat_agent_plans.py, tests/test_api_contracts.py and tests/test_workspace_orchestrator.py in the separate local NANA-AI workspace.
 
 ## New dependency-aware execution
 

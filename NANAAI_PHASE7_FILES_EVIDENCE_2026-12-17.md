@@ -1,6 +1,6 @@
 # NanaAI Phase 7 files and productivity evidence ? 17 December 2026
 
-**Focused acceptance:** 9/9 tests passed across tests/test_data_intelligence.py, tests/test_capability_acceptance.py and tests/test_enterprise_ecosystem.py. All are included in the 155/155 full local regression suite.
+**Focused acceptance:** 9/9 tests passed across tests/test_data_intelligence.py, tests/test_capability_acceptance.py and tests/test_enterprise_ecosystem.py. All are included in the 158/158 full local regression suite.
 
 ## Coverage
 
