@@ -1,0 +1,92 @@
+# NanaAI Knowledge Library and MCP Integration Catalogue
+
+Updated: 23 December 2026
+
+## What is installed by the knowledge-pack loader
+
+On first load after the updated application is served, knowledge-packs.js seeds 22 enabled specialist skills into the existing local Extension Studio registry. It preserves existing custom skills and does not overwrite edits or duplicates. The skills are passed into Nana's task and chat context when relevant. They provide reasoning standards, source directories, and reading lists; they do not contain complete copyrighted books or a private subscription to databases.
+
+### 22 disciplines
+
+1. Research, critical thinking and source verification
+2. Personal finance, financial literacy and investing
+3. Wealth creation, entrepreneurship and business building
+4. Accounting, audit, tax and corporate finance
+5. Bible, biblical studies and Christian theology
+6. Artificial intelligence, machine learning and generative AI
+7. Computer science, software engineering and systems
+8. Cybersecurity, privacy and digital safety
+9. Data analytics, statistics and business intelligence
+10. Economics, public policy and global development
+11. Law, governance, ethics and compliance
+12. Health sciences, public health and human biology
+13. Education, teaching, learning and instructional design
+14. Leadership, management, communication and human resources
+15. Mathematics, physics, chemistry and scientific method
+16. Engineering, energy, infrastructure and applied technology
+17. Agriculture, food systems and environment
+18. History, geography, culture and international relations
+19. Careers, professional practice and workplace excellence
+20. Project management, operations and quality improvement
+21. MCP, plugins, APIs and knowledge tool integration
+22. Ethics, philosophy, logic and decision-making
+
+Each pack includes an activation description, a compact specialist method, recommended books, and source directories. The knowledge prompt content is 16,356 characters and remains under the 24,000-character cap in the current NanaAI system-prompt builder. New user-installed skills may use the remaining space; if it is exceeded, later skills may be truncated and the prompt budget should be revisited.
+
+## Reading and source collections
+
+The packs recommend books such as:
+
+- Research: The Craft of Research; How to Read a Book; Calling Bullshit.
+- Finance: The Psychology of Money; The Intelligent Investor; A Random Walk Down Wall Street; The Little Book of Common Sense Investing.
+- Entrepreneurship: The Lean Startup; The E-Myth Revisited; The Personal MBA; The Millionaire Next Door.
+- Bible: How to Read the Bible for All Its Worth; The New Testament in Its World; Introduction to the Old Testament.
+- AI: Artificial Intelligence: A Modern Approach; Deep Learning; Hands-On Machine Learning; The Alignment Problem.
+- Software: The Pragmatic Programmer; Designing Data-Intensive Applications; Code; Clean Code.
+- Cybersecurity: Security Engineering; Threat Modeling.
+- Data: The Art of Statistics; Storytelling with Data; Python for Data Analysis.
+- Economics: Poor Economics; The Undercover Economist; Economics.
+- Education: Make It Stick; Understanding by Design; How Learning Works.
+- Leadership: The Effective Executive; High Output Management; Crucial Conversations.
+- Science: How to Solve It; University Physics; Chemistry: The Central Science.
+- Engineering: The Design of Everyday Things; Materials Science and Engineering; Sustainable Energy—Without the Hot Air.
+- Project management: The Goal; The Checklist Manifesto; Measure What Matters.
+
+These are reading recommendations, not included full-text books. Obtain books from libraries, publishers, legitimate ebook stores, or authorised institutional subscriptions. Public-domain/open educational resources are preferred for full-text ingestion.
+
+## Open and authoritative source directories
+
+- Ghana finance and economy: Bank of Ghana, SEC Ghana, Ghana Stock Exchange, Ghana Revenue Authority, Ghana Statistical Service, SSNIT and African Development Bank.
+- Bible and theology: STEP Bible, BibleProject, Bible Gateway, Bible.com and Bible Odyssey. Translation licensing still applies.
+- AI and technology: arXiv, Hugging Face documentation, official OpenAI and Google AI developer documentation, MDN, Microsoft Learn and GitHub Docs.
+- Research: Crossref, OpenAlex, Semantic Scholar, DOAJ, PubMed and Cochrane Library.
+- Cybersecurity: CISA, OWASP, NIST and national cyber-security agencies.
+- Education: UNESCO, What Works Clearinghouse, OpenStax and Khan Academy.
+- Science and climate: Nature, Science, PhET, IPCC, FAO and IEA.
+- Ghana law and governance: GhanaLII, Parliament of Ghana and Judicial Service of Ghana. Always check current jurisdiction-specific law.
+
+The source URLs are a curated starting directory, not a claim that each page has been live-checked in this commit. Nana should verify freshness, authorship and the actual page before citing it.
+
+## MCP and plugin candidates (catalogue only)
+
+The following projects are candidates for evaluation, not connected services. Their Git repositories are not hosted MCP endpoints. Nana's current extension manager connects only to a reachable HTTPS Streamable HTTP endpoint through the authenticated NanaCore gateway. Local stdio servers require the native desktop gateway and cannot be activated by pasting a repository URL.
+
+- GitHub MCP server (official): https://github.com/github/github-mcp-server
+- MCP reference servers (official): https://github.com/modelcontextprotocol/servers
+- Microsoft Playwright MCP: https://github.com/microsoft/playwright-mcp
+- Context7: https://github.com/upstash/context7
+- arXiv MCP server (community project; independently review before use): https://github.com/blazickjp/arxiv-mcp-server
+
+Before connecting any server, review publisher, source code, release activity, licence, security advisories, deployment method, authentication and data handling. Start with read-only scopes. Do not enable shell, arbitrary filesystem, delete, email-send, payment, investment trading or publishing actions by default. Require explicit user confirmation, visible results and audit logs. Never store access tokens in the skill library.
+
+## Technical changes
+
+- knowledge-packs.js: 22 curated knowledge packs.
+- extensions/manager.js: one-time seed into the local skills registry; preserves existing user skills.
+- index.html: loads the pack catalogue before the extension manager.
+- sw.js: shell cache v6 includes the new knowledge packs and desktop workspace.
+- scripts/check-knowledge-packs.cjs: validates unique IDs/names, pack structure, source URL format, and prompt budget.
+
+## Acceptance limitations
+
+The knowledge packs are authored locally and syntax/structure tested. The live browser must load the new deployment before they appear in Extension Studio. No third-party MCP endpoint has been connected or authenticated by this work. The current frontend API still depends on the existing NanaCore/Render backend. Full-text book ingestion, semantic search over a vector database, source refresh automation, remote MCP hosting and native stdio MCP execution remain separate work.

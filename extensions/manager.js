@@ -7,6 +7,10 @@ const state=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"plugins":[
 
 })();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+// Seed the curated, owner-facing knowledge library once. Preserve existing custom skills and user edits.
+let knowledgeSeeded=0;
+(window.NanaKnowledgePacks||[]).forEach(pack=>{if(!state.skills.some(skill=>skill.id===pack.id||skill.name===pack.name)){state.skills.push({...pack});knowledgeSeeded++;}});
+if(knowledgeSeeded)save();
 const uid=()=> 'nx_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
 const mcpSecrets=new Map();
 const pluginSecrets=new Map();
