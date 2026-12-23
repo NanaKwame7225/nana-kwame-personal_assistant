@@ -74,3 +74,8 @@ Validation: `node --check desktop-workspace.js`, `node scripts/check-inline-js.c
 ## Knowledge library expansion
 
 Added 22 specialist knowledge packs and a one-time seed into the local Extension Studio skills registry. Pack topics cover research, finance, wealth creation, accounting, Bible/theology, AI, software, cybersecurity, analytics, economics, law, health science, education, leadership, mathematics/science, engineering, agriculture/environment, history/geopolitics, careers, project management, MCP integration, and ethics/philosophy. Added a curated book bibliography and open/authoritative source directory in KNOWLEDGE_LIBRARY_CATALOG.md, plus a catalogue of MCP projects that still require review and deployment. The knowledge-pack structural test passes and measures 16,356 characters against the current 24,000-character prompt budget. No copyrighted books were copied; no MCP server is represented as connected. Live deployment and browser acceptance remain pending.
+
+
+## MCP catalogue update
+
+Extension Studio now seeds two remote MCP candidates: Microsoft's public Learn documentation MCP endpoint and GitHub's official remote MCP endpoint. Both are disabled by default; GitHub requires authentication. The official MCP Registry is documented as a discovery metadata catalogue, not an executable server. Structural tests verify both entries exist and remain disabled. No live MCP handshake, OAuth flow or tool invocation was performed; the extension manager's currently supported remote bearer-token flow may not satisfy every provider's OAuth requirements.

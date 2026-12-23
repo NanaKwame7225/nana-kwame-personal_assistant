@@ -42,4 +42,8 @@ assert(registry.skills.some(s=>s.id==='user-skill'),'existing user skill must be
 assert(registry.skills.filter(s=>s.id.startsWith('knowledge-')).every(s=>s.enabled),'seeded knowledge packs must be enabled');
 const saved=JSON.parse(storage.get('nanaai.extensions.registry.v1'));
 assert.strictEqual(saved.skills.length,packs.length+1,'seed must persist to local registry');
+assert.strictEqual(registry.mcps.length,2,'seed two reviewed remote MCP candidates');
+assert(registry.mcps.every(m=>m.enabled===false),'MCP candidates must remain disabled until explicitly connected');
+assert(registry.mcps.some(m=>m.url==='https://learn.microsoft.com/api/mcp'),'Microsoft Learn MCP endpoint should be present');
+assert(registry.mcps.some(m=>m.url==='https://api.githubcopilot.com/mcp'),'GitHub MCP endpoint should be present');
 console.log('PASS: '+packs.length+' knowledge packs; '+total+' instruction characters; unique metadata/source links; prompt budget; local registry seeding, persistence and custom-skill preservation validated.');

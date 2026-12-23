@@ -69,9 +69,10 @@ The source URLs are a curated starting directory, not a claim that each page has
 
 ## MCP and plugin candidates (catalogue only)
 
-The following projects are candidates for evaluation, not connected services. Their Git repositories are not hosted MCP endpoints. Nana's current extension manager connects only to a reachable HTTPS Streamable HTTP endpoint through the authenticated NanaCore gateway. Local stdio servers require the native desktop gateway and cannot be activated by pasting a repository URL.
+The following projects are candidates for evaluation, not connected services. Their Git repositories are not hosted MCP endpoints. Nana's current extension manager connects only to a reachable HTTPS Streamable HTTP endpoint through the authenticated NanaCore gateway. Local stdio servers require the native desktop gateway and cannot be activated by pasting a repository URL. The official MCP Registry is a metadata catalogue in preview, not a server that provides tools itself: https://registry.modelcontextprotocol.io/ .
 
-- GitHub MCP server (official): https://github.com/github/github-mcp-server
+- Microsoft Learn documentation MCP (official remote endpoint): https://learn.microsoft.com/api/mcp
+- GitHub MCP server (official remote endpoint): https://api.githubcopilot.com/mcp (authentication required); source repository: https://github.com/github/github-mcp-server
 - MCP reference servers (official): https://github.com/modelcontextprotocol/servers
 - Microsoft Playwright MCP: https://github.com/microsoft/playwright-mcp
 - Context7: https://github.com/upstash/context7
