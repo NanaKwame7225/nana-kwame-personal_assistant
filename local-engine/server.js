@@ -5,10 +5,10 @@ const HOST = '127.0.0.1';
 const PORT = Number(process.env.NANACORE_PORT || 3210);
 const OLLAMA = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
 const ORIGINS = new Set([
+  'https://nanaai-workspace.pages.dev',
   'https://nanakwame7225.github.io',
   'http://localhost',
-  'http://127.0.0.1',
-  'null'
+  'http://127.0.0.1'
 ]);
 
 function send(res, status, body) {

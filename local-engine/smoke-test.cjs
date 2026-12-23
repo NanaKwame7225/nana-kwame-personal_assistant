@@ -49,7 +49,22 @@ const path = require('node:path');
     assert.equal(response.status, 200);
     assert.equal(result.choices[0].message.content, 'NanaCore local bridge test passed.');
     assert.equal(response.headers.get('access-control-allow-origin'), 'https://nanakwame7225.github.io');
-    console.log('PASS: NanaCore health, model discovery, chat proxy, and allowed-origin CORS.');
+
+    const productionOrigin = await fetch('http://127.0.0.1:13210/health', {
+      headers: { Origin: 'https://nanaai-workspace.pages.dev' }
+    });
+    assert.equal(productionOrigin.headers.get('access-control-allow-origin'), 'https://nanaai-workspace.pages.dev');
+
+    const opaqueOrigin = await fetch('http://127.0.0.1:13210/health', {
+      headers: { Origin: 'null' }
+    });
+    assert.equal(opaqueOrigin.headers.get('access-control-allow-origin'), null, 'opaque null origins must not be trusted');
+
+    const hostileOrigin = await fetch('http://127.0.0.1:13210/health', {
+      headers: { Origin: 'https://attacker.example' }
+    });
+    assert.equal(hostileOrigin.headers.get('access-control-allow-origin'), null, 'untrusted origins must not be granted CORS access');
+    console.log('PASS: NanaCore health, model discovery, chat proxy, production CORS, and rejection of opaque/untrusted origins.');
   } finally {
     bridge.kill();
     fakeOllama.close();

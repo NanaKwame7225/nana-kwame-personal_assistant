@@ -92,3 +92,8 @@ Status meanings: Verified = acceptance test passed; Partial = implementation exi
 5. Run streaming disconnect, mobile interruption and voice acceptance checks.
 6. Run a production-like benchmark once the service is available; report p50/p95/p99 and concurrency limits.
 7. Complete the 365-row evidence matrix, then run regression and final certification.
+
+
+## Forensic audit update — 2026-12-23
+
+A focused forensic review was completed and recorded in `FORENSIC_AUDIT_2026-12-23.md`. The frontend syntax check passed; the backend regression suite passed 21/21; the NanaCore mocked local-bridge smoke test passed after fixing the production Cloudflare Pages CORS allowlist and rejecting opaque `null` origins. The live local bridge was not reachable at `127.0.0.1:3210` during the audit, so local AI availability is not certified. Desktop filesystem and Windows power-control capabilities are not verified in the audited app surface and remain planned behind a secure, authenticated local companion with explicit consent. Browser end-to-end tests and Cloudflare backend migration remain open. These findings do not change the overall 365-item completion count; no unverified items have been marked Verified.
