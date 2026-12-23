@@ -62,3 +62,10 @@ Priority C — Quality gates:
 ## Current verdict
 
 NanaAI has a passing backend regression suite and passing frontend/local-bridge smoke checks, but it is not yet a fully verified desktop-operating super AI. The CORS defect is fixed in this branch. The local bridge is currently not reachable, desktop filesystem/power controls are unverified/not implemented in the audited surface, and live backend migration/E2E coverage remain open. Do not label the 365 roadmap complete until each target has reproducible acceptance evidence.
+
+
+## Follow-up capability work
+
+Added a browser-mediated Desktop Workspace panel (`desktop-workspace.js`) for explicit user-selected folder access. It supports creating a folder and writing `.txt`, `.md`, `.csv`, and `.json` files within the selected folder only. The browser permission prompt gates access; existing files require a separate overwrite confirmation. No recursive traversal, delete, arbitrary shell, or power actions are exposed. The selected folder handle is memory-only and must be selected again after reload. This is a limited safe file-creation capability, not a native desktop agent and not yet verified in a live browser session.
+
+Validation: `node --check desktop-workspace.js`, `node scripts/check-inline-js.cjs`, and `git diff --check` passed. Browser interaction and file-write acceptance tests remain pending.
