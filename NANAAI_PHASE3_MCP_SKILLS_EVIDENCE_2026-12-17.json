@@ -1,0 +1,60 @@
+{
+  "schema_version": 2,
+  "run_at_utc": "2026-12-17T10:08:27.682236+00:00",
+  "scope": "Phase 3 objectives 41-70: MCP manager/transports, plugin registry/permissions, skills dependencies/conflicts and reusable workflow templates.",
+  "focused_local_tests": {
+    "total": 37,
+    "passed": 37,
+    "failed": 0,
+    "suite_breakdown": {
+      "test_agent_integrations.py": 4,
+      "test_integration_gateway.py": 15,
+      "test_enterprise_ecosystem.py": 11,
+      "test_workspace_orchestrator.py": 1,
+      "test_nana_cloud_bridge.py": 6
+    }
+  },
+  "full_local_regression": {
+    "tests_run": 158,
+    "passed": 158,
+    "failed": 0,
+    "duration_seconds": 33.437
+  },
+  "browser_smoke": {
+    "status": "passed",
+    "github_ci_runs": [
+      50022476463,
+      50022489536,
+      50025382126
+    ],
+    "frontend_syntax_run": 50025382421,
+    "coverage": [
+      "plugin registration and mocked API call",
+      "MCP registration, discovery and mocked tool call",
+      "skill creation, runtime injection and version update",
+      "relevant skill activation and unrelated-skill exclusion",
+      "automatic MCP tool selection based on natural-language request"
+    ]
+  },
+  "specific_transport_evidence": {
+    "stdio": "local subprocess JSON-RPC initialize, tools/list and tools/call passed",
+    "sse": "mocked SSE endpoint discovery, event stream handshake and tools/call passed",
+    "streamable_http": "mocked Extension Studio registration/discovery/call passed in browser smoke"
+  },
+  "additional_acceptance": {
+    "skill_dependencies": "a report skill invokes a research skill; dependency resolution passed",
+    "skill_conflicts": "conflicting skill sets return HTTP 409; dependency cycles rejected with HTTP 400",
+    "imported_skills": "owner approval required; imported instructions stored as inert text",
+    "workflow_templates": "owner approval required; reusable steps can be listed and removed",
+    "plugin_execution": "mocked HTTP operation validates approval and allowlist, returns result and records success; HTTP 503 failure is recorded as error"
+  },
+  "limitations": [
+    "Local Python integration gateway and tests remain in the separate NANA-AI workspace and are not in the GitHub frontend repository.",
+    "No live third-party MCP endpoint or plugin credentials were configured; plugin HTTP and SSE event streams are controlled mocks.",
+    "Automatic MCP reconnect/recovery is not implemented; failed discovery can be retried manually.",
+    "SSE and Streamable HTTP protocol paths are tested with mocks; production live endpoint interoperability remains unverified.",
+    "External skill import is tested as owner-approved inert text; broad third-party skill compatibility is not certified.",
+    "DataMind and PharmIQ tests are security/sanitization tests only; no live integration was activated.",
+    "Strict repository acceptance remains Partial for 41-48 and 50-60; objectives 49, 61, 62, 65 and 70 remain Pending until the corresponding local source/tests are synchronized and CI-backed."
+  ]
+}

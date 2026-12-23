@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "run_at_utc": "2026-12-17T10:26:21.810709+00:00",
+  "github_browser_smoke_run": 50030975574,
+  "frontend_syntax_run": 50030975006,
+  "result": "passed",
+  "coverage": [
+    "fake-device MediaRecorder voice capture",
+    "transcription text insertion into chat composer",
+    "en-GH voice selection",
+    "speech output call",
+    "barge-in cancels active speech",
+    "microphone permission denial message",
+    "transcription service outage preserves audio attachment"
+  ],
+  "limitations": [
+    "Transcription endpoint is mocked; no live Whisper/provider speech recognition.",
+    "Speech synthesis is stubbed to verify invocation and selected language; device voice quality is not measured.",
+    "Voice commands are not executed automatically; user still reviews/sends transcribed text.",
+    "Live streaming transcription and real-world noise/accent accuracy are not benchmarked."
+  ]
+}
