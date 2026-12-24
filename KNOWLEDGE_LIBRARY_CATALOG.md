@@ -1,6 +1,6 @@
 # NanaAI Knowledge Library and MCP Integration Catalogue
 
-Updated: 23 December 2026
+Updated: 24 December 2026
 
 ## What is installed by the knowledge-pack loader
 
@@ -65,6 +65,23 @@ These are reading recommendations, not included full-text books. Obtain books fr
 - Science and climate: Nature, Science, PhET, IPCC, FAO and IEA.
 - Ghana law and governance: GhanaLII, Parliament of Ghana and Judicial Service of Ghana. Always check current jurisdiction-specific law.
 
+### OpenStax open textbook collection
+
+OpenStax is a useful first source for a lawful, broad educational library. Its current catalogue includes titles in mathematics, science, business and social sciences. A starter collection for Nana's subject index should include:
+
+- Finance and business: Principles of Finance; Financial Accounting; Managerial Accounting; Introduction to Business; Entrepreneurship; Business Ethics; Business Law I Essentials; Organizational Behavior.
+- Mathematics and data: Introductory Statistics 2e; College Algebra 2e; Calculus (Volumes 1–3).
+- Computing: Introduction to Computer Science (where available in the catalogue).
+- Health and life sciences: Biology 2e; Anatomy and Physiology 2e; Chemistry 2e; Microbiology.
+- Physical sciences and engineering foundations: University Physics (Volumes 1–3); College Physics 2e; Astronomy 2e.
+- Social sciences: Psychology; Sociology.
+
+Catalogue: https://openstax.org/subjects
+
+**Important licence restriction:** OpenStax states that its textbooks are generally licensed CC BY-NC-SA 4.0. Attribution is required, adaptations must be shared under the same licence, and the NonCommercial condition means the material must not be used commercially without separate permission. Preserve the attribution and book-specific licence metadata for every ingested item. Do not bundle, resell, or use these texts in a commercial NanaAI service unless OpenStax grants the necessary permission. Check each title's own licence and attribution before ingestion; never assume every item in the catalogue has identical terms.
+
+Licence details: https://help.openstax.org/s/article/Licensing-information-for-OpenStax-textbooks
+
 The source URLs are a curated starting directory, not a claim that each page has been live-checked in this commit. Nana should verify freshness, authorship and the actual page before citing it.
 
 ## MCP and plugin candidates (catalogue only)
@@ -78,7 +95,7 @@ The following projects are candidates for evaluation, not connected services. Th
 - Context7: https://github.com/upstash/context7
 - arXiv MCP server (community project; independently review before use): https://github.com/blazickjp/arxiv-mcp-server
 
-Before connecting any server, review publisher, source code, release activity, licence, security advisories, deployment method, authentication and data handling. Start with read-only scopes. Do not enable shell, arbitrary filesystem, delete, email-send, payment, investment trading or publishing actions by default. Require explicit user confirmation, visible results and audit logs. Never store access tokens in the skill library.
+Before connecting any server, review publisher, source code, release activity, licence, security advisories, deployment method, authentication and data handling. For Streamable HTTP, validate Origin headers, bind local servers only to loopback, require authentication where appropriate, and never put bearer tokens in URL query strings. Follow the current MCP protocol version and negotiate compatibility rather than assuming older transport behavior. Start with read-only scopes. Do not enable shell, arbitrary filesystem, delete, email-send, payment, investment trading or publishing actions by default. Require explicit user confirmation, visible results and audit logs. Never store access tokens in the skill library.
 
 ## Technical changes
 
