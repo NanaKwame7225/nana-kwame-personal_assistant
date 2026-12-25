@@ -50,7 +50,7 @@ async function importText(title,text){
  for(let start=0;start<clean.length&&chunks.length<1200;start+=size-overlap)chunks.push(clean.slice(start,start+size));
  await window.nanaDBPut('files',{id:'nana-book-meta:'+bookId,kind:'nana-book-meta',bookId,title:String(title||'Untitled book').slice(0,180),characters:clean.length,chunks:chunks.length,createdAt:new Date().toISOString()});
  for(let i=0;i<chunks.length;i++)await window.nanaDBPut('files',{id:'nana-book-chunk:'+bookId+':'+i,kind:'nana-book-chunk',bookId,bookTitle:String(title||'Untitled book').slice(0,180),chunkIndex:i,totalChunks:chunks.length,text:chunks[i],createdAt:new Date().toISOString()});
- try{const index=JSON.parse(localStorage.getItem('nanaReadingBookIndexV1')||'[]');index.push({bookId,title:String(title||'Untitled book').slice(0,180),chunks:chunks.length,characters:clean.length,createdAt:new Date().toISOString()});localStorage.setItem('nanaReadingBookIndexV1',JSON.stringify(index));}catch(_){}
+ try{const index=JSON.parse(window.localStorage.getItem('nanaReadingBookIndexV1')||'[]');index.push({bookId,title:String(title||'Untitled book').slice(0,180),chunks:chunks.length,characters:clean.length,createdAt:new Date().toISOString()});window.localStorage.setItem('nanaReadingBookIndexV1',JSON.stringify(index));}catch(_){}
  return {bookId,title:String(title||'Untitled book'),chunks:chunks.length,characters:clean.length};
 }
 async function importFiles(fileList){
@@ -77,7 +77,7 @@ async function importFiles(fileList){
 }
 async function retrieveUserBooks(query){
  if(typeof window.nanaDBAll!=='function')return '';
- try{const index=JSON.parse(localStorage.getItem('nanaReadingBookIndexV1')||'[]');if(!Array.isArray(index)||!index.length)return '';}catch(_){return '';}
+ try{const index=JSON.parse(window.localStorage.getItem('nanaReadingBookIndexV1')||'[]');if(!Array.isArray(index)||!index.length)return '';}catch(_){return '';}
  const terms=norm(query).split(/\s+/).filter(t=>t.length>=3&&!['the','and','for','with','what','how','why','about','from','this','that','book','chapter','explain','tell','give'].includes(t));
  if(!terms.length)return '';
  try{
