@@ -88,7 +88,7 @@ async function retrieveUserBooks(query){
  try{
   const records=await window.nanaDBAll('files');
   const chunks=(Array.isArray(records)?records:[]).filter(x=>x&&x.kind==='nana-book-chunk'&&typeof x.text==='string');
-  const q=norm(query);const lawMatch=q.match(/\blaw\s+(\d{1,2})\b/);
+  const lawMatch=q.match(/\blaw\s+(\d{1,2})\b/);
   const ranked=chunks.map(item=>{
    const body=norm(item.text),title=norm(item.bookTitle);
    const hits=terms.filter(term=>body.includes(term));
