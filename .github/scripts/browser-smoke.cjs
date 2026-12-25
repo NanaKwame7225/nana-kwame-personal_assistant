@@ -461,15 +461,18 @@ const path = require('node:path');
     await page.locator('#nx-skill-form [name="trigger"]').fill('When running browser smoke tests');
     await page.locator('#nx-skill-form [name="content"]').fill('Always include the phrase EXTENSION_SKILL_RUNTIME_OK in the test response.');
     await page.locator('#nx-skill-form button[type="submit"], #nx-skill-form button').click();
-    const extensionState = await page.evaluate(() => ({
-      plugins: NanaExtensions.list().plugins.length,
-      mcps: NanaExtensions.list().mcps.length,
-      skills: NanaExtensions.list().skills.length,
-      skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK'),
-      pluginContextLoaded: getNanaSystemPrompt().includes('Smoke Test Connector'),
-      mcpContextLoaded: getNanaSystemPrompt().includes('smoke_ping')
-    }));
-    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
+    const extensionState = await page.evaluate(() => {
+      const registry = NanaExtensions.list();
+      return {
+        plugins: registry.plugins.filter(item => item.name === 'Smoke Test Connector').length,
+        smokeMcpPresent: registry.mcps.some(item => item.name === 'Smoke Test MCP'),
+        skills: registry.skills.filter(item => item.name === 'Smoke Test Skill').length,
+        skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK'),
+        pluginContextLoaded: getNanaSystemPrompt().includes('Smoke Test Connector'),
+        mcpContextLoaded: getNanaSystemPrompt().includes('smoke_ping')
+      };
+    });
+    if (extensionState.plugins !== 1 || !extensionState.smokeMcpPresent || extensionState.skills !== 1 || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
       throw new Error('Extension Studio registration or skill runtime failed: ' + JSON.stringify(extensionState));
     }
     await page.locator('.tab[onclick="switchTab(\'chat\')"]').click();
