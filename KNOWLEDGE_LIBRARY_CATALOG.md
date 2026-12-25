@@ -1,12 +1,12 @@
 # NanaAI Knowledge Library and MCP Integration Catalogue
 
-Updated: 24 December 2026
+Updated: 25 December 2026
 
 ## What is installed by the knowledge-pack loader
 
-On first load after the updated application is served, knowledge-packs.js seeds 22 enabled specialist skills into the existing local Extension Studio registry. It preserves existing custom skills and does not overwrite edits or duplicates. The skills are passed into Nana's task and chat context when relevant. They provide reasoning standards, source directories, and reading lists; they do not contain complete copyrighted books or a private subscription to databases.
+On first load after the updated application is served, knowledge-packs.js seeds 23 enabled specialist skills into the existing local Extension Studio registry. It preserves existing custom skills and does not overwrite edits or duplicates. The skills are passed into Nana's task and chat context when relevant. They provide reasoning standards, source directories, and reading lists; they do not contain complete copyrighted books or a private subscription to databases.
 
-### 22 disciplines
+### 23 disciplines
 
 1. Research, critical thinking and source verification
 2. Personal finance, financial literacy and investing
@@ -30,6 +30,7 @@ On first load after the updated application is served, knowledge-packs.js seeds 
 20. Project management, operations and quality improvement
 21. MCP, plugins, APIs and knowledge tool integration
 22. Ethics, philosophy, logic and decision-making
+23. Power, strategy, influence and human behaviour
 
 Each pack includes an activation description, a compact specialist method, recommended books, and source directories. The knowledge prompt content is 16,356 characters and remains under the 24,000-character cap in the current NanaAI system-prompt builder. New user-installed skills may use the remaining space; if it is exceeded, later skills may be truncated and the prompt budget should be revisited.
 
@@ -51,6 +52,9 @@ The packs recommend books such as:
 - Science: How to Solve It; University Physics; Chemistry: The Central Science.
 - Engineering: The Design of Everyday Things; Materials Science and Engineering; Sustainable Energy—Without the Hot Air.
 - Project management: The Goal; The Checklist Manifesto; Measure What Matters.
+- Power and strategy: The 48 Laws of Power; The Laws of Human Nature; The 33 Strategies of War; Mastery; The 50th Law; The Art of Seduction; The Daily Laws.
+
+Robert Greene's books are recommended reading, not included full-text content. Study them critically alongside established work on negotiation, social psychology, organisational behaviour and ethics. Treat strategic ideas as tools for understanding and self-protection, not as blanket permission to manipulate others.
 
 These are reading recommendations, not included full-text books. Obtain books from libraries, publishers, legitimate ebook stores, or authorised institutional subscriptions. Public-domain/open educational resources are preferred for full-text ingestion.
 
@@ -99,7 +103,7 @@ Before connecting any server, review publisher, source code, release activity, l
 
 ## Technical changes
 
-- knowledge-packs.js: 22 curated knowledge packs.
+- knowledge-packs.js: 23 curated knowledge packs.
 - extensions/manager.js: one-time seed into the local skills registry; preserves existing user skills.
 - index.html: loads the pack catalogue before the extension manager.
 - sw.js: shell cache v6 includes the new knowledge packs and desktop workspace.
