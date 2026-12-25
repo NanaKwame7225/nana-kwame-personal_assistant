@@ -29,6 +29,8 @@ for(const book of lib.list()){
  const longText=('Law 3: Strategic thinking and reputation require patience, observation and careful judgement. Human behaviour must be assessed ethically. ').repeat(20);
  const imported=await lib.importText('My locally owned book',longText);
  assert(imported.chunks>0,'uploaded book should be chunked and indexed');
+ const savedIndex=JSON.parse(localValues.get('nanaReadingBookIndexV1')||'[]');
+ assert(savedIndex.some(book=>book.bookId===imported.bookId),'uploaded book metadata should persist locally');
  const excerpts=await lib.retrieveUserBooks('Law 3');
  assert(excerpts.includes('My locally owned book'),'uploaded book title should appear in retrieval');
  assert(excerpts.includes('section 1'),'retrieval should identify its source section');
