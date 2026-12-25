@@ -1684,10 +1684,7 @@ function addBinaryDownload(bubble,artifact){
   btn.onclick=()=>{try{const raw=atob(artifact.base64);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const blob=new Blob([bytes],{type:artifact.mimeType||'application/octet-stream'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=artifact.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(e){alert('The file could not be downloaded. Please retry the task.');}};
   bubble.appendChild(btn);
 }
-function addTextDownload(bubble,text,filename){
-  if(!bubble||!text)return;const btn=document.createElement('button');btn.type='button';btn.textContent='Download task output (.txt)';btn.style.cssText='margin-top:12px;padding:9px 12px;border:1px solid #b9d2e8;border-radius:9px;background:#f0f6fc;color:#042C53;cursor:pointer;font-weight:600';
-  btn.onclick=()=>{const blob=new Blob([text],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(filename||'NanaAI-output.txt').replace(/[^a-z0-9._-]/gi,'_');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};bubble.appendChild(btn);
-}
+
 function rmTyping(){const t=document.getElementById('typer');if(t)t.remove();}
 
 function memoryText(content){
@@ -2152,7 +2149,7 @@ async function sendChat(){
             taskBubble.appendChild(researchBox);
           }
           recordNanaAgentExecution(text,td);
-          if(td.artifact)addBinaryDownload(taskBubble,td.artifact);else addTextDownload(taskBubble,deliverable+(td.research?.sources?.length?'\\n\\nResearch sources:\\n'+td.research.sources.map((source,index)=>'['+(index+1)+'] '+source.title+' — '+source.url).join('\\n'):''),'NanaAI-task-output.txt');chatHist.push({role:'assistant',content:deliverable});persistNanaMemory();speakText(deliverable);return;
+          if(td.artifact)addBinaryDownload(taskBubble,td.artifact);chatHist.push({role:'assistant',content:deliverable});persistNanaMemory();speakText(deliverable);return;
         }
       }catch(taskError){
         if(taskError&&taskError.name==='AbortError')throw taskError;
