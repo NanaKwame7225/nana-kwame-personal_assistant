@@ -2,7 +2,8 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
 const source=fs.readFileSync(path.join(__dirname,'..','reading-library.js'),'utf8');
 const stored=new Map();
-const context={window:{
+const localValues=new Map();
+const context={window:{localStorage:{getItem:key=>localValues.get(key)||null,setItem:(key,value)=>localValues.set(key,value)},
  nanaDBPut:async(_store,value)=>{stored.set(value.id,value);},
  nanaDBAll:async()=>Array.from(stored.values())
 }};
