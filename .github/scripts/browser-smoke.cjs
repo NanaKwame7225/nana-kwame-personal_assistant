@@ -453,7 +453,7 @@ const path = require('node:path');
     await page.locator('#nx-mcp-form [name="url"]').fill('https://mcp.example.com/mcp');
     await page.locator('#nx-mcp-form [name="description"]').fill('Test MCP registration');
     await page.locator('#nx-mcp-form button[type="submit"], #nx-mcp-form button').click();
-    await page.locator('[data-discover]').click();
+    await page.locator('[data-discover]').last().click();
     await page.getByText('smoke_ping').waitFor({ timeout: 10000 });
     await page.locator('[data-call-tool]').click();
     await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('MCP tool call passed.'), { timeout: 10000 }).catch(() => { throw new Error('MCP tool result was not surfaced to the owner. Dialogs: ' + JSON.stringify(dialogMessages)); });
