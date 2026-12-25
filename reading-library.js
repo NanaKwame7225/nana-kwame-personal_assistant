@@ -78,8 +78,13 @@ async function importFiles(fileList){
 async function retrieveUserBooks(query){
  if(typeof window.nanaDBAll!=='function')return '';
  try{const index=JSON.parse(window.localStorage.getItem('nanaReadingBookIndexV1')||'[]');if(!Array.isArray(index)||!index.length)return '';}catch(_){return '';}
- const terms=norm(query).split(/\s+/).filter(t=>t.length>=3&&!['the','and','for','with','what','how','why','about','from','this','that','book','chapter','explain','tell','give'].includes(t));
+ let terms=norm(query).split(/\s+/).filter(t=>t.length>=3&&!['the','and','for','with','what','how','why','about','from','this','that','book','chapter','explain','tell','give'].includes(t));
  if(!terms.length)return '';
+ const q=norm(query);
+ const synonymGroups=[['power','influence','authority','control','status'],['reputation','prestige','image','standing'],['fear','fearlessness','courage','risk','boldness'],['strategy','tactics','planning','conflict','war'],['human nature','motivation','empathy','emotion','behaviour','behavior'],['mastery','expertise','apprenticeship','practice','craft'],['sublime','awe','wonder','meaning','beauty','creativity'],['seduction','charisma','persuasion','attraction']];
+ const expanded=new Set(terms);
+ for(const group of synonymGroups){const phrases=group.map(norm);if(phrases.some(phrase=>q.includes(phrase)))for(const phrase of phrases)for(const word of phrase.split(' '))expanded.add(word);}
+ terms=Array.from(expanded);
  try{
   const records=await window.nanaDBAll('files');
   const chunks=(Array.isArray(records)?records:[]).filter(x=>x&&x.kind==='nana-book-chunk'&&typeof x.text==='string');
