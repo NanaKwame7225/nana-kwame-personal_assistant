@@ -52,7 +52,7 @@ The packs recommend books such as:
 - Science: How to Solve It; University Physics; Chemistry: The Central Science.
 - Engineering: The Design of Everyday Things; Materials Science and Engineering; Sustainable Energy—Without the Hot Air.
 - Project management: The Goal; The Checklist Manifesto; Measure What Matters.
-- Power and strategy: The 48 Laws of Power; The Laws of Human Nature; The 33 Strategies of War; Mastery; The 50th Law; The Art of Seduction; The Daily Laws.
+- Power and strategy: The 48 Laws of Power; The Laws of Human Nature; The 33 Strategies of War; Mastery; The 50th Law; The Art of Seduction; The Daily Laws; The Law of the Sublime.
 
 Robert Greene's books are recommended reading, not included full-text content. Study them critically alongside established work on negotiation, social psychology, organisational behaviour and ethics. Treat strategic ideas as tools for understanding and self-protection, not as blanket permission to manipulate others.
 
