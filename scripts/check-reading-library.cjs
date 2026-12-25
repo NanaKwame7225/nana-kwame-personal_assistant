@@ -20,6 +20,7 @@ assert(lib.search('Machiavelli').some(x=>x.id==='48-laws'),'Machiavelli cross-re
 assert(lib.search('The Law of the Sublime').some(x=>x.id==='sublime'),'new title lookup');
 assert(lib.retrieve('compare The 33 Strategies of War with The Art of War').includes('The 33 Strategies of War'),'chat retrieval supplies matched title context');
 assert(lib.retrieve('show me the books in my reading library').includes('The Daily Laws'),'library browse returns catalogue');
+assert(lib.retrieve('show me the books in my reading library').includes('The Law of the Sublime'),'library browse includes all eight titles');
 assert(lib.retrieve('explain Law 3 with an ethical workplace example').includes('Authorised access:'),'book prompt contains authorised source route');
 for(const book of lib.list()){
  assert(book.title&&book.author&&book.summary&&book.url.startsWith('https://'),'complete metadata and secure publisher link');
