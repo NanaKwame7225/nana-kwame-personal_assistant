@@ -22,10 +22,10 @@ for(const book of lib.list()){
  assert(!/full text|entire chapter|complete copy/i.test(book.summary),'catalogue summaries must not imply full text');
 }
 (async()=>{
- const longText=('Power and reputation require patience, observation and careful judgement. Human behaviour and strategic thinking must be assessed ethically. ').repeat(20);
+ const longText=('Law 3: Strategic thinking and reputation require patience, observation and careful judgement. Human behaviour must be assessed ethically. ').repeat(20);
  const imported=await lib.importText('My locally owned book',longText);
  assert(imported.chunks>0,'uploaded book should be chunked and indexed');
- const excerpts=await lib.retrieveUserBooks('reputation strategic thinking');
+ const excerpts=await lib.retrieveUserBooks('Law 3');
  assert(excerpts.includes('My locally owned book'),'uploaded book title should appear in retrieval');
  assert(excerpts.includes('section 1'),'retrieval should identify its source section');
  console.log('PASS: 7 reading records; title, law-number, alias, theme, browse and chat-context retrieval; publisher links; local book import and retrieval.');
