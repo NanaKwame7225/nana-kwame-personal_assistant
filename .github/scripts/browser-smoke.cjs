@@ -4,7 +4,7 @@ const path = require('node:path');
 
 (async () => {
   const serviceWorker = fs.readFileSync('sw.js', 'utf8');
-  if (!/nanacore-shell-v\\d+/.test(serviceWorker) || !serviceWorker.includes("./extensions/manager.js") || !serviceWorker.includes("./automation-manager.js") || !serviceWorker.includes("./reading-library.js")) {
+  if (!/nanacore-shell-v\d+/.test(serviceWorker) || !serviceWorker.includes("./extensions/manager.js") || !serviceWorker.includes("./automation-manager.js") || !serviceWorker.includes("./reading-library.js")) {
     throw new Error('PWA cache shell is missing the current Extension Studio or automation manager asset.');
   }
   const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
