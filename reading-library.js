@@ -15,7 +15,8 @@ function norm(value){return String(value||'').toLowerCase().replace(/[^a-z0-9]+/
 function search(query){
  const q=norm(query);
  if(!q)return books.slice();
- const tokens=q.split(/\s+/).filter(x=>x.length>2);
+ const stopWords=new Set(['the','and','for','with','what','how','why','about','from','this','that','please','run','now','tell','show','find','list','open','search','books','book','reading','library','me','my','you','your','our','a','an','of','to','in','on','at','is','are','do','does','can','could','would','should','explain']);
+ const tokens=q.split(/\s+/).filter(x=>x.length>2&&!stopWords.has(x));
  const scored=books.map(book=>{
   const hay=norm([book.title,book.author,...book.aliases,...book.themes,book.summary].join(' '));
   let score=0;
