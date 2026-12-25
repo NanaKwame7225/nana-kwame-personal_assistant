@@ -25,6 +25,7 @@ for(const pack of packs){
  assert(urls.length>0,'pack has no source links: '+pack.id);
  for(const url of urls)assert(/^https:\/\/[a-z0-9.-]+(?:\/[^\s]*)?$/i.test(url.replace(/[.,)]+$/,'')),'invalid source URL: '+url);
 }
+assert(packs.some(p=>p.id==='knowledge-power-strategy' && p.name.includes('Power, Strategy')),'dedicated power and strategy pack must be present');
 assert(total<=24000,'knowledge pack instructions exceed 24 KB prompt budget: '+total);
 const storage=new Map();
 storage.set('nanaai.extensions.registry.v1',JSON.stringify({plugins:[],mcps:[],skills:[{id:'user-skill',name:'User Skill',trigger:'custom',content:'preserve me',enabled:true}]}));
