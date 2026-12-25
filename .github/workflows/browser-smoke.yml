@@ -5,6 +5,8 @@ on:
     paths:
       - 'index.html'
       - 'reading-library.js'
+      - 'knowledge-packs.js'
+      - 'scripts/check-knowledge-packs.cjs'
       - 'scripts/check-reading-library.cjs'
       - 'sw.js'
       - 'extensions/**'
@@ -36,6 +38,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate 23 specialist knowledge packs
+        run: node scripts/check-knowledge-packs.cjs
       - name: Validate searchable reading library
         run: node scripts/check-reading-library.cjs
       - name: Test NanaCore local bridge with mocked Ollama
