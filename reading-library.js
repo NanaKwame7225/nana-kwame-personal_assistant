@@ -37,7 +37,7 @@ function retrieve(query){
 }
 async function importText(title,text){
  if(typeof window.nanaDBPut!=='function')throw new Error('NanaCore local book storage is not available. Reload NanaAI and try again.');
- const clean=String(text||'').replace(/\\u0000/g,'').trim();
+ const clean=String(text||'').replace(/\u0000/g,'').trim();
  if(clean.length<100)throw new Error('This file contains too little extractable text to index.');
  if(clean.length>1500000)throw new Error('This file is larger than the current local book limit (1.5 million characters). Upload selected chapters instead.');
  const bookId='book-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
@@ -71,7 +71,7 @@ async function importFiles(fileList){
 }
 async function retrieveUserBooks(query){
  if(typeof window.nanaDBAll!=='function')return '';
- const terms=norm(query).split(/\\s+/).filter(t=>t.length>=3&&!['the','and','for','with','what','how','why','about','from','this','that','book','chapter','explain','tell','give'].includes(t));
+ const terms=norm(query).split(/\s+/).filter(t=>t.length>=3&&!['the','and','for','with','what','how','why','about','from','this','that','book','chapter','explain','tell','give'].includes(t));
  if(!terms.length)return '';
  try{
   const records=await window.nanaDBAll('files');
