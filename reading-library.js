@@ -76,11 +76,14 @@ async function retrieveUserBooks(query){
  try{
   const records=await window.nanaDBAll('files');
   const chunks=(Array.isArray(records)?records:[]).filter(x=>x&&x.kind==='nana-book-chunk'&&typeof x.text==='string');
+  const q=norm(query);const lawMatch=q.match(/\blaw\s+(\d{1,2})\b/);
   const ranked=chunks.map(item=>{
    const body=norm(item.text),title=norm(item.bookTitle);
    const hits=terms.filter(term=>body.includes(term));
    const titleHits=terms.filter(term=>title.includes(term)).length;
-   const score=hits.length*2+titleHits*5;
+   const phraseScore=q.length>5&&body.includes(q)?8:0;
+   const lawScore=lawMatch&&body.includes('law '+lawMatch[1])?20:0;
+   const score=hits.length*2+titleHits*5+phraseScore+lawScore;
    return {item,score,hits:hits.length};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
   if(!ranked.length)return '';
