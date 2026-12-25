@@ -23,6 +23,7 @@ assert(lib.retrieve('show me the books in my reading library').includes('The Dai
 assert(lib.retrieve('show me the books in my reading library').includes('The Law of the Sublime'),'library browse includes all eight titles');
 assert(lib.retrieve('explain Law 3 with an ethical workplace example').includes('Authorised access:'),'book prompt contains authorised source route');
 assert(lib.retrieve('Please run the Payroll review smoke now.')==='','unrelated workspace tasks must not be intercepted by reading retrieval');
+assert(lib.retrieve('Grounded research smoke test: research a NanaAI test topic.')==='','generic research requests must not be intercepted by book catalogue summaries');
 for(const book of lib.list()){
  assert(book.title&&book.author&&book.summary&&book.url.startsWith('https://'),'complete metadata and secure publisher link');
  assert(!/full text|entire chapter|complete copy/i.test(book.summary),'catalogue summaries must not imply full text');
