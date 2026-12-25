@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'reading-library.js'
+      - 'scripts/check-reading-library.cjs'
       - 'sw.js'
       - 'extensions/**'
       - '.github/workflows/browser-smoke.yml'
@@ -32,6 +34,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate searchable reading library
+        run: node scripts/check-reading-library.cjs
       - name: Test NanaCore local bridge with mocked Ollama
         run: node local-engine/smoke-test.cjs
       - name: Install Playwright
