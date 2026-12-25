@@ -11,6 +11,7 @@ const path = require('node:path');
   const context = await browser.newContext({ acceptDownloads: true, permissions: ['microphone'] });
   const page = await context.newPage();
   const pageErrors = [];
+  page.on('request', request => { if (request.url().includes('/v1/agent/task')) console.log('[SMOKE_AGENT_TASK_REQUEST]', request.postData() || ''); });
   const dialogMessages = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
