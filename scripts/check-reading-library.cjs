@@ -1,7 +1,11 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
 const source=fs.readFileSync(path.join(__dirname,'..','reading-library.js'),'utf8');
-const stored=new Map();\nconst context={window:{nanaDBPut:async(_store,value)=>{stored.set(value.id,value);},nanaDBAll:async()=>Array.from(stored.values())}};
+const stored=new Map();
+const context={window:{
+ nanaDBPut:async(_store,value)=>{stored.set(value.id,value);},
+ nanaDBAll:async()=>Array.from(stored.values())
+}};
 vm.runInNewContext(source,context,{timeout:1000});
 const lib=context.window.NanaReadingLibrary;
 assert(lib,'reading library API must be available');
@@ -17,4 +21,12 @@ for(const book of lib.list()){
  assert(book.title&&book.author&&book.summary&&book.url.startsWith('https://'),'complete metadata and secure publisher link');
  assert(!/full text|entire chapter|complete copy/i.test(book.summary),'catalogue summaries must not imply full text');
 }
-(async()=>{\n const longText=('Power and reputation require patience, observation and careful judgement. Human behaviour and strategic thinking must be assessed ethically. ').repeat(20);\n const imported=await lib.importText('My locally owned book',longText);\n assert(imported.chunks>0,'uploaded book should be chunked and indexed');\n const excerpts=await lib.retrieveUserBooks('reputation strategic thinking');\n assert(excerpts.includes('My locally owned book'),'uploaded book title should appear in retrieval');\n assert(excerpts.includes('section 1'),'retrieval should identify its source section');\n console.log('PASS: 7 reading records; title, law-number, alias, theme, browse and chat-context retrieval; publisher links; no full-text claims; local book import and retrieval.');\n})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{
+ const longText=('Power and reputation require patience, observation and careful judgement. Human behaviour and strategic thinking must be assessed ethically. ').repeat(20);
+ const imported=await lib.importText('My locally owned book',longText);
+ assert(imported.chunks>0,'uploaded book should be chunked and indexed');
+ const excerpts=await lib.retrieveUserBooks('reputation strategic thinking');
+ assert(excerpts.includes('My locally owned book'),'uploaded book title should appear in retrieval');
+ assert(excerpts.includes('section 1'),'retrieval should identify its source section');
+ console.log('PASS: 7 reading records; title, law-number, alias, theme, browse and chat-context retrieval; publisher links; local book import and retrieval.');
+})().catch(error=>{console.error(error);process.exitCode=1;});
