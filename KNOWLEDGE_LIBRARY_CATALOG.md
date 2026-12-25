@@ -104,6 +104,10 @@ Before connecting any server, review publisher, source code, release activity, l
 ## Technical changes
 
 - knowledge-packs.js: 23 curated knowledge packs.
+- reading-library.js: searchable Robert Greene book catalogue with aliases, theme matching, original summaries and publisher access links; matched records are automatically supplied to ordinary chat prompts.
+- index.html: Reading Library search panel and automatic book-query context injection; reading-related prompts bypass the generic task endpoint so they are answered in chat.
+- sw.js: app shell cache v7 includes the reading library module.
+- scripts/check-reading-library.cjs: validates catalogue records, law-number lookup, theme/alias matching, chat retrieval and publisher links.
 - extensions/manager.js: one-time seed into the local skills registry; preserves existing user skills.
 - index.html: loads the pack catalogue before the extension manager.
 - sw.js: shell cache v6 includes the new knowledge packs and desktop workspace.
@@ -111,4 +115,4 @@ Before connecting any server, review publisher, source code, release activity, l
 
 ## Acceptance limitations
 
-The knowledge packs are authored locally and syntax/structure tested. The live browser must load the new deployment before they appear in Extension Studio. No third-party MCP endpoint has been connected or authenticated by this work. The current frontend API still depends on the existing NanaCore/Render backend. Full-text book ingestion, semantic search over a vector database, source refresh automation, remote MCP hosting and native stdio MCP execution remain separate work.
+The knowledge packs are authored locally and syntax/structure tested. The live browser must load the new deployment before they appear in Extension Studio. No third-party MCP endpoint has been connected or authenticated by this work. The current frontend API still depends on the existing NanaCore/Render backend. Full-text ingestion of copyrighted books requires licensed source material. The chat catalogue supplies original summaries and authorised publisher links; users can attach legally obtained excerpts for precise text-based analysis. Persistent cross-device book storage, semantic search over a large uploaded corpus, source refresh automation, remote MCP hosting and native stdio MCP execution remain separate work.
