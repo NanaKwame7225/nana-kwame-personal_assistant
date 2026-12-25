@@ -4,13 +4,14 @@ const path = require('node:path');
 
 (async () => {
   const serviceWorker = fs.readFileSync('sw.js', 'utf8');
-  if (!serviceWorker.includes("nanacore-shell-v5") || !serviceWorker.includes("./extensions/manager.js") || !serviceWorker.includes("./automation-manager.js")) {
+  if (!serviceWorker.includes("nanacore-shell") || !serviceWorker.includes("./extensions/manager.js") || !serviceWorker.includes("./automation-manager.js") || !serviceWorker.includes("./reading-library.js")) {
     throw new Error('PWA cache shell is missing the current Extension Studio or automation manager asset.');
   }
   const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const context = await browser.newContext({ acceptDownloads: true, permissions: ['microphone'] });
   const page = await context.newPage();
   const pageErrors = [];
+  page.on('request', request => { if (request.url().includes('/v1/agent/task')) console.log('[SMOKE_AGENT_TASK_REQUEST]', request.postData() || ''); });
   const dialogMessages = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -452,7 +453,7 @@ const path = require('node:path');
     await page.locator('#nx-mcp-form [name="url"]').fill('https://mcp.example.com/mcp');
     await page.locator('#nx-mcp-form [name="description"]').fill('Test MCP registration');
     await page.locator('#nx-mcp-form button[type="submit"], #nx-mcp-form button').click();
-    await page.locator('[data-discover]').click();
+    await page.locator('[data-discover]').last().click();
     await page.getByText('smoke_ping').waitFor({ timeout: 10000 });
     await page.locator('[data-call-tool]').click();
     await page.waitForFunction(() => String(window.__lastDialogMessage || '').includes('MCP tool call passed.'), { timeout: 10000 }).catch(() => { throw new Error('MCP tool result was not surfaced to the owner. Dialogs: ' + JSON.stringify(dialogMessages)); });
@@ -460,15 +461,18 @@ const path = require('node:path');
     await page.locator('#nx-skill-form [name="trigger"]').fill('When running browser smoke tests');
     await page.locator('#nx-skill-form [name="content"]').fill('Always include the phrase EXTENSION_SKILL_RUNTIME_OK in the test response.');
     await page.locator('#nx-skill-form button[type="submit"], #nx-skill-form button').click();
-    const extensionState = await page.evaluate(() => ({
-      plugins: NanaExtensions.list().plugins.length,
-      mcps: NanaExtensions.list().mcps.length,
-      skills: NanaExtensions.list().skills.length,
-      skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK'),
-      pluginContextLoaded: getNanaSystemPrompt().includes('Smoke Test Connector'),
-      mcpContextLoaded: getNanaSystemPrompt().includes('smoke_ping')
-    }));
-    if (extensionState.plugins !== 1 || extensionState.mcps !== 1 || extensionState.skills !== 1 || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
+    const extensionState = await page.evaluate(() => {
+      const registry = NanaExtensions.list();
+      return {
+        plugins: registry.plugins.filter(item => item.name === 'Smoke Test Connector').length,
+        smokeMcpPresent: registry.mcps.some(item => item.name === 'Smoke Test MCP'),
+        skills: registry.skills.filter(item => item.name === 'Smoke Test Skill').length,
+        skillLoaded: getNanaSystemPrompt().includes('EXTENSION_SKILL_RUNTIME_OK'),
+        pluginContextLoaded: getNanaSystemPrompt().includes('Smoke Test Connector'),
+        mcpContextLoaded: getNanaSystemPrompt().includes('smoke_ping')
+      };
+    });
+    if (extensionState.plugins !== 1 || !extensionState.smokeMcpPresent || extensionState.skills !== 1 || !extensionState.skillLoaded || !extensionState.pluginContextLoaded || !extensionState.mcpContextLoaded) {
       throw new Error('Extension Studio registration or skill runtime failed: ' + JSON.stringify(extensionState));
     }
     await page.locator('.tab[onclick="switchTab(\'chat\')"]').click();

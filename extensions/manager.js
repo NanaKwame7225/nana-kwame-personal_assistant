@@ -6,7 +6,22 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const state=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"plugins":[],"mcps":[],"skills":[]}')}catch(e){return {plugins:[],mcps:[],skills:[]}}
 
 })();
+state.plugins=Array.isArray(state.plugins)?state.plugins:[];
+state.mcps=Array.isArray(state.mcps)?state.mcps:[];
+state.skills=Array.isArray(state.skills)?state.skills:[];
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+// Seed the curated, owner-facing knowledge library once. Preserve existing custom skills and user edits.
+let knowledgeSeeded=0;
+(window.NanaKnowledgePacks||[]).forEach(pack=>{if(!state.skills.some(skill=>skill.id===pack.id||skill.name===pack.name)){state.skills.push({...pack});knowledgeSeeded++;}});
+if(knowledgeSeeded)save();
+// Seed only well-documented remote MCP entry points. They remain disabled until the owner explicitly connects them.
+const mcpCatalog=[
+ {id:'mcp-microsoft-learn',name:'Microsoft Learn Documentation',type:'Streamable HTTP',url:'https://learn.microsoft.com/api/mcp',description:'Official Microsoft Learn documentation search. Public documentation endpoint; verify live handshake before use.',enabled:false,status:'Catalogued — not connected'},
+ {id:'mcp-github-remote',name:'GitHub MCP Server',type:'Streamable HTTP',url:'https://api.githubcopilot.com/mcp',description:'Official GitHub remote MCP endpoint for repository, issue and pull-request workflows. Requires GitHub authentication and least-privilege access.',enabled:false,status:'Catalogued — authentication required'}
+];
+let mcpSeeded=0;
+mcpCatalog.forEach(server=>{if(!state.mcps.some(existing=>existing.url===server.url||existing.id===server.id)){state.mcps.push({...server});mcpSeeded++;}});
+if(mcpSeeded)save();
 const uid=()=> 'nx_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
 const mcpSecrets=new Map();
 const pluginSecrets=new Map();

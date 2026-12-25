@@ -4,15 +4,21 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'reading-library.js'
+      - 'knowledge-packs.js'
+      - 'scripts/check-knowledge-packs.cjs'
+      - 'scripts/check-reading-library.cjs'
       - 'sw.js'
       - 'extensions/**'
       - '.github/workflows/browser-smoke.yml'
       - '.github/scripts/browser-smoke.cjs'
       - 'local-engine/**'
   pull_request:
-    branches: [main]
+    branches: [main, fix/normal-task-responses]
     paths:
       - 'index.html'
+      - 'reading-library.js'
+      - 'scripts/check-reading-library.cjs'
       - 'sw.js'
       - 'extensions/**'
       - '.github/workflows/browser-smoke.yml'
@@ -32,6 +38,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate 23 specialist knowledge packs
+        run: node scripts/check-knowledge-packs.cjs
+      - name: Validate searchable reading library
+        run: node scripts/check-reading-library.cjs
       - name: Test NanaCore local bridge with mocked Ollama
         run: node local-engine/smoke-test.cjs
       - name: Install Playwright
