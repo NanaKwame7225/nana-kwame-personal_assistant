@@ -18,7 +18,7 @@ function search(query){
  const stopWords=new Set(['the','and','for','with','what','how','why','about','from','this','that','please','run','now','tell','show','find','list','open','search','books','book','reading','library','me','my','you','your','our','a','an','of','to','in','on','at','is','are','do','does','can','could','would','should','explain']);
  const tokens=q.split(/\s+/).filter(x=>x.length>2&&!stopWords.has(x));
  const scored=books.map(book=>{
-  const hay=norm([book.title,book.author,...book.aliases,...book.themes,book.summary].join(' '));
+  const hay=norm([book.title,book.author,...book.aliases,...book.themes].join(' '));
   let score=0;
   if(hay.includes(q))score+=12;
   for(const token of tokens)if(hay.includes(token))score+=token.length>=7?2:1;
