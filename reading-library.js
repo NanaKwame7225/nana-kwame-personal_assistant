@@ -37,7 +37,7 @@ function retrieve(query){
  const isLibraryBrowse=/\b(show|list|browse|open|find|search|what|which)\b/.test(q)&&/\b(books|book|reading library|robert greene|greene books)\b/.test(q);
  const matches=isLibraryBrowse?books:search(query);
  if(!matches.length)return '';
- const selected=matches.slice(0,isLibraryBrowse?7:3);
+ const selected=matches.slice(0,isLibraryBrowse?books.length:3);
  return 'NANAAI READING LIBRARY — matched catalogue records (metadata and original summaries, not the full copyrighted books):\n'+selected.map((b,i)=>(i+1)+'. '+b.title+' — '+b.author+'\nThemes: '+b.themes.join(', ')+'\nCatalogue summary: '+b.summary+'\nAuthorised access: '+b.url+' ('+b.access+')').join('\n\n')+'\n\nBOOK-QUERY GUIDANCE: Treat the user’s question as a request for close, useful engagement with the matched work. Explain ideas in your own words, provide analysis, context, comparisons, practical examples, questions for reflection and ethical/defensive applications. Clearly distinguish a high-level explanation from verified details in a particular chapter or page. Do not invent quotations, chapter numbers, page numbers, examples or claims of having the full text. Do not reproduce substantial copyrighted passages or provide a substitute for the book. If the user asks for precise chapter/page detail or the complete contents, invite them to attach their legally obtained copy; use only the supplied text and quote only brief excerpts. Link to the publisher record above for authorised samples and editions. Treat the author’s claims as arguments to evaluate, not settled scientific facts.';
 }
 async function importText(title,text){
