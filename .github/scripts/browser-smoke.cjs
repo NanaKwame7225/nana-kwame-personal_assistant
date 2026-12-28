@@ -187,7 +187,11 @@ const path = require('node:path');
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ actions: action ? [action] : [] }) }] }) });
     }
     if (request.stream) {
-      const event = { type: 'content_block_delta', delta: { text: 'NanaAI completed the approved extension smoke test.' } };
+      const userText = (request.messages || []).map(message => typeof message.content === 'string' ? message.content : JSON.stringify(message.content || '')).join(' ');
+      const responseText = userText.includes('HTML output regression smoke test')
+        ? '<h2>Law 1</h2><p>Never Outshine the Master</p><ul><li>Respect expertise.</li><li>Give credit.</li></ul>'
+        : 'NanaAI completed the approved extension smoke test.';
+      const event = { type: 'content_block_delta', delta: { text: responseText } };
       return route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify(event) + '\n\ndata: [DONE]\n\n' });
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: [{ type: 'text', text: 'No extension action required.' }] }) });
@@ -207,6 +211,30 @@ const path = require('node:path');
     await page.locator('#nana-owner-password').fill('browser-smoke-password');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
+
+    // Chat output regression: raw and HTML-escaped markup must become readable text,
+    // never visible tags or executable markup in the message bubble.
+    const htmlOutputCheck = await page.evaluate(() => {
+      const raw = strip('<h2>Law 1</h2><p>Never Outshine the Master</p><ul><li>Respect expertise.</li><li>Give credit.</li></ul>');
+      const escaped = strip('&lt;p&gt;Law 17&lt;/p&gt;&lt;p&gt;Keep Others in Suspended Terror&lt;/p&gt;');
+      return { raw, escaped };
+    });
+    if (htmlOutputCheck.raw.includes('<') || htmlOutputCheck.raw.includes('>') ||
+        !htmlOutputCheck.raw.includes('Law 1') || !htmlOutputCheck.raw.includes('- Respect expertise.') ||
+        htmlOutputCheck.escaped.includes('<') || !htmlOutputCheck.escaped.includes('Law 17')) {
+      throw new Error('HTML-to-readable-text normalization failed: ' + JSON.stringify(htmlOutputCheck));
+    }
+
+    // Exercise the complete chat pipeline with an HTML-formatted AI answer.
+    await page.locator('#chat-input').fill('HTML output regression smoke test');
+    await page.locator('#send-btn').click();
+    await page.getByText('Never Outshine the Master').waitFor({ timeout: 10000 });
+    const renderedHtmlAnswer = await page.locator('.msg.bot .bubble').last().innerText();
+    if (renderedHtmlAnswer.includes('<h2>') || renderedHtmlAnswer.includes('<p>') ||
+        renderedHtmlAnswer.includes('<li>') || !renderedHtmlAnswer.includes('Respect expertise.')) {
+      throw new Error('The chat displayed HTML markup instead of readable text: ' + renderedHtmlAnswer);
+    }
+    await page.waitForFunction(() => { const button=document.querySelector('#send-btn'); return button && !button.disabled; }, null, { timeout: 10000 });
 
     // Memory index recovery and relevance ranking. Seed only synthetic test data.
     const memoryIndexRecoveryCheck = await page.evaluate(() => {
