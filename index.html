@@ -1417,12 +1417,12 @@ async function streamClaude(sys,msgs,maxTok,onChunk,signal){
 function normaliseAssistantHtml(value){
   let text=String(value||'');
   const removeMarkup=source=>source
-    .replace(/<\\s*(script|style|iframe|object|noscript)\\b[^>]*>[\\s\\S]*?<\\s*\\/\\s*\\1\\s*>/gi,' ')
-    .replace(/<\\s*br\\b[^>]*\\/?\\s*>/gi,'\\n')
-    .replace(/<\\s*li\\b[^>]*>/gi,'\\n- ')
-    .replace(/<\\s*\\/\\s*(p|div|section|article|h[1-6]|ul|ol|li|tr|table|blockquote|pre)\\s*>/gi,'\\n')
+    .replace(/<\s*(script|style|iframe|object|noscript)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi,' ')
+    .replace(/<\s*br\b[^>]*\/?\s*>/gi,'\n')
+    .replace(/<\s*li\b[^>]*>/gi,'\n- ')
+    .replace(/<\s*\/\s*(p|div|section|article|h[1-6]|ul|ol|li|tr|table|blockquote|pre)\s*>/gi,'\n')
     .replace(/<[^>]*>/g,' ');
-  const decodeEntities=source=>source.replace(/&(#x[0-9a-f]+|#\\d+|amp|lt|gt|quot|apos|nbsp);/gi,(match,entity)=>{
+  const decodeEntities=source=>source.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(match,entity)=>{
     const key=entity.toLowerCase();
     if(key==='amp')return '&';if(key==='lt')return '<';if(key==='gt')return '>';
     if(key==='quot')return '"';if(key==='apos'||key==='#39')return "'";
@@ -1433,9 +1433,9 @@ function normaliseAssistantHtml(value){
   });
   // Two passes also handle model output that has HTML-escaped its tags.
   for(let i=0;i<2;i++)text=decodeEntities(removeMarkup(text));
-  return text.replace(/[ \\t]+\\n/g,'\\n').replace(/\\n[ \\t]+/g,'\\n').replace(/\\n{3,}/g,'\\n\\n').replace(/[ \\t]{2,}/g,' ').trim();
+  return text.replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/[ \t]{2,}/g,' ').trim();
 }
-function strip(t){return normaliseAssistantHtml(t).replace(/^#{1,6}\\s+/gm,'').replace(/\\*\\*\\*(.+?)\\*\\*\\*/g,'$1').replace(/\\*\\*(.+?)\\*\\*/g,'$1').replace(/\\*(.+?)\\*/g,'$1').replace(/__(.+?)__/g,'$1').replace(/_(.+?)_/g,'$1').replace(/^[ \\t]*[-*]\\s+/gm,'- ').replace(/\x60{1,3}([^\x60]*)\x60{1,3}/g,'$1').replace(/^>\\s+/gm,'').trim();}
+function strip(t){return normaliseAssistantHtml(t).replace(/^#{1,6}\s+/gm,'').replace(/\*\*\*(.+?)\*\*\*/g,'$1').replace(/\*\*(.+?)\*\*/g,'$1').replace(/\*(.+?)\*/g,'$1').replace(/__(.+?)__/g,'$1').replace(/_(.+?)_/g,'$1').replace(/^[ \t]*[-*]\s+/gm,'- ').replace(/\x60{1,3}([^\x60]*)\x60{1,3}/g,'$1').replace(/^>\s+/gm,'').trim();}
 function trimH(h,n=40){return h.length<=n?h:h.slice(h.length-n);}
 function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function toParas(text){
