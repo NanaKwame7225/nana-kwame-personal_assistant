@@ -1,4 +1,4 @@
-const CACHE_PREFIX='nanacore-shell-v7';
+const CACHE_PREFIX='nanacore-shell-v8';
 const APP_SHELL=['./','./index.html','./manifest.webmanifest','./assets/nanaai-icon.svg','./automation-manager.js','./desktop-workspace.js','./knowledge-packs.js','./reading-library.js','./extensions/manager.js'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
