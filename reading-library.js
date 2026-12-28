@@ -43,7 +43,7 @@ function retrieve(query){
  }
  if(lawMatch&&Number(lawMatch[1])>=1&&Number(lawMatch[1])<=48){
   const law=lawIndex[Number(lawMatch[1])-1];
-  return 'THE 48 LAWS OF POWER — Law '+law.number+': '+law.title+'\n\nThis is a title-level reference, not a quotation or chapter summary. Explain the idea critically, distinguish Greene’s strategic framing from established evidence, and include ethical, non-coercive and self-protective applications. For exact chapter details, use an authorised copy. Publisher: '+books[0].url;
+  return 'THE 48 LAWS OF POWER — Law '+law.number+': '+law.title+'\n\nThis is a title-level reference, not a quotation or chapter summary. Explain the idea critically, distinguish Greene’s strategic framing from established evidence, and include ethical, non-coercive and self-protective applications. For exact chapter details, use an authorised copy. Authorised access: '+books[0].url+' ('+books[0].access+'). Publisher: '+books[0].url;
  }
  const isLibraryBrowse=/\b(show|list|browse|open|find|search|what|which)\b/.test(q)&&/\b(books|book|reading library|robert greene|greene books)\b/.test(q);
  const matches=isLibraryBrowse?books:search(query);
