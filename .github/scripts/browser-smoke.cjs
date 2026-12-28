@@ -208,6 +208,19 @@ const path = require('node:path');
     await page.locator('#nana-login-button').click();
     await page.locator('#chat-input').waitFor({ state: 'visible', timeout: 30000 });
 
+    // Chat output regression: raw and HTML-escaped markup must become readable text,
+    // never visible tags or executable markup in the message bubble.
+    const htmlOutputCheck = await page.evaluate(() => {
+      const raw = strip('<h2>Law 1</h2><p>Never Outshine the Master</p><ul><li>Respect expertise.</li><li>Give credit.</li></ul>');
+      const escaped = strip('&lt;p&gt;Law 17&lt;/p&gt;&lt;p&gt;Keep Others in Suspended Terror&lt;/p&gt;');
+      return { raw, escaped };
+    });
+    if (htmlOutputCheck.raw.includes('<') || htmlOutputCheck.raw.includes('>') ||
+        !htmlOutputCheck.raw.includes('Law 1') || !htmlOutputCheck.raw.includes('- Respect expertise.') ||
+        htmlOutputCheck.escaped.includes('<') || !htmlOutputCheck.escaped.includes('Law 17')) {
+      throw new Error('HTML-to-readable-text normalization failed: ' + JSON.stringify(htmlOutputCheck));
+    }
+
     // Memory index recovery and relevance ranking. Seed only synthetic test data.
     const memoryIndexRecoveryCheck = await page.evaluate(() => {
       const archive = [
